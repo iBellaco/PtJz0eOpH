@@ -7,6 +7,44 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AppReliabilityTest {
+    @Test fun draftBuildKeepsLaneCoreAndAdaptsBootsRuneAndSituationalItem() {
+        val build = ChampionBuild(role = "jungle", coreItems = listOf("Eclipse"),
+            bootBase = "Grebas codiciosas", situationalBoots = listOf("Botas de mercurio"),
+            situationalItems = listOf("Baile de la muerte", "Fauces de Malmortius", "Colmillo de serpiente"),
+            runes = "Conquistador, Triunfo, Leyenda: Velocidad, Último Esfuerzo, Revestimiento de Huesos")
+        val own = Champion(id = "own", builds = listOf(build))
+        val base = DraftBuildPolicy.create(own, LaneRole.JUNGLE, emptyList(), emptyList())
+        val enemies = listOf("lux", "morgana").map { Champion(id = it, name = it, damageType = DamageType.MAGIC) }
+        val plan = DraftBuildPolicy.create(own, LaneRole.JUNGLE, emptyList(), enemies)
+        assertEquals(base.coreItems, plan.coreItems)
+        assertEquals("Colmillo de serpiente", plan.situationalItems.first())
+        assertEquals("Grebas codiciosas", base.boots)
+        assertEquals("Botas de mercurio", plan.boots)
+        assertEquals(base.runes.take(4), plan.runes.take(4))
+        assertEquals(5, plan.runes.size)
+        assertEquals("Perseverancia", plan.runes.last())
+        assertTrue("Aplastar" in plan.spells)
+    }
+
+    @Test fun riskBadgeListsOnlyDistinctUnfavorableDraftedRivalsEvenWithALaneOpponent() {
+        val own = Champion(id = "candidate", name = "Candidate", counteredBy = listOf("Alpha", "Beta", "Absent"))
+        val enemies = listOf("Alpha", "Beta", "Neutral", "Beta").map { Champion(id = it.lowercase(), name = it) }
+        fun badge(picks: List<Champion>) = WildRiftRepository.evaluateChampion(own, LaneRole.MID,
+            emptyList(), picks, picks.firstOrNull()).advantageBadge
+        assertEquals("RIESGO CONTRA Alpha, Beta", badge(enemies))
+        assertEquals("RIESGO CONTRA Alpha", badge(enemies.take(1)))
+        assertFalse(badge(enemies.slice(2..2)).contains("RIESGO"))
+    }
+
+    @Test fun particlesContinueAtTheSameSpeedAcrossTheAnimationBoundary() {
+        for (trips in 2..5) {
+            val seed = 0.371f
+            val before = com.example.ui.components.seasonalFall(0.999f, seed, trips)
+            val after = com.example.ui.components.seasonalFall(0.001f, seed, trips)
+            assertEquals(0.002f * trips, after - before, 0.00001f)
+        }
+    }
+
     @Test fun operationIdentitySurvivesRestartAndSeparatesAccountsTargetsAndAmounts() {
         val disk = mutableMapOf<String, String>()
         fun restart() = PendingOperationIds({ disk[it] }, { k, v -> disk[k] = v; true }, { disk.remove(it); true })

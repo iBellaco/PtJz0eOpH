@@ -113,6 +113,23 @@ class DraftChampionSelectionTest(private val language: String) {
         compose.onAllNodes(isRoot()).onLast().captureRoboImage(filePath = "build/reports/portuguese-rendered/draft-narrow-$language.png")
     }
 
+    @Test fun contextualBuildOpensAndUpdatesWhenDraftChanges() {
+        val own = WildRiftRepository.champions.first { it.id == "aatrox" }
+        val enemies = androidx.compose.runtime.mutableStateOf(emptyList<com.example.model.Champion>())
+        compose.setContent { MyApplicationTheme {
+            androidx.compose.foundation.layout.Column {
+                com.example.ui.components.DraftBuildAdvice(own, LaneRole.TOP, emptyList(), enemies.value, null)
+            }
+        } }
+        compose.onNodeWithTag("draft_build_aatrox").performClick()
+        val runeLabel = "Runas ·"
+        compose.onNodeWithText(runeLabel, substring = true).assertExists()
+        compose.runOnIdle { enemies.value = WildRiftRepository.champions.filter { it.id in setOf("morgana","lux") } }
+        compose.onNodeWithText(com.example.util.trStr(language, "Perseverancia"), substring = true).assertExists()
+        compose.onNodeWithTag("draft_build_aatrox").performClick()
+        compose.onNodeWithText(runeLabel, substring = true).assertDoesNotExist()
+    }
+
     @Test fun missingLaneOpensTheLaneDialogInsteadOfTheChampionPicker() {
         context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).edit().remove("saved_active_role").commit()
         compose.setContent { MyApplicationTheme(animateButtons = true) {

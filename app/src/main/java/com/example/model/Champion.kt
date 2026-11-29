@@ -350,7 +350,8 @@ data class DraftBuildPlan(
     val spells: List<String> = emptyList(),
     val reasons: List<String> = emptyList(),
     /** Champions used to calculate this plan, kept visible so the user can verify its scope. */
-    val matchupChampions: List<String> = emptyList()
+    val matchupChampions: List<String> = emptyList(),
+    val boots: String? = null
 )
 
 /** Separate plans prevent a lane matchup from being confused with a team-wide plan. */
