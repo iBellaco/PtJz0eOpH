@@ -111,4 +111,19 @@
     <string name="draft_build_boots">Botas · %1$s</string>
     <string name="draft_build_options">Opciones situacionales · %1$s</string>
     <string name="draft_build_runes">Runas · %1$s</string>
+    <string name="draft_build_chip_title">Build del draft</string>
+    <string name="draft_build_chip_hint">Toca para abrir objetos, runas y hechizos</string>
+    <string name="draft_build_no_catalog_preview">Catálogo en preparación</string>
+    <string name="draft_build_live_title">Builds vivas del draft</string>
+    <string name="draft_build_live_subtitle">Cada selección actualiza la build de ese campeón y respeta su línea, objetos base y hechizos obligatorios.</string>
+    <string name="draft_build_dialog_title">Build de %1$s</string>
+    <string name="draft_build_dialog_subtitle">%1$s · combinación calculada para este draft</string>
+    <string name="draft_build_section_core">Objetos principales</string>
+    <string name="draft_build_section_boots">Botas</string>
+    <string name="draft_build_section_options">Opciones situacionales</string>
+    <string name="draft_build_section_runes">Runas</string>
+    <string name="draft_build_section_spells">Hechizos</string>
+    <string name="draft_build_section_matchup">Calculada contra</string>
+    <string name="draft_build_section_reason">Por qué cambia</string>
+    <string name="draft_build_close">Cerrar build</string>
 </resources>

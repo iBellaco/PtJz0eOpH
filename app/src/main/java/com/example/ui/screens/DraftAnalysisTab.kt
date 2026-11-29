@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import com.example.ui.components.DraftBuildAdvice
+import com.example.ui.components.DraftBuildRoster
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
@@ -1060,6 +1061,18 @@ fun DraftAnalysisTab(
                 color = TextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.testTag("draft_matchup_missing_selection")
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+
+        // Every confirmed ally or rival now receives its own live build label.
+        // The selected champion remains in its detailed card; the roster keeps
+        // the remaining picks visible even when there is no personal pick yet.
+        if (selectedAllySlots.isNotEmpty() || selectedEnemySlots.isNotEmpty()) {
+            DraftBuildRoster(
+                allySlots = selectedAllySlots,
+                enemySlots = selectedEnemySlots,
+                selectedOwnChampionId = selectedOwnChampion?.id
             )
             Spacer(Modifier.height(16.dp))
         }
