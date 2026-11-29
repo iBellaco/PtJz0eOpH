@@ -125,7 +125,11 @@ class DraftChampionSelectionTest(private val language: String) {
         compose.onNodeWithTag("draft_build_details_aatrox").assertExists()
         compose.runOnIdle { enemies.value = WildRiftRepository.champions.filter { it.id in setOf("morgana","lux") } }
         compose.onNodeWithText(com.example.util.trStr(language, "Perseverancia"), substring = true).assertExists()
-        compose.onNodeWithText("Morgana", substring = true).assertExists()
+        compose.onNode(
+            hasTestTag("draft_build_details_aatrox") and
+                hasAnyDescendant(hasText("Morgana", substring = true)),
+            useUnmergedTree = true
+        ).assertExists()
         compose.onNodeWithTag("draft_build_details_aatrox").assertExists()
         compose.onNodeWithTag("draft_build_aatrox").performClick()
         compose.onNodeWithTag("draft_build_details_aatrox").assertDoesNotExist()
