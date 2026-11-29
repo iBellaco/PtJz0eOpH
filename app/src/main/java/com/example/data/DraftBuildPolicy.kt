@@ -157,6 +157,38 @@ object DraftBuildPolicy {
             .filterNot { it.lowercase() in core.map(String::lowercase) }
             .take(4)
 
+        val situationalAgainst: Map<String, List<String>> = buildMap<String, List<String>> {
+            fun register(item: String, targets: List<Champion>) {
+                val resolved = WildRiftItemsData.getItemByName(item)?.name ?: return
+                if (resolved !in situational || targets.isEmpty()) return
+                val names = targets.map { it.getLocalizedName(lang) }.distinct()
+                put(resolved, (this[resolved].orEmpty() + names).distinct())
+            }
+            val healingRivals = rivals.filter { it.id.lowercase().replace("_", "") in healingThreats }
+            val shieldRivals = rivals.filter { it.id.lowercase().replace("_", "") in shieldThreats }
+            val assassinRivals = rivals.filter { it.id.lowercase().replace("_", "") in assassinThreats }
+            val tankRivals = rivals.filter { it.isFrontline }
+            val magicRivals = rivals.filter { it.damageType == DamageType.MAGIC }
+            val physicalRivals = rivals.filter { it.damageType == DamageType.PHYSICAL }
+
+            if (protectCarry) register("Medallón de los Solari de Hierro", assassinRivals)
+            if (hasHealing) {
+                register(if (isMagic) "Morellonomicón" else "Recordatorio letal", healingRivals)
+                if (champion.isFrontline) register("Malla de espinas", healingRivals)
+            }
+            if (hasShields) register(if (isMagic) "Tridente de Oceánida" else "Colmillo de serpiente", shieldRivals)
+            if (hasTanks) register(if (isMagic) "Bastón del Vacío" else "Recuerdos de Lord Dominik", tankRivals)
+            if (hasAssassins) register(if (isMagic) "Reloj de Arena de Zhonya" else "Ángel de la guarda", assassinRivals)
+            if (mostlyMagic) {
+                register("Fauces de Malmortius", magicRivals)
+                register("Fuerza de la naturaleza", magicRivals)
+            }
+            if (mostlyPhysical && champion.isFrontline) {
+                register("Corazón de hielo", physicalRivals)
+                register("Malla de espinas", physicalRivals)
+            }
+        }
+
         val runesFromChampion = resolveRunes(laneBuild?.runes?.takeIf { it.isNotBlank() }?.split(",")?.map { it.trim() }
             ?: parseChampionRunes(champion))
         val baseRunes = runesFromChampion.takeIf(::validRunePage).orEmpty()
@@ -219,6 +251,7 @@ object DraftBuildPolicy {
             spells = spells,
             reasons = reasons,
             matchupChampions = rivals.map { it.getLocalizedName(lang) },
+            situationalAgainst = situationalAgainst,
             boots = boots
         )
     }

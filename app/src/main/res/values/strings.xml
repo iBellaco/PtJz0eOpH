@@ -125,5 +125,6 @@
     <string name="draft_build_section_spells">Hechizos</string>
     <string name="draft_build_section_matchup">Calculada contra</string>
     <string name="draft_build_section_reason">Por qué cambia</string>
+    <string name="draft_build_against">contra</string>
     <string name="draft_build_close">Cerrar build</string>
 </resources>

@@ -26,6 +26,28 @@ class AppReliabilityTest {
         assertTrue("Aplastar" in plan.spells)
     }
 
+    @Test fun situationalItemExplainsWhichDraftedChampionTriggeredIt() {
+        val build = ChampionBuild(
+            role = "top",
+            coreItems = listOf("Eclipse"),
+            situationalItems = listOf("Recordatorio letal")
+        )
+        val own = Champion(
+            id = "own",
+            name = "Own",
+            primaryRole = LaneRole.TOP,
+            damageType = DamageType.PHYSICAL,
+            builds = listOf(build)
+        )
+        val plan = DraftBuildPolicy.create(
+            own,
+            LaneRole.TOP,
+            emptyList(),
+            listOf(Champion(id = "soraka", name = "Soraka"))
+        )
+        assertEquals(listOf("Soraka"), plan.situationalAgainst["Recordatorio letal"])
+    }
+
     @Test fun riskBadgeListsOnlyDistinctUnfavorableDraftedRivalsEvenWithALaneOpponent() {
         val own = Champion(id = "candidate", name = "Candidate", counteredBy = listOf("Alpha", "Beta", "Absent"))
         val enemies = listOf("Alpha", "Beta", "Neutral", "Beta").map { Champion(id = it.lowercase(), name = it) }
