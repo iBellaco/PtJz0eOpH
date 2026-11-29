@@ -81,7 +81,9 @@ internal fun DraftBuildAdvice(
     } else {
         localizedString(R.string.draft_build_show)
     }
+    val buildTitle = localizedString(R.string.draft_build_chip_title)
     val summary = draftSummary(plan, language)
+    val buildDescription = "$buildTitle. $summary. $toggleLabel"
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Surface(
@@ -89,7 +91,7 @@ internal fun DraftBuildAdvice(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .testTag("draft_build_${champion.id}")
-                .semantics { contentDescription = "${localizedString(R.string.draft_build_chip_title)}. $summary. $toggleLabel" }
+                .semantics { contentDescription = buildDescription }
                 .coachClickable(onClickLabel = toggleLabel) { expanded = !expanded },
             shape = RoundedCornerShape(12.dp),
             color = HextechSurface,
@@ -101,7 +103,7 @@ internal fun DraftBuildAdvice(
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = localizedString(R.string.draft_build_chip_title),
+                        text = buildTitle,
                         color = HextechCyan,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Black
