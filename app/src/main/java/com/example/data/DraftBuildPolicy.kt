@@ -24,6 +24,129 @@ object DraftBuildPolicy {
         "akali", "diana", "evelynn", "fizz", "katarina", "kayn", "khazix",
         "talon", "zed", "pyke"
     )
+    private val burstThreats = assassinThreats + setOf(
+        "annie", "aurelionsol", "brand", "kassadin", "syndra", "veigar", "zoe", "samira"
+    )
+    private val carryIds = setOf(
+        "caitlyn", "draven", "ezreal", "jinx", "kaisa", "kalista", "kogmaw", "lucian",
+        "missfortune", "nilah", "samira", "sivir", "smolder", "tristana", "twitch",
+        "vayne", "varus", "xayah", "zeri"
+    )
+
+    /*
+     * These are item identities, not a second generic build catalog.  A match only
+     * reorders an item that the selected champion and lane already publish as an
+     * allowed situational option.
+     */
+    private val antiHealingItemIds = setOf(
+        "morellonomicon", "mortal_reminder", "thornmail", "chempunk_chainsword"
+    )
+    private val antiShieldItemIds = setOf("oceanid_s_trident", "serpent_s_fang")
+    private val antiFrontlineItemIds = setOf(
+        "void_staff", "lord_dominik_s_regards", "blade_of_the_ruined_king",
+        "liandry_s_torment", "black_cleaver", "serylda_s_grudge", "terminus",
+        "divine_sunderer", "riftmaker"
+    )
+    private val magicProtectionItemIds = setOf(
+        "maw_of_malmortius", "force_of_nature", "banshees_veil", "wits_end"
+    )
+    private val physicalProtectionItemIds = setOf(
+        "thornmail", "frozen_heart", "randuin_s_omen", "death_s_dance"
+    )
+    private val burstProtectionItemIds = setOf(
+        "guardian_angel", "zhonya_s_hourglass", "immortal_shieldbow", "sterak_s_gage",
+        "crown_of_the_shattered_queen", "edge_of_night", "death_s_dance",
+        "locket_of_the_iron_solari"
+    )
+    private val carryProtectionItemIds = setOf(
+        "knight_s_vow", "zeke_s_convergence", "ardent_censer", "mikael_s_blessing",
+        "locket_of_the_iron_solari"
+    )
+
+    private data class DraftItemMatch(
+        val against: List<Champion> = emptyList(),
+        val with: List<Champion> = emptyList(),
+        val specificity: Int = 0
+    )
+
+    private data class RankedDraftItem(
+        val name: String,
+        val originalIndex: Int,
+        val match: DraftItemMatch,
+        val priority: Int
+    )
+
+    private fun championKey(champion: Champion): String = champion.id
+        .lowercase()
+        .replace("_", "")
+        .replace("-", "")
+
+    private fun isCarry(champion: Champion): Boolean =
+        champion.primaryRole == LaneRole.ADC || championKey(champion) in carryIds
+
+    private fun uniqueChampions(champions: List<Champion>): List<Champion> =
+        champions.distinctBy(::championKey)
+
+    private fun itemMatch(
+        champion: Champion,
+        role: LaneRole,
+        itemName: String,
+        healingRivals: List<Champion>,
+        shieldRivals: List<Champion>,
+        frontlineRivals: List<Champion>,
+        magicRivals: List<Champion>,
+        physicalRivals: List<Champion>,
+        burstRivals: List<Champion>,
+        controlRivals: List<Champion>,
+        carryAllies: List<Champion>
+    ): DraftItemMatch {
+        val itemId = WildRiftItemsData.getItemByName(itemName)?.id.orEmpty()
+        var specificity = 0
+        val against = buildList {
+            if (itemId in antiHealingItemIds) {
+                addAll(healingRivals)
+                specificity = maxOf(specificity, 220)
+            }
+            if (itemId in antiShieldItemIds) {
+                addAll(shieldRivals)
+                specificity = maxOf(specificity, 210)
+            }
+            if (itemId in antiFrontlineItemIds) {
+                addAll(frontlineRivals)
+                specificity = maxOf(specificity, 200)
+            }
+            if (itemId in magicProtectionItemIds) {
+                addAll(magicRivals)
+                specificity = maxOf(specificity, 130)
+            }
+            if (itemId in physicalProtectionItemIds && (champion.isFrontline || role == LaneRole.SUPPORT)) {
+                addAll(physicalRivals)
+                specificity = maxOf(specificity, 130)
+            }
+            if (itemId in burstProtectionItemIds) {
+                addAll(burstRivals)
+                specificity = maxOf(specificity, 180)
+            }
+            if (itemId == "mikael_s_blessing") {
+                addAll(controlRivals)
+                specificity = maxOf(specificity, 190)
+            }
+        }.let(::uniqueChampions)
+        val with = if (role == LaneRole.SUPPORT && itemId in carryProtectionItemIds) {
+            specificity = maxOf(specificity, 170)
+            uniqueChampions(carryAllies)
+        } else {
+            emptyList()
+        }
+        return DraftItemMatch(against = against, with = with, specificity = specificity)
+    }
+
+    private fun itemPriority(match: DraftItemMatch, laneOpponent: Champion?): Int {
+        if (match.against.isEmpty() && match.with.isEmpty()) return 0
+        val laneKey = laneOpponent?.let(::championKey)
+        val directLaneResponse = laneKey != null && match.against.any { championKey(it) == laneKey }
+        return match.specificity + (match.against.size * 12) + (match.with.size * 10) + if (directLaneResponse) 40 else 0
+    }
 
     private fun spell(vararg names: String): List<String> = names.mapNotNull { name ->
         WildRiftSpellsAndRunes.getSpellByName(name)?.name
@@ -107,19 +230,31 @@ object DraftBuildPolicy {
         laneOpponent: Champion? = null
     ): DraftBuildPlan {
         val rivals = (enemies + listOfNotNull(laneOpponent))
-            .filter { it.id.isNotBlank() && it.id != "empty" }.distinctBy { it.id }
-        val ids = rivals.map { it.id.lowercase().replace("_", "") }.toSet()
-        val hasHealing = ids.any { it in healingThreats }
-        val hasShields = ids.any { it in shieldThreats }
-        val hasTanks = rivals.count { it.isFrontline } >= 2
-        val hasAssassins = ids.count { it in assassinThreats } >= 1
+            .filter { it.id.isNotBlank() && it.id != "empty" }.let(::uniqueChampions)
+        val activeAllies = allies
+            .filter { it.id.isNotBlank() && it.id != "empty" && championKey(it) != championKey(champion) }
+            .let(::uniqueChampions)
+        val healingRivals = rivals.filter { championKey(it) in healingThreats }
+        val shieldRivals = rivals.filter { championKey(it) in shieldThreats }
+        val frontlineRivals = rivals.filter { it.isFrontline }
+        val assassinRivals = rivals.filter { championKey(it) in assassinThreats }
+        val burstRivals = rivals.filter { championKey(it) in burstThreats }
+        val magicRivals = rivals.filter { it.damageType == DamageType.MAGIC }
+        val physicalRivals = rivals.filter { it.damageType == DamageType.PHYSICAL }
+        val controlRivals = rivals.filter { championKey(it) in immobilizers }
+        val carryAllies = activeAllies.filter(::isCarry)
+        val hasHealing = healingRivals.isNotEmpty()
+        val hasShields = shieldRivals.isNotEmpty()
+        val hasTanks = frontlineRivals.isNotEmpty()
+        val hasAssassins = assassinRivals.isNotEmpty()
         val isPhysical = champion.damageType == DamageType.PHYSICAL
-        val isMagic = champion.damageType == DamageType.MAGIC
         val damage = DraftDamagePolicy.composition(rivals)
         val mostlyMagic = rivals.size >= 2 && damage[1] >= 70
         val mostlyPhysical = rivals.size >= 2 && damage[0] >= 70
-        val heavyControl = ids.count { it in immobilizers } >= 2
-        val protectCarry = role == LaneRole.SUPPORT && allies.any { it.id != champion.id && it.primaryRole == LaneRole.ADC } && hasAssassins
+        val directLaneControl = laneOpponent?.let(::championKey)?.let(immobilizers::contains) == true
+        val directLaneBurst = laneOpponent?.let(::championKey)?.let(burstThreats::contains) == true
+        val heavyControl = controlRivals.size >= 2 || directLaneControl
+        val protectCarry = role == LaneRole.SUPPORT && carryAllies.isNotEmpty() && burstRivals.isNotEmpty()
 
         // Prefer the champion's explicit lane build. Never invent a generic physical top
         // build for a mage, or combine two support quests to fill empty slots.
@@ -134,35 +269,48 @@ object DraftBuildPolicy {
             addAll(catalogChampionCore.filterNot { it.lowercase() in supportQuestItems })
         }.distinctBy { it.lowercase() }.take(3)
 
-        val championSituational = resolveItems(laneBuild?.situationalItems ?: champion.situationalItems)
-        val situationalCandidates = buildList {
-            val threats = buildList {
-                if (protectCarry) add("Medallón de los Solari de Hierro")
-                if (hasHealing) {
-                    if (champion.isFrontline) add("Malla de espinas")
-                    add(if (isMagic) "Morellonomicón" else "Recordatorio letal")
-                }
-                if (hasShields) add(if (isMagic) "Tridente de Oceánida" else "Colmillo de serpiente")
-                if (hasTanks) add(if (isMagic) "Bastón del Vacío" else "Recuerdos de Lord Dominik")
-                if (hasAssassins) add(if (isMagic) "Reloj de Arena de Zhonya" else "Ángel de la guarda")
-                if (mostlyMagic) addAll(listOf("Fauces de Malmortius", "Fuerza de la naturaleza"))
-                if (mostlyPhysical && champion.isFrontline) addAll(listOf("Corazón de hielo", "Malla de espinas"))
-            }
-            // Threats reorder compatible, champion-specific options, not its archetype.
-            addAll(resolveItems(threats).filter { it in championSituational })
-            addAll(championSituational)
-        }
-        val situational = resolveItems(situationalCandidates)
+        // The catalog remains the source of truth.  The current draft can only
+        // reorder those authored situational choices; it never injects a generic
+        // item merely because another champion was selected.
+        val rankedSituational = resolveItems(laneBuild?.situationalItems ?: champion.situationalItems)
             .filterNot { it.lowercase() in supportQuestItems }
             .filterNot { it.lowercase() in core.map(String::lowercase) }
-            .take(4)
+            .mapIndexed { originalIndex, item ->
+                val match = itemMatch(
+                    champion = champion,
+                    role = role,
+                    itemName = item,
+                    healingRivals = healingRivals,
+                    shieldRivals = shieldRivals,
+                    frontlineRivals = frontlineRivals,
+                    magicRivals = magicRivals,
+                    physicalRivals = physicalRivals,
+                    burstRivals = burstRivals,
+                    controlRivals = controlRivals,
+                    carryAllies = carryAllies
+                )
+                RankedDraftItem(item, originalIndex, match, itemPriority(match, laneOpponent))
+            }
+            .sortedWith(compareByDescending<RankedDraftItem> { it.priority }.thenBy { it.originalIndex })
+        val selectedSituational = rankedSituational.take(4)
+        val situational = selectedSituational.map { it.name }
+        val situationalAgainst: Map<String, List<String>> = selectedSituational
+            .filter { it.match.against.isNotEmpty() }
+            .associate { ranked ->
+                ranked.name to ranked.match.against.map { it.getLocalizedName(lang) }.distinct()
+            }
+        val situationalWith: Map<String, List<String>> = selectedSituational
+            .filter { it.match.with.isNotEmpty() }
+            .associate { ranked ->
+                ranked.name to ranked.match.with.map { it.getLocalizedName(lang) }.distinct()
+            }
 
         val runesFromChampion = resolveRunes(laneBuild?.runes?.takeIf { it.isNotBlank() }?.split(",")?.map { it.trim() }
             ?: parseChampionRunes(champion))
         val baseRunes = runesFromChampion.takeIf(::validRunePage).orEmpty()
         val situationalRune = when {
             heavyControl -> "Perseverancia"
-            hasAssassins -> "Revestimiento de Huesos"
+            directLaneBurst || hasAssassins -> "Revestimiento de Huesos"
             laneOpponent?.isRanged == true && !champion.isRanged && role != LaneRole.JUNGLE -> "Fuerzas Renovadas"
             hasTanks && champion.isRanged -> "Derribado"
             else -> null
@@ -173,8 +321,8 @@ object DraftBuildPolicy {
         } else baseRunes
         val baseBoot = laneBuild?.bootBase?.let { WildRiftItemsData.getItemByName(it)?.name }
         val preferredBoot = when {
-            mostlyMagic || heavyControl -> "Botas de mercurio"
-            mostlyPhysical -> "Botas blindadas"
+            mostlyMagic || heavyControl || laneOpponent?.damageType == DamageType.MAGIC -> "Botas de mercurio"
+            mostlyPhysical || laneOpponent?.damageType == DamageType.PHYSICAL -> "Botas blindadas"
             else -> null
         }
         val boots = resolveItems(laneBuild?.situationalBoots.orEmpty()).firstOrNull { it.equals(preferredBoot, true) } ?: baseBoot
@@ -183,24 +331,42 @@ object DraftBuildPolicy {
         val spells = when (role) {
             LaneRole.JUNGLE -> (spell("Destello", "Aplastar") + championSpells).distinctBy { it.lowercase() }.take(2)
             LaneRole.SUPPORT -> {
-                val second = if (hasAssassins) "Extenuación" else "Prender"
+                val second = if (hasAssassins || directLaneBurst) "Extenuación" else "Prender"
                 (spell("Destello", second) + championSpells).distinctBy { it.lowercase() }.take(2)
             }
-            else -> (championSpells + spell("Destello", if (hasAssassins) "Extenuación" else "Prender"))
+            else -> (championSpells + spell("Destello", if (hasAssassins || directLaneBurst) "Extenuación" else "Prender"))
                 .distinctBy { it.lowercase() }.take(2)
         }
 
         val reasons = buildList {
+            val priorityRivals = selectedSituational.flatMap { it.match.against }.let(::uniqueChampions)
+            val priorityAllies = selectedSituational.flatMap { it.match.with }.let(::uniqueChampions)
+            if (priorityRivals.isNotEmpty()) {
+                val names = priorityRivals.take(4).joinToString { it.getLocalizedName(lang) }
+                add(reason(
+                    "Las opciones situacionales se reordenan por las selecciones rivales: $names.",
+                    "As opções situacionais são reordenadas pelas escolhas inimigas: $names.",
+                    lang
+                ))
+            }
+            if (priorityAllies.isNotEmpty()) {
+                val names = priorityAllies.take(3).joinToString { it.getLocalizedName(lang) }
+                add(reason(
+                    "La protección se prioriza por tu aliado seleccionado: $names.",
+                    "A proteção é priorizada pelo aliado escolhido: $names.",
+                    lang
+                ))
+            }
             if (runes != baseRunes) add(when (situationalRune) {
                 "Perseverancia" -> reason("Ajusta la runa secundaria para resistir las inmovilizaciones rivales.", "Ajuste a runa secundária para resistir às imobilizações inimigas.", lang)
                 "Revestimiento de Huesos" -> reason("La runa secundaria reduce el daño de los golpes sucesivos de un asesino.", "A runa secundária reduz o dano dos golpes sucessivos de um assassino.", lang)
                 "Fuerzas Renovadas" -> reason("La regeneración ayuda a sostener la línea contra el hostigamiento a distancia.", "A regeneração ajuda a sustentar a rota contra a pressão à distância.", lang)
                 else -> reason("Aprovecha el daño adicional mientras la primera línea rival conserva mucha vida.", "Aproveite o dano adicional enquanto a linha de frente inimiga ainda tem muita vida.", lang)
             })
-            if (boots != baseBoot) add(if (mostlyMagic || heavyControl)
+            if (boots != baseBoot) add(if (mostlyMagic || heavyControl || laneOpponent?.damageType == DamageType.MAGIC)
                 reason("Prioriza botas de mercurio ante el daño mágico o las inmovilizaciones del rival.", "Priorize os Passos de Mercúrio contra dano mágico ou imobilizações.", lang)
                 else reason("Prioriza armadura en las botas ante la composición de daño físico.", "Priorize armadura nas botas contra a composição de dano físico.", lang))
-            if (protectCarry) add(reason("Reserva protección para tu tirador cuando entre el asesino rival.", "Reserve proteção para seu atirador quando o assassino inimigo entrar.", lang))
+            if (protectCarry) add(reason("Reserva protección para tu tirador cuando entre una amenaza explosiva rival.", "Reserve proteção para seu atirador quando entrar uma ameaça explosiva inimiga.", lang))
             add(reason("Plan condicionado al draft: no conocemos oro, inventarios ni enfriamientos de la partida.", "Plano condicionado à seleção: não conhecemos ouro, inventários nem recargas da partida.", lang))
             if (core.size < 3 || runes.isEmpty()) add(reason("Base incompleta para este campeón y línea: revisa sus builds; no se rellenan huecos con opciones genéricas.", "Base incompleta para este campeão e rota: confira suas builds; as lacunas não são preenchidas com opções genéricas.", lang))
             if (hasHealing) add(reason("Si la curación decide los combates, coordina quién puede aplicar anti-curación de forma constante sin retrasar su pico esencial.", "Se a cura decide as lutas, combinem quem pode aplicar anti-cura de forma constante sem atrasar seu pico essencial.", lang))
@@ -219,6 +385,8 @@ object DraftBuildPolicy {
             spells = spells,
             reasons = reasons,
             matchupChampions = rivals.map { it.getLocalizedName(lang) },
+            situationalAgainst = situationalAgainst,
+            situationalWith = situationalWith,
             boots = boots
         )
     }

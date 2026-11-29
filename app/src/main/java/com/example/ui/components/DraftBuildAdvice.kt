@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -349,7 +349,10 @@ private fun DraftBuildDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 720.dp).testTag("draft_build_dialog"),
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .fillMaxHeight(0.86f)
+                .testTag("draft_build_dialog"),
             shape = RoundedCornerShape(18.dp),
             color = HextechDarkBg,
             border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.75f))
@@ -357,39 +360,47 @@ private fun DraftBuildDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(15.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ChampionAvatar(champion = champion, size = 48.dp, showTierBadge = false, borderColor = accentColor)
-                    Spacer(Modifier.width(10.dp))
+                    ChampionAvatar(champion = champion, size = 38.dp, showTierBadge = false, borderColor = accentColor)
+                    Spacer(Modifier.width(7.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = localizedString(R.string.draft_build_dialog_title, champion.getLocalizedName(language)),
                             color = TextPrimary,
-                            fontSize = 17.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black
                         )
                         Text(
                             text = localizedString(R.string.draft_build_dialog_subtitle, role.getLocalizedName(language)),
                             color = accentColor,
-                            fontSize = 11.sp,
+                            fontSize = 9.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp).testTag("draft_build_close")) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp).testTag("draft_build_close")) {
                         Icon(Icons.Default.Close, contentDescription = localizedString(R.string.draft_build_close), tint = TextSecondary)
                     }
                 }
 
-                Text(plan.title, color = TextSecondary, fontSize = 11.sp, lineHeight = 15.sp)
+                Text(plan.title, color = TextSecondary, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+
+                DraftBuildContextSummary(plan, language, accentColor)
 
                 DraftBuildSection(localizedString(R.string.draft_build_section_core), coreItems, language, accentColor)
                 boots?.let {
                     DraftBuildSection(localizedString(R.string.draft_build_section_boots), listOf(it), language, accentColor)
                 }
-                DraftBuildSection(localizedString(R.string.draft_build_section_options), situationalItems, language, accentColor)
+                DraftBuildSection(
+                    localizedString(R.string.draft_build_section_options),
+                    situationalItems,
+                    language,
+                    accentColor,
+                    plan.situationalAgainst,
+                    plan.situationalWith
+                )
                 DraftBuildSection(
                     localizedString(
                         R.string.draft_build_runes,
@@ -401,54 +412,41 @@ private fun DraftBuildDialog(
                 )
                 DraftBuildSection(localizedString(R.string.draft_build_section_spells), spells, language, HextechCyan)
 
-                if (plan.matchupChampions.isNotEmpty()) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = HextechSurface,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(0.8.dp, HextechCardBorder)
-                    ) {
-                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                localizedString(R.string.draft_build_section_matchup),
-                                color = HextechGold,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                plan.matchupChampions.joinToString(" · ") { trStr(language, it) },
-                                color = TextPrimary,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-                }
+            }
+        }
+    }
+}
 
-                if (plan.reasons.isNotEmpty()) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = HextechSurface,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.55f))
-                    ) {
-                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(
-                                localizedString(R.string.draft_build_section_reason),
-                                color = accentColor,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            plan.reasons.forEach { reason ->
-                                Text(
-                                    text = tr(reason),
-                                    color = TextSecondary,
-                                    fontSize = 10.5.sp,
-                                    lineHeight = 14.sp
-                                )
-                            }
-                        }
-                    }
-                }
+@Composable
+private fun DraftBuildContextSummary(plan: DraftBuildPlan, language: String, accentColor: Color) {
+    if (plan.matchupChampions.isEmpty() && plan.reasons.isEmpty()) return
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = HextechSurface,
+        shape = RoundedCornerShape(9.dp),
+        border = BorderStroke(0.8.dp, HextechCardBorder)
+    ) {
+        Column(Modifier.padding(horizontal = 7.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (plan.matchupChampions.isNotEmpty()) {
+                Text(
+                    text = "${localizedString(R.string.draft_build_section_matchup)}: " +
+                        plan.matchupChampions.joinToString(" · ") { trStr(language, it) },
+                    color = HextechGold,
+                    fontSize = 8.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            plan.reasons.firstOrNull()?.let { reason ->
+                Text(
+                    text = "${localizedString(R.string.draft_build_section_reason)}: ${tr(reason)}",
+                    color = accentColor,
+                    fontSize = 8.sp,
+                    lineHeight = 10.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -459,38 +457,69 @@ private fun DraftBuildSection(
     title: String,
     entries: List<BuildCatalogEntry>,
     language: String,
-    accentColor: Color
+    accentColor: Color,
+    against: Map<String, List<String>> = emptyMap(),
+    with: Map<String, List<String>> = emptyMap()
 ) {
     if (entries.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(title, color = accentColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = accentColor, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.Top
         ) {
             entries.forEachIndexed { index, entry ->
                 Column(
-                    modifier = Modifier.width(76.dp).testTag("draft_build_catalog_${index}_${entry.name.hashCode()}"),
+                    modifier = Modifier
+                        .weight(1f)
+                        .widthIn(min = 42.dp, max = 72.dp)
+                        .testTag("draft_build_catalog_${index}_${entry.name.hashCode()}"),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     AppAssetImage(
                         url = entry.iconUrl,
                         contentDescription = entry.name,
                         fallbackText = entry.name,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(35.dp),
                         borderColor = accentColor.copy(alpha = 0.75f),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(6.dp)
                     )
                     Text(
                         text = trStr(language, entry.name),
                         color = TextPrimary,
-                        fontSize = 9.sp,
-                        lineHeight = 11.sp,
+                        fontSize = 7.5.sp,
+                        lineHeight = 8.5.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
                     )
+                    val contextLabels = buildList {
+                        against[entry.name]?.takeIf { it.isNotEmpty() }?.let { targets ->
+                            add(
+                                "${localizedString(R.string.draft_build_against)} " +
+                                    targets.joinToString(", ") { trStr(language, it) }
+                            )
+                        }
+                        with[entry.name]?.takeIf { it.isNotEmpty() }?.let { allies ->
+                            add(
+                                "${localizedString(R.string.draft_build_with)} " +
+                                    allies.joinToString(", ") { trStr(language, it) }
+                            )
+                        }
+                    }
+                    if (contextLabels.isNotEmpty()) {
+                        Text(
+                            text = contextLabels.joinToString(" · "),
+                            color = accentColor,
+                            fontSize = 6.5.sp,
+                            lineHeight = 7.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
