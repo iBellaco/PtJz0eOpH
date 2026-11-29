@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import com.example.ui.components.DraftBuildAdvice
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
@@ -161,6 +162,8 @@ fun DraftAnalysisTab(
     val selectedEnemyChampion = enemyLaneOpponent?.takeUnless { it.id.equals("empty", true) || it.id.isBlank() }
     val selectedAllySlots = allySlots.filterNot { it.champion.id.equals("empty", true) || it.champion.id.isBlank() }
     val selectedEnemySlots = enemySlots.filterNot { it.champion.id.equals("empty", true) || it.champion.id.isBlank() }
+    val buildAllies = selectedAllySlots.map { it.champion }
+    val buildEnemies = selectedEnemySlots.map { it.champion }
     val tabContext = LocalContext.current
     val accountRole by SubscriptionManager.userRole.collectAsStateWithLifecycle()
     val adminClaim by com.example.util.AuthManager.isAdminClaim.collectAsStateWithLifecycle()
@@ -882,25 +885,16 @@ fun DraftAnalysisTab(
         // My Champion Evaluation (Sincronizado automáticamente sin selecciones duplicadas)
         if (selectedOwnChampion != null) {
             val myChamp = selectedOwnChampion
-            val myEval = WildRiftRepository.evaluateChampion(
-                champ = myChamp,
-                myRole = activeRole ?: myChamp.primaryRole,
-                allies = selectedAllySlots.map { it.champion },
-                enemies = selectedEnemySlots.map { it.champion },
-                enemyLaneOpponent = selectedEnemyChampion,
-                lang = draftLanguage
-            )
+            val myEval = remember(myChamp, activeRole, buildAllies, buildEnemies, selectedEnemyChampion, draftLanguage) {
+                WildRiftRepository.evaluateChampion(myChamp, activeRole ?: myChamp.primaryRole,
+                    buildAllies, buildEnemies, selectedEnemyChampion, draftLanguage)
+            }
             val isOffRole = activeRole != null && myChamp.primaryRole != activeRole && !myChamp.secondaryRoles.contains(activeRole)
             val isDirectLaneWeakness = selectedEnemyChampion?.let {
-                com.example.data.MatchupKnowledge.relation(myEval.champion,it) == com.example.data.MatchupRelation.UNFAVORABLE
+                com.example.data.MatchupKnowledge.relation(myEval.champion,it,activeRole ?: myChamp.primaryRole) == com.example.data.MatchupRelation.UNFAVORABLE
             } == true
             val shouldChange = isOffRole || myEval.advantageBadge.contains("ATÍPICA") || (myEval.draftFitScore < 48.0) || (isDirectLaneWeakness && myEval.draftFitScore < 50.0)
 
-            val recommendationText = when {
-                shouldChange -> tr("️ Considera cambiarlo")
-                myEval.advantageBadge.contains("DOMINAS LÍNEA") || myEval.advantageBadge.contains("COUNTER") -> tr(" Favorable en carril")
-                else -> tr(" Buena elección para tu línea")
-            }
 
             Card(
                 modifier = Modifier
@@ -951,9 +945,10 @@ fun DraftAnalysisTab(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
-                            Text(
-                                text = com.example.util.tr(recommendationText),
-                                color = if (shouldChange) DangerRed else Color(0xFF81C784),
+                            com.example.ui.components.DraftRecommendationBadge(myEval.advantageBadge)
+                            if (shouldChange) Text(
+                                text = tr("️ Considera cambiarlo"),
+                                color = DangerRed,
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -968,6 +963,7 @@ fun DraftAnalysisTab(
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+                    DraftBuildAdvice(myChamp, activeRole ?: myChamp.primaryRole, buildAllies, buildEnemies, selectedEnemyChampion)
                     Text(
                         tr(DraftRecommendationText.compact(myEval.tacticalReason, maxChars = 220, maxSentences = 2)),
                         color = TextPrimary.copy(alpha = 0.9f),
@@ -1228,6 +1224,8 @@ fun DraftAnalysisTab(
                             maxChars = 240
                         )
 
+                        if (selectedOwnChampion == null) DraftBuildAdvice(topPick.champion, recommendationRole,
+                            buildAllies, buildEnemies, selectedEnemyChampion)
                         if (topPick.synergyDetails.isNotBlank() || topPick.counterDetails.isNotBlank()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             Column(
@@ -1360,6 +1358,8 @@ fun DraftAnalysisTab(
                                 maxChars = 180
                             )
                             Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (selectedOwnChampion == null) DraftBuildAdvice(rec.champion, recommendationRole,
+                                    buildAllies, buildEnemies, selectedEnemyChampion)
                                 com.example.ui.components.DraftAdviceSection("Sinergia / Combo:", rec.synergyDetails,
                                     HextechCyan, "draft_synergy_${rec.champion.id}", collapsedByDefault = true)
                                 com.example.ui.components.DraftAdviceSection("Ventaja / Counter:", rec.counterDetails,

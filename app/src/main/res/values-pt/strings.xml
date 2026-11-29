@@ -105,4 +105,10 @@
     <string name="overlay_activation_admin_description">Ao desativar, o botão principal não poderá ser pressionado e a sobreposição ativa será encerrada.</string>
     <string name="overlay_activation_disabled">Ativação da sobreposição desabilitada.</string>
     <string name="overlay_activation_start_failed">O Android não permitiu iniciar a sobreposição. Tente novamente.</string>
+    <string name="draft_build_show">Itens e runas para esta seleção</string>
+    <string name="draft_build_hide">Ocultar itens e runas</string>
+    <string name="draft_build_core">Itens principais · %1$s</string>
+    <string name="draft_build_boots">Botas · %1$s</string>
+    <string name="draft_build_options">Opções situacionais · %1$s</string>
+    <string name="draft_build_runes">Runas · %1$s</string>
 </resources>

@@ -105,4 +105,10 @@
     <string name="overlay_activation_admin_description">Al desactivarlo, el botón principal no se podrá pulsar y la superposición activa se detendrá.</string>
     <string name="overlay_activation_disabled">Activación de superposición deshabilitada.</string>
     <string name="overlay_activation_start_failed">Android no permitió iniciar la superposición. Vuelve a intentarlo.</string>
+    <string name="draft_build_show">Objetos y runas para este draft</string>
+    <string name="draft_build_hide">Ocultar objetos y runas</string>
+    <string name="draft_build_core">Objetos principales · %1$s</string>
+    <string name="draft_build_boots">Botas · %1$s</string>
+    <string name="draft_build_options">Opciones situacionales · %1$s</string>
+    <string name="draft_build_runes">Runas · %1$s</string>
 </resources>

@@ -6,7 +6,8 @@ import com.example.model.LaneRole
 data class MatchupRoleResult(
     val advantages: List<String>,
     val counters: List<String>,
-    val synergies: List<String>
+    val synergies: List<String>,
+    val documentedCounters: List<String> = counters
 )
 
 object ChampionRoleMatchupAdvisor {
@@ -1246,6 +1247,10 @@ object ChampionRoleMatchupAdvisor {
         val expanded = ExpandedMatchupReferences.byChampion[champion.id].orEmpty()
         val acrossMap = (WebMatchupReferences.byRole[champion.id].orEmpty().filterKeys { it != role }.values + listOfNotNull(expanded[role]) + expanded.filterKeys { it != role }.values +
             ReviewedLaneMatchups.byChampion[champion.id].orEmpty().filterKeys { it != role }.values).toList()
+        val documentedCounters = clean(publishedLane?.counters.orEmpty() + laneReference?.counters.orEmpty() +
+            known.counters + expanded.values.flatMap { it.counters } + if (primaryRole) {
+                published?.counters.orEmpty() + reference?.counters.orEmpty() + champion.counteredBy + reverseThreats
+            } else emptyList(), false)
         val counters = clean((published?.counters ?: emptyList()) + (publishedLane?.counters ?: emptyList()) + (reference?.counters ?: emptyList()) + (laneReference?.counters ?: emptyList()) + known.counters.take(3) +
             (if (primaryRole) champion.counteredBy.take(3) else emptyList()) + reverseThreats, true) + clean(acrossMap.flatMap { it.counters }, false)
         val advantages = clean((published?.advantages ?: emptyList()) + (publishedLane?.advantages ?: emptyList()) + (reference?.advantages ?: emptyList()) + (laneReference?.advantages ?: emptyList()) + reverseCounters + known.advantages.take(3) +
@@ -1253,7 +1258,7 @@ object ChampionRoleMatchupAdvisor {
         val synergies = clean((published?.synergies ?: emptyList()) + (publishedLane?.synergies ?: emptyList()) + (reference?.synergies ?: emptyList()) + known.synergies.take(3) +
             champion.synergies.take(3) + reverseSynergies + acrossMap.flatMap { it.synergies }, false)
         return CoachMatchupRanking.complete(champion, role,
-            MatchupRoleResult(advantages.distinct().filterNot { it in counters.distinct().take(24) }.take(24), counters.distinct().take(24), synergies.take(24)), catalog)
+            MatchupRoleResult(advantages.distinct().filterNot { it in counters.distinct().take(24) }.take(24), counters.distinct().take(24), synergies.take(24), documentedCounters), catalog)
     }
 
     private val completed = mutableMapOf<Triple<String, LaneRole, LaneRole>, MatchupRoleResult>()

@@ -54,6 +54,7 @@ import com.example.model.Champion
 import com.example.model.DraftSlot
 import com.example.model.LaneRole
 import com.example.data.WildRiftItemsData
+import com.example.ui.components.DraftBuildAdvice
 import com.example.data.WildRiftSpellsAndRunes
 import com.example.ui.components.AppAssetImage
 import com.example.ui.components.ChampionAvatar
@@ -197,6 +198,7 @@ internal fun FloatingDraftCoachView(
             onFirstPickToggle = onFirstPickToggle,
             analysis = analysis,
             explicitEnemyOpponent = explicitEnemyOpponent,
+            unassignedAllies = unassignedAllies,
             onSelectChampion = onSelectChampion,
             onSaveDraftClick = onSaveDraftClick,
             isSavedRecently = isSavedRecently,
@@ -712,6 +714,7 @@ private fun CoachContent(
     onFirstPickToggle: () -> Unit,
     analysis: com.example.model.DraftAnalysisResult,
     explicitEnemyOpponent: Champion?,
+    unassignedAllies: List<Champion>,
     onSelectChampion: (Champion?) -> Unit,
     onSaveDraftClick: () -> Unit,
     isSavedRecently: Boolean,
@@ -728,6 +731,9 @@ private fun CoachContent(
         favoriteRecommendationCount
     )
     val favoriteMinimumLabel = coachContext.getString(com.example.R.string.draft_favorite_minimum)
+    val ownPick = allies.getOrNull(LaneRole.entries.indexOf(activeRole))?.takeUnless { it.id == "empty" || it.id.isBlank() }
+    val buildAllies = (allies.filterNotNull() + unassignedAllies).filterNot { it.id == "empty" }
+    val buildEnemies = enemies.filterNotNull().filterNot { it.id == "empty" }
     Column(modifier = Modifier.fillMaxWidth()) {
         // 2. SELECTOR DE MI ROL / LÍNEA
         Row(
@@ -858,6 +864,15 @@ private fun CoachContent(
         }
 
         // Análisis 1v1 de línea / Matchup Directo con Rival
+        if (ownPick != null) {
+            val language = com.example.util.currentAppLanguage()
+            val evaluation = remember(ownPick, activeRole, buildAllies, buildEnemies, explicitEnemyOpponent, language) {
+                com.example.data.WildRiftRepository.evaluateChampion(ownPick, activeRole, buildAllies,
+                    buildEnemies, explicitEnemyOpponent, language)
+            }
+            com.example.ui.components.DraftRecommendationBadge(evaluation.advantageBadge, compact = true)
+            DraftBuildAdvice(ownPick, activeRole, buildAllies, buildEnemies, explicitEnemyOpponent)
+        }
         if (explicitEnemyOpponent != null) {
             Spacer(modifier = Modifier.height(4.dp))
             Card(
@@ -1043,6 +1058,8 @@ private fun CoachContent(
                                 label = pick.advantageBadge,
                                 compact = true
                             )
+                            if (ownPick?.id != pick.champion.id) DraftBuildAdvice(pick.champion, activeRole,
+                                buildAllies, buildEnemies, explicitEnemyOpponent)
                             Text(
                                 tr(DraftRecommendationText.compact(pick.tacticalReason, maxChars = 150, maxSentences = 1)),
                                 color = TextMuted,

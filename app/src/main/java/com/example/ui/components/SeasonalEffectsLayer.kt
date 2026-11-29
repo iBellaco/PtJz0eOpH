@@ -18,12 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SeasonalEffect
 import com.example.data.SeasonalEffectsManager
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
+
+private const val FULL_TURN = (2 * Math.PI).toFloat()
+
+private val confettiColors = listOf(Color(0xFFFFD166), Color(0xFF72E0E0), Color(0xFFFF8CB8), Color(0xFFB99CFF))
+
+// Whole trips per animation period keep position and velocity continuous at the seam.
+internal fun seasonalFall(phase: Float, seed: Float, trips: Int) = (seed + phase * trips) % 1f
 
 /**
  * Decorative, input-transparent effects for the application activity. The
@@ -47,7 +55,7 @@ fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
     val progress by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(12_000, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(tween(60_000, easing = LinearEasing)),
         label = "seasonal_effects_progress"
     )
 
@@ -58,21 +66,23 @@ fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
                     .fillMaxSize()
                     .testTag("seasonal_christmas_effect")
             ) {
-                repeat(28) { index ->
-                    val drift = ((index * 0.173f + progress * (0.18f + (index % 4) * 0.025f)) % 1f)
-                    val x = ((index * 0.371f + sin(progress * 6.283f + index) * 0.025f) % 1f) * size.width
-                    val y = drift * size.height
-                    val radius = 1.6f + (index % 4) * 0.65f
+                val phase = progress
+                val margin = 10.dp.toPx()
+                repeat(40) { index ->
+                    val drift = seasonalFall(phase, index * 0.173f, 2 + index % 4)
+                    val x = ((index * 0.371f % 1f) + sin(phase * 4 * FULL_TURN + index) * 0.025f) * size.width
+                    val y = drift * (size.height + 2 * margin) - margin
+                    val radius = (1.1f + (index % 4) * 0.48f).dp.toPx()
                     val tint = if (index % 5 == 0) Color(0xFFFFD166) else Color.White
-                    drawCircle(tint.copy(alpha = 0.28f + (index % 3) * 0.08f), radius, Offset(x, y))
+                    drawCircle(tint.copy(alpha = 0.44f + (index % 3) * 0.10f), radius, Offset(x, y))
                     if (index % 6 == 0) {
                         drawLine(
-                            tint.copy(alpha = 0.22f),
-                            Offset(x - radius * 2, y), Offset(x + radius * 2, y), 0.8f
+                            tint.copy(alpha = 0.55f),
+                            Offset(x - radius * 2, y), Offset(x + radius * 2, y), 1.dp.toPx()
                         )
                         drawLine(
-                            tint.copy(alpha = 0.22f),
-                            Offset(x, y - radius * 2), Offset(x, y + radius * 2), 0.8f
+                            tint.copy(alpha = 0.55f),
+                            Offset(x, y - radius * 2), Offset(x, y + radius * 2), 1.dp.toPx()
                         )
                     }
                 }
@@ -84,19 +94,20 @@ fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
                     .fillMaxSize()
                     .testTag("seasonal_new_year_effect")
             ) {
-                val colors = listOf(Color(0xFFFFD166), Color(0xFF72E0E0), Color(0xFFFF8CB8), Color(0xFFB99CFF))
-                repeat(22) { index ->
-                    val arc = ((index * 0.217f + progress * (0.08f + (index % 3) * 0.02f)) % 1f)
-                    val x = ((index * 0.269f + sin(progress * 6.283f + index) * 0.07f) % 1f) * size.width
-                    val y = size.height * (0.07f + arc * 0.58f)
-                    val length = 4f + (index % 4) * 2f
-                    val angle = progress * 6.283f + index * 0.9f
-                    val color = colors[index % colors.size].copy(alpha = 0.38f)
+                val phase = progress
+                val margin = 12.dp.toPx()
+                repeat(32) { index ->
+                    val arc = seasonalFall(phase, index * 0.217f, 3 + index % 3)
+                    val x = ((index * 0.269f % 1f) + sin(phase * 6 * FULL_TURN + index) * 0.045f) * size.width
+                    val y = arc * (size.height + 2 * margin) - margin
+                    val length = (3.5f + index % 4).dp.toPx()
+                    val angle = phase * 12 * FULL_TURN + index * 0.9f
+                    val color = confettiColors[index % confettiColors.size].copy(alpha = 0.66f)
                     drawLine(
                         color,
                         Offset(x, y),
                         Offset(x + cos(angle) * length, y + sin(angle) * length),
-                        strokeWidth = 1.7f
+                        strokeWidth = 1.8.dp.toPx()
                     )
                 }
             }
