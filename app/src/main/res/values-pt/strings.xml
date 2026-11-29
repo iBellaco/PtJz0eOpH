@@ -125,5 +125,7 @@
     <string name="draft_build_section_spells">Feitiços</string>
     <string name="draft_build_section_matchup">Calculada contra</string>
     <string name="draft_build_section_reason">Por que muda</string>
+    <string name="draft_build_against">contra</string>
+    <string name="draft_build_with">com</string>
     <string name="draft_build_close">Fechar build</string>
 </resources>

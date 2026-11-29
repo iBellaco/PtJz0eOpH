@@ -26,6 +26,120 @@ class AppReliabilityTest {
         assertTrue("Aplastar" in plan.spells)
     }
 
+    @Test fun situationalItemExplainsWhichDraftedChampionTriggeredIt() {
+        val build = ChampionBuild(
+            role = "top",
+            coreItems = listOf("Eclipse"),
+            situationalItems = listOf("Recordatorio letal")
+        )
+        val own = Champion(
+            id = "own",
+            name = "Own",
+            primaryRole = LaneRole.TOP,
+            damageType = DamageType.PHYSICAL,
+            builds = listOf(build)
+        )
+        val plan = DraftBuildPolicy.create(
+            own,
+            LaneRole.TOP,
+            emptyList(),
+            listOf(Champion(id = "soraka", name = "Soraka"))
+        )
+        assertEquals(listOf("Soraka"), plan.situationalAgainst["Recordatorio letal"])
+    }
+
+    @Test fun draftBuildReordersOnlyThatChampionsPublishedOptionsForEachSelectedThreat() {
+        val build = ChampionBuild(
+            role = "adc",
+            coreItems = listOf("Flechas de los Yun Tal"),
+            situationalItems = listOf(
+                "Cañón de Fuego Rápido",
+                "Colmillo de serpiente",
+                "Recordatorio letal",
+                "Recuerdos de Lord Dominik",
+                "Arcoescudo Inmortal"
+            )
+        )
+        val xayah = Champion(
+            id = "xayah",
+            name = "Xayah",
+            primaryRole = LaneRole.ADC,
+            damageType = DamageType.PHYSICAL,
+            builds = listOf(build)
+        )
+        val allowed = build.situationalItems.toSet()
+
+        val shieldPlan = DraftBuildPolicy.create(
+            xayah, LaneRole.ADC, emptyList(), listOf(Champion(id = "lulu", name = "Lulu"))
+        )
+        assertEquals("Colmillo de serpiente", shieldPlan.situationalItems.first())
+        assertEquals(listOf("Lulu"), shieldPlan.situationalAgainst["Colmillo de serpiente"])
+
+        val healingPlan = DraftBuildPolicy.create(
+            xayah, LaneRole.ADC, emptyList(), listOf(Champion(id = "soraka", name = "Soraka"))
+        )
+        assertEquals("Recordatorio letal", healingPlan.situationalItems.first())
+        assertEquals(listOf("Soraka"), healingPlan.situationalAgainst["Recordatorio letal"])
+
+        val frontlinePlan = DraftBuildPolicy.create(
+            xayah,
+            LaneRole.ADC,
+            emptyList(),
+            listOf(Champion(id = "nautilus", name = "Nautilus", isFrontline = true))
+        )
+        assertEquals("Recuerdos de Lord Dominik", frontlinePlan.situationalItems.first())
+        assertEquals(listOf("Nautilus"), frontlinePlan.situationalAgainst["Recuerdos de Lord Dominik"])
+        assertTrue(frontlinePlan.situationalItems.all { it in allowed })
+    }
+
+    @Test fun supportBuildPrioritizesItsPublishedProtectionWhenTheCarryIsSelected() {
+        val build = ChampionBuild(
+            role = "support",
+            coreItems = listOf("Escudo reliquia"),
+            situationalItems = listOf("Redención", "Promesa de caballero", "Convergencia de Zeke")
+        )
+        val support = Champion(
+            id = "leona",
+            name = "Leona",
+            primaryRole = LaneRole.SUPPORT,
+            isFrontline = true,
+            builds = listOf(build)
+        )
+        val base = DraftBuildPolicy.create(support, LaneRole.SUPPORT, emptyList(), emptyList())
+        val withCarry = DraftBuildPolicy.create(
+            support,
+            LaneRole.SUPPORT,
+            listOf(Champion(id = "xayah", name = "Xayah", primaryRole = LaneRole.ADC)),
+            emptyList()
+        )
+        assertEquals("Redención", base.situationalItems.first())
+        assertEquals("Promesa de caballero", withCarry.situationalItems.first())
+        assertEquals(listOf("Xayah"), withCarry.situationalWith["Promesa de caballero"])
+    }
+
+    @Test fun draftBuildUsesTheChampionsPublishedPenetrationAgainstASelectedFrontline() {
+        val build = ChampionBuild(
+            role = "top",
+            coreItems = listOf("Eclipse"),
+            situationalItems = listOf("Dardos rastreademonios", "Cuchilla negra")
+        )
+        val fighter = Champion(
+            id = "fighter",
+            name = "Fighter",
+            primaryRole = LaneRole.TOP,
+            damageType = DamageType.PHYSICAL,
+            builds = listOf(build)
+        )
+        val plan = DraftBuildPolicy.create(
+            fighter,
+            LaneRole.TOP,
+            emptyList(),
+            listOf(Champion(id = "nautilus", name = "Nautilus", isFrontline = true))
+        )
+        assertEquals("Cuchilla negra", plan.situationalItems.first())
+        assertEquals(listOf("Nautilus"), plan.situationalAgainst["Cuchilla negra"])
+    }
+
     @Test fun riskBadgeListsOnlyDistinctUnfavorableDraftedRivalsEvenWithALaneOpponent() {
         val own = Champion(id = "candidate", name = "Candidate", counteredBy = listOf("Alpha", "Beta", "Absent"))
         val enemies = listOf("Alpha", "Beta", "Neutral", "Beta").map { Champion(id = it.lowercase(), name = it) }
