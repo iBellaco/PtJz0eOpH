@@ -2,6 +2,8 @@ package com.example.data
 
 import com.example.model.Champion
 import com.example.model.DamageType
+import com.example.model.DraftBuildAdjustment
+import com.example.model.DraftBuildAdjustmentKind
 import com.example.model.DraftBuildPlan
 import com.example.model.LaneRole
 
@@ -269,9 +271,10 @@ object DraftBuildPolicy {
             addAll(catalogChampionCore.filterNot { it.lowercase() in supportQuestItems })
         }.distinctBy { it.lowercase() }.take(3)
 
-        // The catalog remains the source of truth.  The current draft can only
-        // reorder those authored situational choices; it never injects a generic
-        // item merely because another champion was selected.
+        // The catalog remains the source of truth. The current draft can only
+        // surface an authored situational choice when a confirmed champion
+        // actually triggers it; it never injects a generic item merely because
+        // another champion was selected.
         val rankedSituational = resolveItems(laneBuild?.situationalItems ?: champion.situationalItems)
             .filterNot { it.lowercase() in supportQuestItems }
             .filterNot { it.lowercase() in core.map(String::lowercase) }
@@ -292,7 +295,9 @@ object DraftBuildPolicy {
                 RankedDraftItem(item, originalIndex, match, itemPriority(match, laneOpponent))
             }
             .sortedWith(compareByDescending<RankedDraftItem> { it.priority }.thenBy { it.originalIndex })
-        val selectedSituational = rankedSituational.take(4)
+        val selectedSituational = rankedSituational
+            .filter { it.match.against.isNotEmpty() || it.match.with.isNotEmpty() }
+            .take(3)
         val situational = selectedSituational.map { it.name }
         val situationalAgainst: Map<String, List<String>> = selectedSituational
             .filter { it.match.against.isNotEmpty() }
@@ -319,13 +324,34 @@ object DraftBuildPolicy {
         val runes = if (baseRunes.isNotEmpty() && situationalRune != null) {
             (baseRunes.take(4) + situationalRune).takeIf(::validRunePage) ?: baseRunes
         } else baseRunes
+        val runeTargets = when {
+            heavyControl -> controlRivals
+            directLaneBurst -> listOfNotNull(laneOpponent).filter { championKey(it) in burstThreats }
+                .ifEmpty { burstRivals }
+            hasAssassins -> assassinRivals
+            laneOpponent?.isRanged == true && !champion.isRanged && role != LaneRole.JUNGLE -> listOfNotNull(laneOpponent)
+            hasTanks && champion.isRanged -> frontlineRivals
+            else -> emptyList()
+        }.let(::uniqueChampions)
         val baseBoot = laneBuild?.bootBase?.let { WildRiftItemsData.getItemByName(it)?.name }
+        val prefersMercury = mostlyMagic || heavyControl || laneOpponent?.damageType == DamageType.MAGIC
+        val prefersArmor = mostlyPhysical || laneOpponent?.damageType == DamageType.PHYSICAL
         val preferredBoot = when {
-            mostlyMagic || heavyControl || laneOpponent?.damageType == DamageType.MAGIC -> "Botas de mercurio"
-            mostlyPhysical || laneOpponent?.damageType == DamageType.PHYSICAL -> "Botas blindadas"
+            prefersMercury -> "Botas de mercurio"
+            prefersArmor -> "Botas blindadas"
             else -> null
         }
         val boots = resolveItems(laneBuild?.situationalBoots.orEmpty()).firstOrNull { it.equals(preferredBoot, true) } ?: baseBoot
+        val bootTargets = when {
+            prefersMercury -> uniqueChampions(
+                listOfNotNull(laneOpponent).filter { it.damageType == DamageType.MAGIC || championKey(it) in immobilizers } +
+                    magicRivals + controlRivals
+            )
+            prefersArmor -> uniqueChampions(
+                listOfNotNull(laneOpponent).filter { it.damageType == DamageType.PHYSICAL } + physicalRivals
+            )
+            else -> emptyList()
+        }
 
         val championSpells = resolveSpells(laneBuild?.spells ?: parseChampionSpells(champion))
         val spells = when (role) {
@@ -336,6 +362,37 @@ object DraftBuildPolicy {
             }
             else -> (championSpells + spell("Destello", if (hasAssassins || directLaneBurst) "Extenuación" else "Prender"))
                 .distinctBy { it.lowercase() }.take(2)
+        }
+
+        val adjustments = buildList {
+            selectedSituational.forEach { ranked ->
+                add(
+                    DraftBuildAdjustment(
+                        kind = DraftBuildAdjustmentKind.ITEM,
+                        choice = ranked.name,
+                        against = ranked.match.against.map { it.getLocalizedName(lang) }.distinct(),
+                        with = ranked.match.with.map { it.getLocalizedName(lang) }.distinct()
+                    )
+                )
+            }
+            if (!boots.isNullOrBlank() && !boots.equals(baseBoot, ignoreCase = true)) {
+                add(
+                    DraftBuildAdjustment(
+                        kind = DraftBuildAdjustmentKind.BOOTS,
+                        choice = boots,
+                        against = bootTargets.map { it.getLocalizedName(lang) }.distinct()
+                    )
+                )
+            }
+            if (runes != baseRunes && !situationalRune.isNullOrBlank()) {
+                add(
+                    DraftBuildAdjustment(
+                        kind = DraftBuildAdjustmentKind.RUNE,
+                        choice = situationalRune,
+                        against = runeTargets.map { it.getLocalizedName(lang) }.distinct()
+                    )
+                )
+            }
         }
 
         val reasons = buildList {
@@ -357,17 +414,21 @@ object DraftBuildPolicy {
                     lang
                 ))
             }
-            if (runes != baseRunes) add(when (situationalRune) {
-                "Perseverancia" -> reason("Ajusta la runa secundaria para resistir las inmovilizaciones rivales.", "Ajuste a runa secundária para resistir às imobilizações inimigas.", lang)
-                "Revestimiento de Huesos" -> reason("La runa secundaria reduce el daño de los golpes sucesivos de un asesino.", "A runa secundária reduz o dano dos golpes sucessivos de um assassino.", lang)
-                "Fuerzas Renovadas" -> reason("La regeneración ayuda a sostener la línea contra el hostigamiento a distancia.", "A regeneração ajuda a sustentar a rota contra a pressão à distância.", lang)
-                else -> reason("Aprovecha el daño adicional mientras la primera línea rival conserva mucha vida.", "Aproveite o dano adicional enquanto a linha de frente inimiga ainda tem muita vida.", lang)
-            })
-            if (boots != baseBoot) add(if (mostlyMagic || heavyControl || laneOpponent?.damageType == DamageType.MAGIC)
-                reason("Prioriza botas de mercurio ante el daño mágico o las inmovilizaciones del rival.", "Priorize os Passos de Mercúrio contra dano mágico ou imobilizações.", lang)
-                else reason("Prioriza armadura en las botas ante la composición de daño físico.", "Priorize armadura nas botas contra a composição de dano físico.", lang))
+            if (runes != baseRunes && runeTargets.isNotEmpty()) {
+                val names = runeTargets.take(3).joinToString { it.getLocalizedName(lang) }
+                add(reason(
+                    "$situationalRune se activa contra $names.",
+                    "$situationalRune é ativada contra $names.",
+                    lang
+                ))
+            }
+            if (boots != baseBoot && bootTargets.isNotEmpty()) {
+                val names = bootTargets.take(3).joinToString { it.getLocalizedName(lang) }
+                add(if (prefersMercury)
+                    reason("$boots se priorizan contra $names.", "$boots são priorizadas contra $names.", lang)
+                    else reason("$boots se priorizan contra $names.", "$boots são priorizadas contra $names.", lang))
+            }
             if (protectCarry) add(reason("Reserva protección para tu tirador cuando entre una amenaza explosiva rival.", "Reserve proteção para seu atirador quando entrar uma ameaça explosiva inimiga.", lang))
-            add(reason("Plan condicionado al draft: no conocemos oro, inventarios ni enfriamientos de la partida.", "Plano condicionado à seleção: não conhecemos ouro, inventários nem recargas da partida.", lang))
             if (core.size < 3 || runes.isEmpty()) add(reason("Base incompleta para este campeón y línea: revisa sus builds; no se rellenan huecos con opciones genéricas.", "Base incompleta para este campeão e rota: confira suas builds; as lacunas não são preenchidas com opções genéricas.", lang))
             if (hasHealing) add(reason("Si la curación decide los combates, coordina quién puede aplicar anti-curación de forma constante sin retrasar su pico esencial.", "Se a cura decide as lutas, combinem quem pode aplicar anti-cura de forma constante sem atrasar seu pico essencial.", lang))
             if (hasShields) add(reason("Si los escudos absorben tu ventana de daño, compara una opción anti-escudos compatible con retrasar tu objeto principal.", "Se os escudos absorvem sua janela de dano, compare uma opção anti-escudos compatível com o atraso do seu item principal.", lang))
@@ -387,7 +448,8 @@ object DraftBuildPolicy {
             matchupChampions = rivals.map { it.getLocalizedName(lang) },
             situationalAgainst = situationalAgainst,
             situationalWith = situationalWith,
-            boots = boots
+            boots = boots,
+            adjustments = adjustments
         )
     }
 }

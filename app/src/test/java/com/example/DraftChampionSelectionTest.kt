@@ -122,30 +122,37 @@ class DraftChampionSelectionTest(private val language: String) {
             }
         } }
         compose.onNodeWithTag("draft_build_aatrox").performClick()
-        val runeLabel = "Runas ·"
-        compose.onNodeWithText(runeLabel, substring = true).assertExists()
+        compose.onNodeWithTag("draft_build_details_aatrox").assertExists()
         compose.runOnIdle { enemies.value = WildRiftRepository.champions.filter { it.id in setOf("morgana","lux") } }
         compose.onNodeWithText(com.example.util.trStr(language, "Perseverancia"), substring = true).assertExists()
+        compose.onNode(
+            hasTestTag("draft_build_details_aatrox") and
+                hasAnyDescendant(hasText("Morgana", substring = true)),
+            useUnmergedTree = true
+        ).assertExists()
+        compose.onNodeWithTag("draft_build_details_aatrox").assertExists()
         compose.onNodeWithTag("draft_build_aatrox").performClick()
-        compose.onNodeWithText(runeLabel, substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("draft_build_details_aatrox").assertDoesNotExist()
     }
 
-    @Test fun liveDraftBuildRosterShowsEverySelectedSideAndOpensCatalogDialog() {
+    @Test fun draftBuildIsTextOnlyAndOnlyRendersForTheOwnChampion() {
         val ally = WildRiftRepository.champions.first { it.id == "aatrox" }
         val enemy = WildRiftRepository.champions.first { it.id == "lux" }
         compose.setContent { MyApplicationTheme {
-            com.example.ui.components.DraftBuildRoster(
-                allySlots = listOf(DraftSlot(ally, LaneRole.TOP)),
-                enemySlots = listOf(DraftSlot(enemy, LaneRole.MID))
+            com.example.ui.components.DraftBuildAdvice(
+                champion = ally,
+                role = LaneRole.TOP,
+                allies = listOf(ally),
+                enemies = listOf(enemy),
+                opponent = enemy
             )
         } }
 
-        compose.onNodeWithTag("draft_build_roster").assertIsDisplayed()
         compose.onNodeWithTag("draft_build_aatrox").assertIsDisplayed()
-        compose.onNodeWithTag("draft_build_lux").assertIsDisplayed()
-        compose.onNodeWithTag("draft_build_lux").performClick()
-        compose.onNodeWithTag("draft_build_dialog").assertIsDisplayed()
-        compose.onNodeWithTag("draft_build_close").performClick()
+        compose.onNodeWithTag("draft_build_lux").assertDoesNotExist()
+        compose.onAllNodesWithContentDescription(ally.name).assertCountEquals(0)
+        compose.onNodeWithTag("draft_build_aatrox").performClick()
+        compose.onNodeWithTag("draft_build_details_aatrox").assertIsDisplayed()
         compose.onNodeWithTag("draft_build_dialog").assertDoesNotExist()
     }
 

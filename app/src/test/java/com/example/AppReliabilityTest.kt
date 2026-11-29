@@ -24,6 +24,18 @@ class AppReliabilityTest {
         assertEquals(5, plan.runes.size)
         assertEquals("Perseverancia", plan.runes.last())
         assertTrue("Aplastar" in plan.spells)
+        assertTrue(plan.adjustments.any {
+            it.kind == DraftBuildAdjustmentKind.ITEM &&
+                it.choice == "Colmillo de serpiente" && "lux" in it.against
+        })
+        assertTrue(plan.adjustments.any {
+            it.kind == DraftBuildAdjustmentKind.BOOTS &&
+                it.choice == "Botas de mercurio" && "lux" in it.against
+        })
+        assertTrue(plan.adjustments.any {
+            it.kind == DraftBuildAdjustmentKind.RUNE &&
+                it.choice == "Perseverancia" && "morgana" in it.against
+        })
     }
 
     @Test fun situationalItemExplainsWhichDraftedChampionTriggeredIt() {
@@ -112,9 +124,41 @@ class AppReliabilityTest {
             listOf(Champion(id = "xayah", name = "Xayah", primaryRole = LaneRole.ADC)),
             emptyList()
         )
-        assertEquals("Redención", base.situationalItems.first())
+        assertTrue(base.situationalItems.isEmpty())
         assertEquals("Promesa de caballero", withCarry.situationalItems.first())
         assertEquals(listOf("Xayah"), withCarry.situationalWith["Promesa de caballero"])
+        assertEquals(
+            listOf("Xayah"),
+            withCarry.adjustments.single { it.choice == "Promesa de caballero" }.with
+        )
+    }
+
+    @Test fun draftBuildChangesThePublishedAdjustmentAndItsTargetWhenTheDraftChanges() {
+        val build = ChampionBuild(
+            role = "adc",
+            coreItems = listOf("Flechas de los Yun Tal"),
+            situationalItems = listOf("Recordatorio letal", "Colmillo de serpiente")
+        )
+        val own = Champion(
+            id = "xayah",
+            name = "Xayah",
+            primaryRole = LaneRole.ADC,
+            damageType = DamageType.PHYSICAL,
+            builds = listOf(build)
+        )
+
+        val healing = DraftBuildPolicy.create(
+            own, LaneRole.ADC, emptyList(), listOf(Champion(id = "soraka", name = "Soraka"))
+        )
+        val shields = DraftBuildPolicy.create(
+            own, LaneRole.ADC, emptyList(), listOf(Champion(id = "lulu", name = "Lulu"))
+        )
+
+        assertEquals("Recordatorio letal", healing.adjustments.single().choice)
+        assertEquals(listOf("Soraka"), healing.adjustments.single().against)
+        assertEquals("Colmillo de serpiente", shields.adjustments.single().choice)
+        assertEquals(listOf("Lulu"), shields.adjustments.single().against)
+        assertNotEquals(healing.adjustments, shields.adjustments)
     }
 
     @Test fun draftBuildUsesTheChampionsPublishedPenetrationAgainstASelectedFrontline() {

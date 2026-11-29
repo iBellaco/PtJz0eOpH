@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import com.example.ui.components.DraftBuildAdvice
-import com.example.ui.components.DraftBuildRoster
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
@@ -1065,18 +1064,6 @@ fun DraftAnalysisTab(
             Spacer(Modifier.height(16.dp))
         }
 
-        // Every confirmed ally or rival now receives its own live build label.
-        // The selected champion remains in its detailed card; the roster keeps
-        // the remaining picks visible even when there is no personal pick yet.
-        if (selectedAllySlots.isNotEmpty() || selectedEnemySlots.isNotEmpty()) {
-            DraftBuildRoster(
-                allySlots = selectedAllySlots,
-                enemySlots = selectedEnemySlots,
-                selectedOwnChampionId = selectedOwnChampion?.id
-            )
-            Spacer(Modifier.height(16.dp))
-        }
-
         // Blind Pick can rank a lane as soon as a champion or draft slot is
         // present. An entirely empty draft keeps the empty-state guidance.
         val hasDraftSelection = selectedOwnChampion != null || selectedEnemyChampion != null ||
@@ -1237,8 +1224,6 @@ fun DraftAnalysisTab(
                             maxChars = 240
                         )
 
-                        if (selectedOwnChampion == null) DraftBuildAdvice(topPick.champion, recommendationRole,
-                            buildAllies, buildEnemies, selectedEnemyChampion)
                         if (topPick.synergyDetails.isNotBlank() || topPick.counterDetails.isNotBlank()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             Column(
@@ -1371,8 +1356,6 @@ fun DraftAnalysisTab(
                                 maxChars = 180
                             )
                             Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (selectedOwnChampion == null) DraftBuildAdvice(rec.champion, recommendationRole,
-                                    buildAllies, buildEnemies, selectedEnemyChampion)
                                 com.example.ui.components.DraftAdviceSection("Sinergia / Combo:", rec.synergyDetails,
                                     HextechCyan, "draft_synergy_${rec.champion.id}", collapsedByDefault = true)
                                 com.example.ui.components.DraftAdviceSection("Ventaja / Counter:", rec.counterDetails,
