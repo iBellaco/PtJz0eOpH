@@ -398,7 +398,8 @@ private fun DraftBuildDialog(
                     situationalItems,
                     language,
                     accentColor,
-                    plan.situationalAgainst
+                    plan.situationalAgainst,
+                    plan.situationalWith
                 )
                 DraftBuildSection(
                     localizedString(
@@ -457,7 +458,8 @@ private fun DraftBuildSection(
     entries: List<BuildCatalogEntry>,
     language: String,
     accentColor: Color,
-    against: Map<String, List<String>> = emptyMap()
+    against: Map<String, List<String>> = emptyMap(),
+    with: Map<String, List<String>> = emptyMap()
 ) {
     if (entries.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -493,10 +495,23 @@ private fun DraftBuildSection(
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
                     )
-                    against[entry.name]?.takeIf { it.isNotEmpty() }?.let { targets ->
+                    val contextLabels = buildList {
+                        against[entry.name]?.takeIf { it.isNotEmpty() }?.let { targets ->
+                            add(
+                                "${localizedString(R.string.draft_build_against)} " +
+                                    targets.joinToString(", ") { trStr(language, it) }
+                            )
+                        }
+                        with[entry.name]?.takeIf { it.isNotEmpty() }?.let { allies ->
+                            add(
+                                "${localizedString(R.string.draft_build_with)} " +
+                                    allies.joinToString(", ") { trStr(language, it) }
+                            )
+                        }
+                    }
+                    if (contextLabels.isNotEmpty()) {
                         Text(
-                            text = "${localizedString(R.string.draft_build_against)} " +
-                                targets.joinToString(", ") { trStr(language, it) },
+                            text = contextLabels.joinToString(" · "),
                             color = accentColor,
                             fontSize = 6.5.sp,
                             lineHeight = 7.sp,

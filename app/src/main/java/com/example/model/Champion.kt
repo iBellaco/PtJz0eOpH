@@ -353,6 +353,8 @@ data class DraftBuildPlan(
     val matchupChampions: List<String> = emptyList(),
     /** Situational catalog items mapped to the drafted champions that triggered them. */
     val situationalAgainst: Map<String, List<String>> = emptyMap(),
+    /** Ally picks that make a protective support option more valuable in this draft. */
+    val situationalWith: Map<String, List<String>> = emptyMap(),
     val boots: String? = null
 )
 
