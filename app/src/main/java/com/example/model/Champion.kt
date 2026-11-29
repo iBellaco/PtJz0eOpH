@@ -355,7 +355,25 @@ data class DraftBuildPlan(
     val situationalAgainst: Map<String, List<String>> = emptyMap(),
     /** Ally picks that make a protective support option more valuable in this draft. */
     val situationalWith: Map<String, List<String>> = emptyMap(),
-    val boots: String? = null
+    val boots: String? = null,
+    /**
+     * Concrete changes made by the confirmed draft.  Keeping the triggering
+     * champions alongside each choice lets the interface explain the change
+     * instead of showing a generic list of objects or runes.
+     */
+    val adjustments: List<DraftBuildAdjustment> = emptyList()
+)
+
+@Serializable
+enum class DraftBuildAdjustmentKind { ITEM, BOOTS, RUNE }
+
+@Serializable
+data class DraftBuildAdjustment(
+    val kind: DraftBuildAdjustmentKind,
+    val choice: String,
+    val against: List<String> = emptyList(),
+    val with: List<String> = emptyList(),
+    val reason: String = ""
 )
 
 /** Separate plans prevent a lane matchup from being confused with a team-wide plan. */
