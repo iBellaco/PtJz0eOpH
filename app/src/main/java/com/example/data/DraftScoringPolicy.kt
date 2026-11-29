@@ -13,6 +13,15 @@ object MatchupKnowledge {
     private fun normalized(value: String): String = names.computeIfAbsent(value) { java.text.Normalizer.normalize(it, java.text.Normalizer.Form.NFD)
         .lowercase(java.util.Locale.ROOT).replace(alphabet, "") }
     fun matches(value: String, champion: Champion) = normalized(value) in setOf(normalized(champion.id), normalized(champion.name))
+    fun documentedRisks(own: Champion, rivals: List<Champion>, role: LaneRole): List<Champion> {
+        val documented = com.example.util.ChampionRoleMatchupAdvisor.getMatchups(own, role).documentedCounters
+        return rivals.distinctBy { it.id }.filter { rival ->
+            rival.id.isNotBlank() && rival.id != "empty" && rival.id != own.id &&
+                (documented.any { matches(it, rival) } || (role == own.primaryRole &&
+                    (own.counteredBy.any { matches(it, rival) } || rival.advantageAgainst.any { matches(it, own) }) &&
+                    own.advantageAgainst.none { matches(it, rival) }))
+        }
+    }
     fun relation(own: Champion, rival: Champion, role: LaneRole = own.primaryRole): MatchupRelation {
         if (own.id == rival.id) return MatchupRelation.UNKNOWN
         // Catalog relationships are the same complete lists rendered in the champion sheet.

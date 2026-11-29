@@ -61,6 +61,6 @@ object CoachMatchupRanking {
         val teammates = others.filter { it.primaryRole != role || it.secondaryRoles.any { candidateRole -> candidateRole != role } }
         val synergies = (known.synergies + ranked(teammates) { allyScore(champion, role, it) })
             .distinct().take(24)
-        return MatchupRoleResult(advantages, counters, synergies)
+        return known.copy(advantages = advantages, counters = counters, synergies = synergies)
     }
 }

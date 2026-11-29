@@ -52,6 +52,16 @@ class DraftRecommendationQualityTest {
         assertTrue("Orianna should gain value from Malphite's engage", withCombo > withoutAlly)
     }
 
+    @Test fun documentedThreatsIncludeAnActualEnemyFromAnotherLane() {
+        val roster = WildRiftRepository.champions.associateBy { it.id }
+        val aatrox = roster.getValue("aatrox")
+        val fiora = roster.getValue("fiora")
+        val rammus = roster.getValue("rammus")
+        val evaluation = WildRiftRepository.evaluateChampion(aatrox, LaneRole.TOP,
+            emptyList(), listOf(fiora, rammus, fiora), enemyLaneOpponent = fiora)
+        assertEquals("RIESGO CONTRA ${fiora.name}, ${rammus.name}", evaluation.advantageBadge)
+    }
+
     @Test
     fun `wombo recommendations stay tied to the candidate and its allies`() {
         val orianna = WildRiftRepository.champions.first { it.id == "orianna" }

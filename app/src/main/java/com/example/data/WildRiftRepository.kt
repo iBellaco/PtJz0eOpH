@@ -506,14 +506,17 @@ object WildRiftRepository {
         }
     }
 
+    private fun riskBadge(names: List<String>, lang: String): String =
+        t(lang, "RISCO CONTRA ", "RIESGO CONTRA ") + names.distinct().joinToString()
+
     fun evaluateChampion(
         champ: Champion, myRole: LaneRole, allies: List<Champion>, enemies: List<Champion>,
         enemyLaneOpponent: Champion? = null, lang: String = "es"
     ): DraftRecommendation {
         val activeAllies = allies.filter { it.id != "empty" && it.id != champ.id }.distinctBy { it.id }
         val activeEnemies = (enemies + listOfNotNull(enemyLaneOpponent)).filter { it.id != "empty" }.distinctBy { it.id }
-        val favorable = activeEnemies.filter { MatchupKnowledge.relation(champ,it,myRole) == MatchupRelation.FAVORABLE }
-        val unfavorable = activeEnemies.filter { MatchupKnowledge.relation(champ,it,myRole) == MatchupRelation.UNFAVORABLE }
+        val unfavorable = MatchupKnowledge.documentedRisks(champ, activeEnemies, myRole)
+        val favorable = activeEnemies.filter { it !in unfavorable && MatchupKnowledge.relation(champ,it,myRole) == MatchupRelation.FAVORABLE }
         val variable = activeEnemies.filter { MatchupKnowledge.relation(champ,it,myRole) == MatchupRelation.VARIABLE }
         val synergies = MatchupKnowledge.synergies(champ,activeAllies)
         val lane = enemyLaneOpponent?.takeIf { it.id != "empty" }
@@ -521,17 +524,16 @@ object WildRiftRepository {
         val offRole = champ.primaryRole != myRole && myRole !in champ.secondaryRoles
         fun names(values: List<Champion>) = values.joinToString { it.getLocalizedName(lang) }
         val badge = when {
+            unfavorable.isNotEmpty() -> riskBadge(unfavorable.map { it.getLocalizedName(lang) }, lang)
             offRole -> t(lang, "ESCOLHA ATÍPICA", "SELECCIÓN ATÍPICA")
-            laneRelation == MatchupRelation.UNFAVORABLE -> t(lang, "CONFRONTO DESFAVORÁVEL", "ENFRENTAMIENTO DESFAVORABLE")
             laneRelation == MatchupRelation.VARIABLE -> t(lang, "CONFRONTO VARIÁVEL", "ENFRENTAMIENTO VARIABLE")
             laneRelation == MatchupRelation.FAVORABLE -> t(lang, "VANTAGEM NA ROTA", "VENTAJA EN LÍNEA")
-            unfavorable.isNotEmpty() -> t(lang, "CUIDADO COM ${names(unfavorable)}", "CUIDADO CON ${names(unfavorable)}")
             favorable.isNotEmpty() -> t(lang, "VANTAGEM NO CONFRONTO", "VENTAJA EN EL ENFRENTAMIENTO")
             synergies.isNotEmpty() -> t(lang, "SINERGIA DE EQUIPE", "SINERGIA DE EQUIPO")
             else -> t(lang, "ESCOLHA EQUILIBRADA", "ELECCIÓN EQUILIBRADA")
         }
         val reasons = mutableListOf(com.example.util.CoachingGenerator.generateDraftCardAdvice(champ,myRole,lang,lane))
-        if (laneRelation == MatchupRelation.UNFAVORABLE) reasons += t(lang,
+        if (lane != null && lane in unfavorable) reasons += t(lang,
             "${lane!!.getLocalizedName(lang)} tem vantagem neste confronto. Evite trocas prolongadas e procure apoio da equipe.",
             "${lane!!.getLocalizedName(lang)} tiene ventaja en este enfrentamiento. Evita intercambios prolongados y busca apoyo del equipo.")
         if (variable.isNotEmpty()) reasons += t(lang, "Confronto variável contra ${names(variable)}; depende das habilidades e da configuração escolhida.",
@@ -772,15 +774,15 @@ object WildRiftRepository {
                 )
             } else {
                 // REACTIVE / COUNTER & SYNERGY DRAFT CALCULATION
-                val directCounters = activeEnemies.filter { MatchupKnowledge.relation(champ,it,effectiveRole) == MatchupRelation.FAVORABLE }.map { it.getLocalizedName(lang) }
-                val directWeaknesses = activeEnemies.filter { MatchupKnowledge.relation(champ,it,effectiveRole) == MatchupRelation.UNFAVORABLE }.map { it.getLocalizedName(lang) }
+                val risks = MatchupKnowledge.documentedRisks(champ, activeEnemies, effectiveRole)
+                val directCounters = activeEnemies.filter { it !in risks && MatchupKnowledge.relation(champ,it,effectiveRole) == MatchupRelation.FAVORABLE }.map { it.getLocalizedName(lang) }
+                val directWeaknesses = risks.map { it.getLocalizedName(lang) }
                 val directSynergies = MatchupKnowledge.synergies(champ,activeAllies).map { it.getLocalizedName(lang) }
 
                 val badge = when {
+                    directWeaknesses.isNotEmpty() -> riskBadge(directWeaknesses, lang)
                     noFavorableFavorite -> t(lang, "MELHOR OPÇÃO ENTRE SUAS FAVORITAS", "MEJOR OPCIÓN ENTRE TUS FAVORITOS")
-                    lane != null && MatchupKnowledge.relation(champ,lane,effectiveRole) == MatchupRelation.UNFAVORABLE -> t(lang,"CONFRONTO DESFAVORÁVEL", "ENFRENTAMIENTO DESFAVORABLE")
                     lane != null && MatchupKnowledge.relation(champ,lane,effectiveRole) == MatchupRelation.VARIABLE -> t(lang,"CONFRONTO VARIÁVEL", "ENFRENTAMIENTO VARIABLE")
-                    directWeaknesses.isNotEmpty() -> t(lang,"RISCO CONTRA ${directWeaknesses.joinToString()}","RIESGO CONTRA ${directWeaknesses.joinToString()}")
                     comboSynergies.isNotEmpty() && directCounters.isNotEmpty() -> t(lang, "COMBO + COUNTER (+${directCounters.size})", "COMBO + COUNTER (+${directCounters.size})")
                     comboSynergies.isNotEmpty() -> t(lang, "WOMBO-COMBO ALIADO", "WOMBO-COMBO ALIADO")
                     directCounters.isNotEmpty() && directSynergies.isNotEmpty() -> t(lang, "SINERGIA + COUNTER", "SINERGIA + COUNTER")

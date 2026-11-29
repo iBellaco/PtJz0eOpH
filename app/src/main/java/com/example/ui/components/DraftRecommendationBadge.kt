@@ -25,7 +25,7 @@ internal enum class DraftRecommendationBadgeTone { COUNTER, COMBO, PRIORITY, FAV
 internal fun draftRecommendationBadgeTone(label: String): DraftRecommendationBadgeTone {
     val normalized = label.uppercase(Locale.ROOT)
     return when {
-        "RIESGO" in normalized || "DESFAVOR" in normalized || "VARIABLE" in normalized -> DraftRecommendationBadgeTone.RISK
+        "RIESGO" in normalized || "RISCO" in normalized || "DESFAVOR" in normalized || "VARIABLE" in normalized -> DraftRecommendationBadgeTone.RISK
         "WOMBO" in normalized || "COMBO" in normalized || "SINERGIA" in normalized -> DraftRecommendationBadgeTone.COMBO
         "COUNTER" in normalized || "VENTAJA" in normalized -> DraftRecommendationBadgeTone.COUNTER
         "PRIORIDAD" in normalized || "PRIORIDADE" in normalized || "PRIMER" in normalized || "PRIMEIRA" in normalized -> DraftRecommendationBadgeTone.PRIORITY
@@ -62,7 +62,7 @@ fun DraftRecommendationBadge(
             fontSize = if (compact) 8.sp else 10.5.sp,
             fontWeight = FontWeight.Bold,
             lineHeight = if (compact) 10.sp else 13.sp,
-            maxLines = if (compact) 1 else 2,
+            maxLines = if (tone == DraftRecommendationBadgeTone.RISK) Int.MAX_VALUE else if (compact) 1 else 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.padding(
                 PaddingValues(
