@@ -55,6 +55,7 @@ import com.example.model.DraftSlot
 import com.example.model.LaneRole
 import com.example.data.WildRiftItemsData
 import com.example.ui.components.DraftBuildAdvice
+import com.example.ui.components.DraftBuildRoster
 import com.example.data.WildRiftSpellsAndRunes
 import com.example.ui.components.AppAssetImage
 import com.example.ui.components.ChampionAvatar
@@ -185,6 +186,19 @@ internal fun FloatingDraftCoachView(
                 }
             }
         )
+
+        // Keep a live build label for every selected ally and rival in the
+        // overlay as well. The own pick is shown again in CoachContent with
+        // its full matchup card; the roster covers all remaining champions.
+        if (allySlots.isNotEmpty() || enemySlots.isNotEmpty()) {
+            DraftBuildRoster(
+                allySlots = allySlots,
+                enemySlots = enemySlots,
+                selectedOwnChampionId = allySlots.firstOrNull { it.assignedRole == activeRole }?.champion?.id,
+                unassignedAllies = unassignedAllies
+            )
+            Spacer(Modifier.height(8.dp))
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 

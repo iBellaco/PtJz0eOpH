@@ -130,6 +130,25 @@ class DraftChampionSelectionTest(private val language: String) {
         compose.onNodeWithText(runeLabel, substring = true).assertDoesNotExist()
     }
 
+    @Test fun liveDraftBuildRosterShowsEverySelectedSideAndOpensCatalogDialog() {
+        val ally = WildRiftRepository.champions.first { it.id == "aatrox" }
+        val enemy = WildRiftRepository.champions.first { it.id == "lux" }
+        compose.setContent { MyApplicationTheme {
+            com.example.ui.components.DraftBuildRoster(
+                allySlots = listOf(DraftSlot(ally, LaneRole.TOP)),
+                enemySlots = listOf(DraftSlot(enemy, LaneRole.MID))
+            )
+        } }
+
+        compose.onNodeWithTag("draft_build_roster").assertIsDisplayed()
+        compose.onNodeWithTag("draft_build_aatrox").assertIsDisplayed()
+        compose.onNodeWithTag("draft_build_lux").assertIsDisplayed()
+        compose.onNodeWithTag("draft_build_lux").performClick()
+        compose.onNodeWithTag("draft_build_dialog").assertIsDisplayed()
+        compose.onNodeWithTag("draft_build_close").performClick()
+        compose.onNodeWithTag("draft_build_dialog").assertDoesNotExist()
+    }
+
     @Test fun missingLaneOpensTheLaneDialogInsteadOfTheChampionPicker() {
         context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).edit().remove("saved_active_role").commit()
         compose.setContent { MyApplicationTheme(animateButtons = true) {
