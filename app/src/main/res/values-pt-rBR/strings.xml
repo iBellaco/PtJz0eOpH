@@ -111,4 +111,19 @@
     <string name="draft_build_boots">Botas · %1$s</string>
     <string name="draft_build_options">Opções situacionais · %1$s</string>
     <string name="draft_build_runes">Runas · %1$s</string>
+    <string name="draft_build_chip_title">Build da seleção</string>
+    <string name="draft_build_chip_hint">Toque para abrir itens, runas e feitiços</string>
+    <string name="draft_build_no_catalog_preview">Catálogo sendo preparado</string>
+    <string name="draft_build_live_title">Builds vivas da seleção</string>
+    <string name="draft_build_live_subtitle">Cada escolha atualiza a build desse campeão e respeita sua rota, itens base e feitiços obrigatórios.</string>
+    <string name="draft_build_dialog_title">Build de %1$s</string>
+    <string name="draft_build_dialog_subtitle">%1$s · combinação calculada para esta seleção</string>
+    <string name="draft_build_section_core">Itens principais</string>
+    <string name="draft_build_section_boots">Botas</string>
+    <string name="draft_build_section_options">Opções situacionais</string>
+    <string name="draft_build_section_runes">Runas</string>
+    <string name="draft_build_section_spells">Feitiços</string>
+    <string name="draft_build_section_matchup">Calculada contra</string>
+    <string name="draft_build_section_reason">Por que muda</string>
+    <string name="draft_build_close">Fechar build</string>
 </resources>
