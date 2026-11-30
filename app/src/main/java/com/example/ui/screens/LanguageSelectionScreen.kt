@@ -48,8 +48,8 @@ import com.example.util.AppLogger
 
 @Composable
 fun LanguageSelectionScreen(
-    onLanguageSelected: (String) -> Unit,
-    onLanguagePreview: (String) -> Unit = {}
+    onLanguagePreview: (String) -> Unit = {},
+    onLanguageSelected: (String) -> Unit
 ) {
     var selectedLang by remember { mutableStateOf(com.example.util.AppLanguage.current.value) }
 
