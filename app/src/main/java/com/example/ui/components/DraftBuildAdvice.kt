@@ -513,6 +513,7 @@ private fun DraftBuildPlan.contextFor(
     return against.distinct() to with.distinct()
 }
 
+@Composable
 private fun draftSummary(plan: DraftBuildPlan, language: String): String {
     val targets = plan.adjustments.flatMap { it.against }.distinct().take(3)
         .ifEmpty { plan.matchupChampions.take(3) }
