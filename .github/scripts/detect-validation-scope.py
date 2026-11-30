@@ -22,12 +22,18 @@ def _changed_files() -> list[str]:
     current = os.environ.get("GITHUB_SHA", "HEAD").strip() or "HEAD"
     if not before or set(before) == {"0"}:
         return []
-    result = subprocess.run(
-        ["git", "diff", "--name-only", f"{before}..{current}"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--name-only", f"{before}..{current}"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        # A force-push can make the event's previous SHA unreachable by the
+        # checkout. Returning no paths deliberately selects the conservative
+        # full scope instead of failing before any validation starts.
+        return []
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
