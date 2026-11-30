@@ -36,9 +36,9 @@ object DraftBuildPolicy {
     )
 
     /*
-     * These are item identities, not a second generic build catalog.  A match only
-     * reorders an item that the selected champion and lane already publish as an
-     * allowed situational option.
+     * These are catalog identities used to explain the response to the actual
+     * draft. Authored situational choices keep precedence; the compact fallback
+     * pool only fills a missing response so every confirmed rival is covered.
      */
     private val antiHealingItemIds = setOf(
         "morellonomicon", "mortal_reminder", "thornmail", "chempunk_chainsword"
@@ -64,18 +64,38 @@ object DraftBuildPolicy {
         "knight_s_vow", "zeke_s_convergence", "ardent_censer", "mikael_s_blessing",
         "locket_of_the_iron_solari"
     )
+    private val physicalResponseItemIds = physicalProtectionItemIds + setOf(
+        "guardian_angel", "immortal_shieldbow", "sterak_s_gage", "edge_of_night"
+    )
+    private val magicResponseItemIds = magicProtectionItemIds + setOf(
+        "zhonya_s_hourglass", "crown_of_the_shattered_queen", "locket_of_the_iron_solari"
+    )
+    private val hybridResponseItemIds = burstProtectionItemIds
+
+    private enum class DraftCounterPurpose {
+        HEALING,
+        SHIELDS,
+        FRONTLINE,
+        MAGIC_DAMAGE,
+        PHYSICAL_DAMAGE,
+        BURST,
+        CONTROL,
+        PROTECT_CARRY
+    }
 
     private data class DraftItemMatch(
         val against: List<Champion> = emptyList(),
         val with: List<Champion> = emptyList(),
-        val specificity: Int = 0
+        val specificity: Int = 0,
+        val purposes: Set<DraftCounterPurpose> = emptySet()
     )
 
     private data class RankedDraftItem(
         val name: String,
         val originalIndex: Int,
         val match: DraftItemMatch,
-        val priority: Int
+        val priority: Int,
+        val isAuthored: Boolean
     )
 
     private fun championKey(champion: Champion): String = champion.id
@@ -90,7 +110,6 @@ object DraftBuildPolicy {
         champions.distinctBy(::championKey)
 
     private fun itemMatch(
-        champion: Champion,
         role: LaneRole,
         itemName: String,
         healingRivals: List<Champion>,
@@ -98,49 +117,62 @@ object DraftBuildPolicy {
         frontlineRivals: List<Champion>,
         magicRivals: List<Champion>,
         physicalRivals: List<Champion>,
+        hybridRivals: List<Champion>,
         burstRivals: List<Champion>,
         controlRivals: List<Champion>,
         carryAllies: List<Champion>
     ): DraftItemMatch {
         val itemId = WildRiftItemsData.getItemByName(itemName)?.id.orEmpty()
         var specificity = 0
-        val against = buildList {
-            if (itemId in antiHealingItemIds) {
-                addAll(healingRivals)
-                specificity = maxOf(specificity, 220)
-            }
-            if (itemId in antiShieldItemIds) {
-                addAll(shieldRivals)
-                specificity = maxOf(specificity, 210)
-            }
-            if (itemId in antiFrontlineItemIds) {
-                addAll(frontlineRivals)
-                specificity = maxOf(specificity, 200)
-            }
-            if (itemId in magicProtectionItemIds) {
-                addAll(magicRivals)
-                specificity = maxOf(specificity, 130)
-            }
-            if (itemId in physicalProtectionItemIds && (champion.isFrontline || role == LaneRole.SUPPORT)) {
-                addAll(physicalRivals)
-                specificity = maxOf(specificity, 130)
-            }
-            if (itemId in burstProtectionItemIds) {
-                addAll(burstRivals)
-                specificity = maxOf(specificity, 180)
-            }
-            if (itemId == "mikael_s_blessing") {
-                addAll(controlRivals)
-                specificity = maxOf(specificity, 190)
-            }
-        }.let(::uniqueChampions)
+        val purposes = linkedSetOf<DraftCounterPurpose>()
+        val against = mutableListOf<Champion>()
+        fun addResponse(targets: List<Champion>, purpose: DraftCounterPurpose, score: Int) {
+            if (targets.isEmpty()) return
+            against += targets
+            purposes += purpose
+            specificity = maxOf(specificity, score)
+        }
+        if (itemId in antiHealingItemIds) {
+            addResponse(healingRivals, DraftCounterPurpose.HEALING, 220)
+        }
+        if (itemId in antiShieldItemIds) {
+            addResponse(shieldRivals, DraftCounterPurpose.SHIELDS, 210)
+        }
+        if (itemId in antiFrontlineItemIds) {
+            addResponse(frontlineRivals, DraftCounterPurpose.FRONTLINE, 200)
+        }
+        if (itemId in magicResponseItemIds) {
+            addResponse(magicRivals, DraftCounterPurpose.MAGIC_DAMAGE, 130)
+        }
+        if (itemId in physicalResponseItemIds) {
+            addResponse(physicalRivals, DraftCounterPurpose.PHYSICAL_DAMAGE, 130)
+        }
+        if (itemId in burstProtectionItemIds) {
+            addResponse(burstRivals, DraftCounterPurpose.BURST, 180)
+        }
+        if (itemId == "mikael_s_blessing") {
+            addResponse(controlRivals, DraftCounterPurpose.CONTROL, 190)
+        }
+        if (itemId in hybridResponseItemIds) {
+            addResponse(
+                hybridRivals,
+                DraftCounterPurpose.BURST,
+                150
+            )
+        }
         val with = if (role == LaneRole.SUPPORT && itemId in carryProtectionItemIds) {
             specificity = maxOf(specificity, 170)
+            purposes += DraftCounterPurpose.PROTECT_CARRY
             uniqueChampions(carryAllies)
         } else {
             emptyList()
         }
-        return DraftItemMatch(against = against, with = with, specificity = specificity)
+        return DraftItemMatch(
+            against = uniqueChampions(against),
+            with = with,
+            specificity = specificity,
+            purposes = purposes
+        )
     }
 
     private fun itemPriority(match: DraftItemMatch, laneOpponent: Champion?): Int {
@@ -148,6 +180,118 @@ object DraftBuildPolicy {
         val laneKey = laneOpponent?.let(::championKey)
         val directLaneResponse = laneKey != null && match.against.any { championKey(it) == laneKey }
         return match.specificity + (match.against.size * 12) + (match.with.size * 10) + if (directLaneResponse) 40 else 0
+    }
+
+    private fun fallbackSituationalItemIds(champion: Champion, role: LaneRole): List<String> = when {
+        role == LaneRole.SUPPORT -> listOf(
+            "mikael_s_blessing", "locket_of_the_iron_solari", "thornmail", "force_of_nature",
+            "morellonomicon", "oceanid_s_trident"
+        )
+        champion.isFrontline -> listOf(
+            "thornmail", "force_of_nature", "frozen_heart", "randuin_s_omen",
+            "locket_of_the_iron_solari", "morellonomicon", "oceanid_s_trident"
+        )
+        champion.damageType == DamageType.MAGIC -> listOf(
+            "morellonomicon", "oceanid_s_trident", "void_staff", "liandry_s_torment",
+            "zhonya_s_hourglass", "banshees_veil"
+        )
+        else -> listOf(
+            "mortal_reminder", "serpent_s_fang", "lord_dominik_s_regards", "guardian_angel",
+            "maw_of_malmortius", "immortal_shieldbow"
+        )
+    }
+
+    private fun catalogItemName(id: String): String? = WildRiftItemsData.list
+        .firstOrNull { it.id == id }
+        ?.name
+
+    /**
+     * Keeps the recommendation short while guaranteeing a response for every
+     * confirmed rival. Precise authored counters win ties; one item may cover
+     * several rivals and is displayed with all of them.
+     */
+    private fun selectSituationalItems(
+        candidates: List<RankedDraftItem>,
+        rivals: List<Champion>
+    ): List<RankedDraftItem> {
+        val remaining = rivals.mapTo(linkedSetOf<String>()) { rival -> championKey(rival) }
+        val selected = mutableListOf<RankedDraftItem>()
+        val maximum = rivals.size.coerceAtMost(5)
+
+        while (remaining.isNotEmpty() && selected.size < maximum) {
+            val next = candidates
+                .asSequence()
+                .filter { candidate -> candidate !in selected }
+                .map { candidate ->
+                    candidate to candidate.match.against.count { championKey(it) in remaining }
+                }
+                .filter { (_, coverage) -> coverage > 0 }
+                .maxWithOrNull(
+                    compareBy<Pair<RankedDraftItem, Int>> { (candidate, _) -> if (candidate.isAuthored) 1 else 0 }
+                        .thenBy { (candidate, _) -> candidate.priority }
+                        .thenBy { (_, coverage) -> coverage }
+                        .thenBy { (candidate, _) -> -candidate.originalIndex }
+                )
+                ?.first
+                ?: break
+            selected += next
+            remaining.removeAll(next.match.against.map(::championKey).toSet())
+        }
+
+        // Supports can still surface one authored protection option even when no
+        // enemy-specific answer is necessary.
+        if (selected.size < 5) {
+            candidates
+                .asSequence()
+                .filter { it !in selected && it.match.with.isNotEmpty() && it.match.against.isEmpty() }
+                .maxWithOrNull(
+                    compareBy<RankedDraftItem> { if (it.isAuthored) 1 else 0 }
+                        .thenBy { it.priority }
+                        .thenBy { -it.originalIndex }
+                )
+                ?.let(selected::add)
+        }
+        return selected
+    }
+
+    private fun counterReason(match: DraftItemMatch, lang: String): String {
+        val messages = match.purposes.mapNotNull { purpose ->
+            when (purpose) {
+                DraftCounterPurpose.HEALING -> reason(
+                    "Aplica anti-curación para reducir la vida que recupera durante el intercambio.",
+                    "Aplica anti-cura para reduzir a vida que recupera durante a troca.", lang
+                )
+                DraftCounterPurpose.SHIELDS -> reason(
+                    "Reduce los escudos para que tu daño no se pierda en su protección.",
+                    "Reduz os escudos para que seu dano não se perca na proteção.", lang
+                )
+                DraftCounterPurpose.FRONTLINE -> reason(
+                    "Aporta daño o penetración para atravesar su vida y resistencias altas.",
+                    "Oferece dano ou penetração para atravessar a vida e as resistências altas.", lang
+                )
+                DraftCounterPurpose.MAGIC_DAMAGE -> reason(
+                    "Aporta resistencia o una ventana defensiva frente a su daño mágico.",
+                    "Oferece resistência ou uma janela defensiva contra o dano mágico.", lang
+                )
+                DraftCounterPurpose.PHYSICAL_DAMAGE -> reason(
+                    "Aporta armadura o supervivencia frente a su daño físico.",
+                    "Oferece armadura ou sobrevivência contra o dano físico.", lang
+                )
+                DraftCounterPurpose.BURST -> reason(
+                    "Te da una ventana para sobrevivir a su entrada explosiva y responder.",
+                    "Dá uma janela para sobreviver à entrada explosiva e responder.", lang
+                )
+                DraftCounterPurpose.CONTROL -> reason(
+                    "Limpia o reduce el impacto del control que puede cortar tu jugada.",
+                    "Remove ou reduz o impacto do controle que pode interromper sua jogada.", lang
+                )
+                DraftCounterPurpose.PROTECT_CARRY -> reason(
+                    "Protege o potencia a tu tirador durante la pelea decisiva.",
+                    "Protege ou fortalece seu atirador durante a luta decisiva.", lang
+                )
+            }
+        }.distinct()
+        return messages.joinToString(" ")
     }
 
     private fun spell(vararg names: String): List<String> = names.mapNotNull { name ->
@@ -243,6 +387,7 @@ object DraftBuildPolicy {
         val burstRivals = rivals.filter { championKey(it) in burstThreats }
         val magicRivals = rivals.filter { it.damageType == DamageType.MAGIC }
         val physicalRivals = rivals.filter { it.damageType == DamageType.PHYSICAL }
+        val hybridRivals = rivals.filter { it.damageType == DamageType.TRUE_HYBRID }
         val controlRivals = rivals.filter { championKey(it) in immobilizers }
         val carryAllies = activeAllies.filter(::isCarry)
         val hasHealing = healingRivals.isNotEmpty()
@@ -271,16 +416,27 @@ object DraftBuildPolicy {
             addAll(catalogChampionCore.filterNot { it.lowercase() in supportQuestItems })
         }.distinctBy { it.lowercase() }.take(3)
 
-        // The catalog remains the source of truth. The current draft can only
-        // surface an authored situational choice when a confirmed champion
-        // actually triggers it; it never injects a generic item merely because
-        // another champion was selected.
-        val rankedSituational = resolveItems(laneBuild?.situationalItems ?: champion.situationalItems)
+        // Prefer the champion's published answers, then add a small catalog-backed
+        // safety net only for rivals not otherwise covered. This never invents an
+        // item name and keeps the three core choices untouched.
+        val authoredSituational = resolveItems(laneBuild?.situationalItems ?: champion.situationalItems)
             .filterNot { it.lowercase() in supportQuestItems }
             .filterNot { it.lowercase() in core.map(String::lowercase) }
-            .mapIndexed { originalIndex, item ->
+        val fallbackSituational = if (rivals.isEmpty()) emptyList() else {
+            fallbackSituationalItemIds(champion, role)
+                .mapNotNull(::catalogItemName)
+                .filterNot { it.lowercase() in supportQuestItems }
+                .filterNot { it.lowercase() in core.map(String::lowercase) }
+        }
+        val candidateItems = buildList {
+            authoredSituational.forEachIndexed { index, item -> add(Triple(item, index, true)) }
+            fallbackSituational
+                .filterNot { fallback -> authoredSituational.any { it.equals(fallback, ignoreCase = true) } }
+                .forEachIndexed { index, item -> add(Triple(item, authoredSituational.size + index, false)) }
+        }
+        val rankedSituational = candidateItems
+            .map { (item, originalIndex, isAuthored) ->
                 val match = itemMatch(
-                    champion = champion,
                     role = role,
                     itemName = item,
                     healingRivals = healingRivals,
@@ -288,16 +444,20 @@ object DraftBuildPolicy {
                     frontlineRivals = frontlineRivals,
                     magicRivals = magicRivals,
                     physicalRivals = physicalRivals,
+                    hybridRivals = hybridRivals,
                     burstRivals = burstRivals,
                     controlRivals = controlRivals,
                     carryAllies = carryAllies
                 )
-                RankedDraftItem(item, originalIndex, match, itemPriority(match, laneOpponent))
+                RankedDraftItem(
+                    name = item,
+                    originalIndex = originalIndex,
+                    match = match,
+                    priority = itemPriority(match, laneOpponent),
+                    isAuthored = isAuthored
+                )
             }
-            .sortedWith(compareByDescending<RankedDraftItem> { it.priority }.thenBy { it.originalIndex })
-        val selectedSituational = rankedSituational
-            .filter { it.match.against.isNotEmpty() || it.match.with.isNotEmpty() }
-            .take(3)
+        val selectedSituational = selectSituationalItems(rankedSituational, rivals)
         val situational = selectedSituational.map { it.name }
         val situationalAgainst: Map<String, List<String>> = selectedSituational
             .filter { it.match.against.isNotEmpty() }
@@ -375,7 +535,8 @@ object DraftBuildPolicy {
                         kind = DraftBuildAdjustmentKind.ITEM,
                         choice = ranked.name,
                         against = ranked.match.against.map { it.getLocalizedName(lang) }.distinct(),
-                        with = ranked.match.with.map { it.getLocalizedName(lang) }.distinct()
+                        with = ranked.match.with.map { it.getLocalizedName(lang) }.distinct(),
+                        reason = counterReason(ranked.match, lang)
                     )
                 )
             }
@@ -405,8 +566,8 @@ object DraftBuildPolicy {
             if (priorityRivals.isNotEmpty()) {
                 val names = priorityRivals.take(4).joinToString { it.getLocalizedName(lang) }
                 add(reason(
-                    "Las opciones situacionales se reordenan por las selecciones rivales: $names.",
-                    "As opções situacionais são reordenadas pelas escolhas inimigas: $names.",
+                    "Cada rival confirmado queda cubierto por una respuesta situacional: $names.",
+                    "Cada rival confirmado fica coberto por uma resposta situacional: $names.",
                     lang
                 ))
             }

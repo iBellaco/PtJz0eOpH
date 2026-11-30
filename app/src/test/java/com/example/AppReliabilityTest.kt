@@ -61,6 +61,36 @@ class AppReliabilityTest {
         assertEquals(listOf("Soraka"), plan.situationalAgainst["Recordatorio letal"])
     }
 
+    @Test fun situationalItemsCoverEveryConfirmedRivalAndExplainSharedCounters() {
+        val build = ChampionBuild(
+            role = "adc",
+            coreItems = listOf("Flechas de los Yun Tal"),
+            situationalItems = listOf("Recordatorio letal")
+        )
+        val own = Champion(
+            id = "xayah",
+            name = "Xayah",
+            primaryRole = LaneRole.ADC,
+            damageType = DamageType.PHYSICAL,
+            builds = listOf(build)
+        )
+        val enemies = listOf(
+            Champion(id = "soraka", name = "Soraka"),
+            Champion(id = "lulu", name = "Lulu"),
+            Champion(id = "lux", name = "Lux", damageType = DamageType.MAGIC),
+            Champion(id = "morgana", name = "Morgana", damageType = DamageType.MAGIC)
+        )
+
+        val plan = DraftBuildPolicy.create(own, LaneRole.ADC, emptyList(), enemies)
+        val itemAdjustments = plan.adjustments.filter { it.kind == DraftBuildAdjustmentKind.ITEM }
+
+        assertEquals(enemies.map { it.name }.toSet(), itemAdjustments.flatMap { it.against }.toSet())
+        assertTrue(itemAdjustments.all { it.reason.isNotBlank() })
+        assertTrue(itemAdjustments.any { adjustment ->
+            setOf("Lux", "Morgana").all { it in adjustment.against } && adjustment.reason.isNotBlank()
+        })
+    }
+
     @Test fun draftBuildReordersOnlyThatChampionsPublishedOptionsForEachSelectedThreat() {
         val build = ChampionBuild(
             role = "adc",

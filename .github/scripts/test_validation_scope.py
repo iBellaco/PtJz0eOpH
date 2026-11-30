@@ -1,6 +1,8 @@
 import importlib.util
+import os
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 MODULE_PATH = Path(__file__).with_name("detect-validation-scope.py")
@@ -33,6 +35,17 @@ class ValidationScopeTest(unittest.TestCase):
         self.assertEqual(outputs["run_sponsor"], "false")
         self.assertEqual(outputs["run_release"], "false")
         self.assertEqual(outputs["run_native"], "false")
+
+    def test_missing_previous_sha_falls_back_to_the_full_scope(self):
+        with patch.dict(os.environ, {
+            "COACH_BEFORE_SHA": "missing-previous-sha",
+            "GITHUB_SHA": "HEAD",
+        }, clear=False), patch.object(
+            MODULE.subprocess,
+            "run",
+            side_effect=MODULE.subprocess.CalledProcessError(128, ["git", "diff"])
+        ):
+            self.assertEqual(MODULE.classify_paths(MODULE._changed_files()), "full")
 
 
 if __name__ == "__main__":

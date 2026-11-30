@@ -69,8 +69,15 @@ private data class DraftBuildVisualChoice(
     val details: List<String>,
     val against: List<String>,
     val with: List<String>,
+    val counterExplanation: String = "",
     val mandatoryLabel: String? = null,
     val testTag: String
+)
+
+private data class DraftBuildChoiceContext(
+    val against: List<String>,
+    val with: List<String>,
+    val reason: String
 )
 
 /**
@@ -109,7 +116,7 @@ internal fun DraftBuildAdvice(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 50.dp)
             .testTag("draft_build_" + champion.id)
             .semantics { contentDescription = buildDescription }
             .coachClickable(onClickLabel = openLabel) { showBuildWindow = true },
@@ -118,7 +125,7 @@ internal fun DraftBuildAdvice(
         border = BorderStroke(1.1.dp, HextechCyan.copy(alpha = 0.82f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -139,14 +146,14 @@ internal fun DraftBuildAdvice(
                         url = item?.iconUrl.orEmpty(),
                         contentDescription = name,
                         fallbackText = name,
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(27.dp),
                         borderColor = HextechGold,
                         shape = RoundedCornerShape(7.dp)
                     )
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Text("›", color = HextechCyan, fontSize = 26.sp, fontWeight = FontWeight.Light)
+            Spacer(Modifier.width(6.dp))
+            Text("›", color = HextechCyan, fontSize = 23.sp, fontWeight = FontWeight.Light)
         }
     }
 
@@ -185,18 +192,18 @@ private fun DraftBuildDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            modifier = Modifier.fillMaxWidth().heightIn(max = 700.dp).testTag("draft_build_dialog"),
+            modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp).testTag("draft_build_dialog"),
             shape = RoundedCornerShape(18.dp),
             color = HextechSurface,
             border = BorderStroke(1.5.dp, HextechGold.copy(alpha = 0.9f))
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(plan.title, color = HextechGold, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        Text(plan.title, color = HextechGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
                         Text(
                             champion.getLocalizedName(language) + " · " + trStr(language, role.displayName),
                             color = TextSecondary,
@@ -258,8 +265,8 @@ private fun DraftBuildDialog(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        plan.reasons.take(3).forEach { reason ->
-                            Text(reason, color = TextSecondary, fontSize = 10.sp, lineHeight = 14.sp)
+                        plan.reasons.take(2).forEach { reason ->
+                            Text(reason, color = TextSecondary, fontSize = 9.sp, lineHeight = 12.sp)
                         }
                     }
                 }
@@ -280,14 +287,14 @@ private fun DraftBuildVisualSection(
     emptyMessage: String,
     onChoiceSelected: (DraftBuildVisualChoice) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         if (choices.isEmpty()) {
             Text(emptyMessage, color = TextMuted, fontSize = 10.sp, lineHeight = 13.sp)
         } else {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 choices.forEach { choice -> DraftBuildVisualSlot(choice) { onChoiceSelected(choice) } }
             }
@@ -299,8 +306,8 @@ private fun DraftBuildVisualSection(
 private fun DraftBuildVisualSlot(choice: DraftBuildVisualChoice, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
-            .widthIn(min = 86.dp, max = 106.dp)
-            .heightIn(min = 104.dp)
+            .widthIn(min = 74.dp, max = 92.dp)
+            .heightIn(min = 88.dp)
             .testTag(choice.testTag)
             .coachClickable(onClickLabel = choice.name, onClick = onClick),
         shape = RoundedCornerShape(10.dp),
@@ -308,29 +315,29 @@ private fun DraftBuildVisualSlot(choice: DraftBuildVisualChoice, onClick: () -> 
         border = BorderStroke(1.dp, HextechCardBorder)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp).wrapContentHeight(),
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 5.dp).wrapContentHeight(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             AppAssetImage(
                 url = choice.iconUrl,
                 contentDescription = choice.name,
                 fallbackText = choice.name,
-                modifier = Modifier.size(46.dp),
+                modifier = Modifier.size(38.dp),
                 borderColor = HextechGold,
                 shape = RoundedCornerShape(9.dp)
             )
             Text(
                 choice.name,
                 color = TextPrimary,
-                fontSize = 9.sp,
+                fontSize = 8.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
             choice.mandatoryLabel?.let {
-                Text(it, color = HextechCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center)
+                Text(it, color = HextechCyan, fontSize = 7.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center)
             }
         }
     }
@@ -344,9 +351,9 @@ private fun DraftBuildContextBanner(title: String, value: String, color: Color) 
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(0.8.dp, color.copy(alpha = 0.55f))
     ) {
-        Column(modifier = Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text(value, color = TextPrimary, fontSize = 10.sp, lineHeight = 13.sp)
+        Column(modifier = Modifier.padding(7.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, color = color, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = TextPrimary, fontSize = 9.sp, lineHeight = 12.sp)
         }
     }
 }
@@ -393,7 +400,9 @@ private fun DraftBuildChoiceDialog(
                 if (choice.against.isNotEmpty()) {
                     DraftBuildContextBanner(
                         title = trStr(language, "Usar contra") + ": " + choice.against.joinToString(" · "),
-                        value = trStr(language, "Esta elección se calcula con los campeones confirmados del draft."),
+                        value = choice.counterExplanation.ifBlank {
+                            trStr(language, "Esta elección se calcula con los campeones confirmados del draft.")
+                        },
                         color = HextechCyan
                     )
                 }
@@ -448,8 +457,9 @@ private fun itemChoice(
         iconUrl = item?.iconUrl.orEmpty(),
         typeLabel = typeLabel,
         details = details,
-        against = context.first,
-        with = context.second,
+        against = context.against,
+        with = context.with,
+        counterExplanation = context.reason,
         mandatoryLabel = mandatory,
         testTag = "draft_build_" + kind.name.lowercase() + "_" + id
     )
@@ -466,8 +476,9 @@ private fun runeChoice(rawName: String, plan: DraftBuildPlan, language: String):
         iconUrl = rune?.iconUrl.orEmpty(),
         typeLabel = trStr(language, "Runa"),
         details = rune?.getLocalizedDescription(language)?.trim()?.takeIf(String::isNotBlank)?.let(::listOf).orEmpty(),
-        against = context.first,
-        with = context.second,
+        against = context.against,
+        with = context.with,
+        counterExplanation = context.reason,
         testTag = "draft_build_rune_" + id
     )
 }
@@ -494,7 +505,7 @@ private fun spellChoice(rawName: String, role: LaneRole, plan: DraftBuildPlan, l
 private fun DraftBuildPlan.contextFor(
     choice: String,
     kind: DraftBuildVisualKind
-): Pair<List<String>, List<String>> {
+): DraftBuildChoiceContext {
     val adjustmentKind = when (kind) {
         DraftBuildVisualKind.SITUATIONAL -> DraftBuildAdjustmentKind.ITEM
         DraftBuildVisualKind.BOOTS -> DraftBuildAdjustmentKind.BOOTS
@@ -510,7 +521,11 @@ private fun DraftBuildPlan.contextFor(
     val with = adjustment?.with
         ?: situationalWith.entries.firstOrNull { it.key.equals(choice, ignoreCase = true) }?.value
         ?: emptyList()
-    return against.distinct() to with.distinct()
+    return DraftBuildChoiceContext(
+        against = against.distinct(),
+        with = with.distinct(),
+        reason = adjustment?.reason.orEmpty()
+    )
 }
 
 @Composable

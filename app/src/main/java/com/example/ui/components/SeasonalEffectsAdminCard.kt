@@ -89,18 +89,32 @@ fun SeasonalEffectsAdminCard() {
             )
 
             SeasonalEventSettingsEditor(
-                title = tr("Navidad"),
-                description = tr("Nieve, brillo cálido y la felicitación «¡Feliz Navidad!» en toda la aplicación."),
+                title = tr("Efecto de Navidad"),
+                description = tr("Nieve y brillo cálido durante la semana o las fechas que configures."),
                 settings = staged.christmas,
-                tagPrefix = "christmas",
+                tagPrefix = "christmas_effect",
                 onChanged = { updated -> staged = staged.copy(christmas = updated) }
             )
             SeasonalEventSettingsEditor(
-                title = tr("Año Nuevo"),
-                description = tr("Confeti, fuegos de celebración y la felicitación «¡Feliz Año Nuevo!»."),
+                title = tr("Felicitación de Navidad"),
+                description = tr("Muestra «¡Feliz Navidad!» solo durante el día y horario que configures."),
+                settings = staged.christmasGreeting,
+                tagPrefix = "christmas_greeting",
+                onChanged = { updated -> staged = staged.copy(christmasGreeting = updated) }
+            )
+            SeasonalEventSettingsEditor(
+                title = tr("Efecto de Año Nuevo"),
+                description = tr("Confeti y fuegos de celebración durante las fechas que configures."),
                 settings = staged.newYear,
-                tagPrefix = "new_year",
+                tagPrefix = "new_year_effect",
                 onChanged = { updated -> staged = staged.copy(newYear = updated) }
+            )
+            SeasonalEventSettingsEditor(
+                title = tr("Felicitación de Año Nuevo"),
+                description = tr("Muestra «¡Feliz Año Nuevo!» solo durante el día y horario que configures."),
+                settings = staged.newYearGreeting,
+                tagPrefix = "new_year_greeting",
+                onChanged = { updated -> staged = staged.copy(newYearGreeting = updated) }
             )
 
             if (saveError != null) {

@@ -11,6 +11,7 @@ import kotlinx.coroutines.tasks.await
 import java.util.Calendar
 
 enum class SeasonalEffect { CHRISTMAS, NEW_YEAR }
+enum class SeasonalGreeting { CHRISTMAS, NEW_YEAR }
 
 /** A month/day range evaluated in each device's local time zone. */
 data class SeasonalDate(val month: Int, val day: Int) : Comparable<SeasonalDate> {
@@ -108,10 +109,20 @@ data class SeasonalEventSettings(
 data class SeasonalEffectsConfig(
     val christmas: SeasonalEventSettings = SeasonalEventSettings(
         enabled = true,
+        start = SeasonalDate(12, 19),
+        end = SeasonalDate(12, 26)
+    ),
+    val newYear: SeasonalEventSettings = SeasonalEventSettings(
+        enabled = true,
+        start = SeasonalDate(12, 31),
+        end = SeasonalDate(1, 1)
+    ),
+    val christmasGreeting: SeasonalEventSettings = SeasonalEventSettings(
+        enabled = true,
         start = SeasonalDate(12, 25),
         end = SeasonalDate(12, 25)
     ),
-    val newYear: SeasonalEventSettings = SeasonalEventSettings(
+    val newYearGreeting: SeasonalEventSettings = SeasonalEventSettings(
         enabled = true,
         start = SeasonalDate(1, 1),
         end = SeasonalDate(1, 1)
@@ -125,6 +136,16 @@ data class SeasonalEffectsConfig(
     fun activeEffectsAt(localMoment: SeasonalMoment): Set<SeasonalEffect> = buildSet {
         if (christmas.isActiveAt(localMoment)) add(SeasonalEffect.CHRISTMAS)
         if (newYear.isActiveAt(localMoment)) add(SeasonalEffect.NEW_YEAR)
+    }
+
+    fun activeGreetingsAt(localDate: SeasonalDate): Set<SeasonalGreeting> = buildSet {
+        if (christmasGreeting.isActiveOn(localDate)) add(SeasonalGreeting.CHRISTMAS)
+        if (newYearGreeting.isActiveOn(localDate)) add(SeasonalGreeting.NEW_YEAR)
+    }
+
+    fun activeGreetingsAt(localMoment: SeasonalMoment): Set<SeasonalGreeting> = buildSet {
+        if (christmasGreeting.isActiveAt(localMoment)) add(SeasonalGreeting.CHRISTMAS)
+        if (newYearGreeting.isActiveAt(localMoment)) add(SeasonalGreeting.NEW_YEAR)
     }
 
     fun asFirestoreMap(): Map<String, Any> = mapOf(
@@ -147,7 +168,27 @@ data class SeasonalEffectsConfig(
         "newYearEndMonth" to newYear.end.month,
         "newYearEndDay" to newYear.end.day,
         "newYearEndHour" to newYear.endTime.hour,
-        "newYearEndMinute" to newYear.endTime.minute
+        "newYearEndMinute" to newYear.endTime.minute,
+        "christmasGreetingEnabled" to christmasGreeting.enabled,
+        "christmasGreetingScheduled" to christmasGreeting.scheduled,
+        "christmasGreetingStartMonth" to christmasGreeting.start.month,
+        "christmasGreetingStartDay" to christmasGreeting.start.day,
+        "christmasGreetingStartHour" to christmasGreeting.startTime.hour,
+        "christmasGreetingStartMinute" to christmasGreeting.startTime.minute,
+        "christmasGreetingEndMonth" to christmasGreeting.end.month,
+        "christmasGreetingEndDay" to christmasGreeting.end.day,
+        "christmasGreetingEndHour" to christmasGreeting.endTime.hour,
+        "christmasGreetingEndMinute" to christmasGreeting.endTime.minute,
+        "newYearGreetingEnabled" to newYearGreeting.enabled,
+        "newYearGreetingScheduled" to newYearGreeting.scheduled,
+        "newYearGreetingStartMonth" to newYearGreeting.start.month,
+        "newYearGreetingStartDay" to newYearGreeting.start.day,
+        "newYearGreetingStartHour" to newYearGreeting.startTime.hour,
+        "newYearGreetingStartMinute" to newYearGreeting.startTime.minute,
+        "newYearGreetingEndMonth" to newYearGreeting.end.month,
+        "newYearGreetingEndDay" to newYearGreeting.end.day,
+        "newYearGreetingEndHour" to newYearGreeting.endTime.hour,
+        "newYearGreetingEndMinute" to newYearGreeting.endTime.minute
     )
 
     companion object {
@@ -161,27 +202,39 @@ data class SeasonalEffectsConfig(
         private fun Map<String, Any?>.time(prefix: String, fallback: SeasonalTime): SeasonalTime = runCatching {
             SeasonalTime(number(prefix + "Hour", fallback.hour), number(prefix + "Minute", fallback.minute))
         }.getOrDefault(fallback)
+        private fun Map<String, Any?>.hasSettings(prefix: String): Boolean = keys.any { key ->
+            key == prefix + "Enabled" || key == prefix + "Scheduled" || key.startsWith(prefix + "Start") || key.startsWith(prefix + "End")
+        }
+        private fun Map<String, Any?>.settings(prefix: String, fallback: SeasonalEventSettings): SeasonalEventSettings =
+            SeasonalEventSettings(
+                enabled = bool(prefix + "Enabled", fallback.enabled),
+                scheduled = bool(prefix + "Scheduled", fallback.scheduled),
+                start = date(prefix + "Start", fallback.start),
+                end = date(prefix + "End", fallback.end),
+                startTime = time(prefix + "Start", fallback.startTime),
+                endTime = time(prefix + "End", fallback.endTime)
+            )
 
         fun fromFirestore(data: Map<String, Any?>?): SeasonalEffectsConfig {
             if (data == null) return SeasonalEffectsConfig()
             val defaults = SeasonalEffectsConfig()
+            val christmas = data.settings("christmas", defaults.christmas)
+            val newYear = data.settings("newYear", defaults.newYear)
             return SeasonalEffectsConfig(
-                christmas = SeasonalEventSettings(
-                    enabled = data.bool("christmasEnabled", defaults.christmas.enabled),
-                    scheduled = data.bool("christmasScheduled", defaults.christmas.scheduled),
-                    start = data.date("christmasStart", defaults.christmas.start),
-                    end = data.date("christmasEnd", defaults.christmas.end),
-                    startTime = data.time("christmasStart", defaults.christmas.startTime),
-                    endTime = data.time("christmasEnd", defaults.christmas.endTime)
-                ),
-                newYear = SeasonalEventSettings(
-                    enabled = data.bool("newYearEnabled", defaults.newYear.enabled),
-                    scheduled = data.bool("newYearScheduled", defaults.newYear.scheduled),
-                    start = data.date("newYearStart", defaults.newYear.start),
-                    end = data.date("newYearEnd", defaults.newYear.end),
-                    startTime = data.time("newYearStart", defaults.newYear.startTime),
-                    endTime = data.time("newYearEnd", defaults.newYear.endTime)
-                )
+                christmas = christmas,
+                newYear = newYear,
+                christmasGreeting = if (data.hasSettings("christmasGreeting")) {
+                    data.settings("christmasGreeting", defaults.christmasGreeting)
+                } else if (data.hasSettings("christmas")) {
+                    // Preserve the behaviour of an existing published schedule
+                    // until it is saved once with its new independent greeting.
+                    christmas
+                } else defaults.christmasGreeting,
+                newYearGreeting = if (data.hasSettings("newYearGreeting")) {
+                    data.settings("newYearGreeting", defaults.newYearGreeting)
+                } else if (data.hasSettings("newYear")) {
+                    newYear
+                } else defaults.newYearGreeting
             )
         }
     }

@@ -114,7 +114,7 @@
     <string name="draft_build_chip_title">Build da seleção</string>
     <string name="draft_build_chip_hint">Toque para abrir os itens, runas e feitiços calculados para a seleção</string>
     <string name="draft_build_waiting_for_rivals">Será atualizada quando os rivais forem confirmados</string>
-    <string name="draft_build_no_adjustments">Não há um item situacional publicado que responda aos rivais confirmados.</string>
+    <string name="draft_build_no_adjustments">Ainda não há um ajuste situacional para os rivais confirmados.</string>
     <string name="draft_build_section_core">Itens principais</string>
     <string name="draft_build_section_boots">Botas</string>
     <string name="draft_build_section_options">Ajustes da seleção</string>
