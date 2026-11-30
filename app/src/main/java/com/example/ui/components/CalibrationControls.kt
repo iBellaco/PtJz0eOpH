@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
@@ -32,6 +33,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val CALIBRATION_REPORT_DAILY_LIMIT = 5
+
+internal enum class CalibrationSendError {
+    LOCAL_CALIBRATION_SAVE,
+    DAILY_LIMIT,
+    VERIFIED_EMAIL_REQUIRED
+}
+
+internal class CalibrationSubmissionException(
+    val reason: CalibrationSendError,
+    cause: Throwable? = null
+) : IllegalStateException(reason.name, cause)
 
 /** Separate rows prevent size and step labels from competing with the directional pad. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -86,6 +100,72 @@ fun CalibrationControls(
     }
 }
 
+/** Sends the same administrator-only calibration evidence used by the former button. */
+internal suspend fun submitCalibrationEvidence(
+    context: Context,
+    screenCaptureManager: ScreenCaptureManager? = null,
+    onBeforeSend: (() -> Unit)? = null
+): Result<Unit> {
+    val appContext = context.applicationContext
+    val prefs = appContext.getSharedPreferences("calibration_reports", Context.MODE_PRIVATE)
+    val dayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
+
+    try {
+        try {
+            onBeforeSend?.invoke()
+        } catch (error: Exception) {
+            return Result.failure(CalibrationSubmissionException(CalibrationSendError.LOCAL_CALIBRATION_SAVE, error))
+        }
+
+        if (prefs.getInt("sent_$dayKey", 0) >= CALIBRATION_REPORT_DAILY_LIMIT) {
+            return Result.failure(CalibrationSubmissionException(CalibrationSendError.DAILY_LIMIT))
+        }
+
+        val account = runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser }.getOrNull()
+        if (account == null || !account.isEmailVerified) {
+            return Result.failure(CalibrationSubmissionException(CalibrationSendError.VERIFIED_EMAIL_REQUIRED))
+        }
+
+        val metrics = context.resources.displayMetrics
+        val displayName = CalibrationUserName.resolve(account)
+        val language = AppLanguage.current.value
+        val attachment = captureCalibrationAttachment(screenCaptureManager, language)
+        val snapshot = attachment.snapshot
+        val coordinates = snapshot.config.toFormattedCoordinatesString(snapshot.allyRolesBySlot)
+        val detectionEvidence = listOf(snapshot.detectionEvidenceReport(language), attachment.description(language))
+            .joinToString("\n")
+        val payload = CalibrationReport.build(
+            "${Build.MANUFACTURER} ${Build.MODEL}",
+            "",
+            "${metrics.widthPixels}x${metrics.heightPixels}",
+            "",
+            coordinates,
+            userName = displayName,
+            language = language,
+            androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            detectionEvidence = detectionEvidence
+        )
+        val title = CalibrationReport.title(
+            isPremium = com.example.util.SubscriptionManager.isPremium.value,
+            language = language
+        )
+        FeedbackRepository.submitFeedback(
+            "COORDENADAS", title, payload,
+            imagesBase64 = listOfNotNull(attachment.image?.base64),
+            userName = displayName,
+            adminOnly = true,
+            writeUserInboxCopy = false
+        ).getOrThrow()
+        val count = prefs.getInt("sent_$dayKey", 0) + 1
+        prefs.edit().putInt("sent_$dayKey", count).apply()
+        return Result.success(Unit)
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        return Result.failure(error)
+    }
+}
+
 @Composable
 fun CalibrationSendButton(
     screenCaptureManager: ScreenCaptureManager? = null,
@@ -95,86 +175,56 @@ fun CalibrationSendButton(
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }
     var sent by remember { mutableStateOf(false) }
-    var limitReached by remember { mutableStateOf(false) }
-    val prefs = remember { context.getSharedPreferences("calibration_reports", android.content.Context.MODE_PRIVATE) }
+    val prefs = remember { context.applicationContext.getSharedPreferences("calibration_reports", Context.MODE_PRIVATE) }
     val dayKey = remember { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date()) }
-    val sentToday = remember(dayKey) { prefs.getInt("sent_$dayKey", 0) }
-    LaunchedEffect(sentToday) { limitReached = sentToday >= 5 }
+    var limitReached by remember { mutableStateOf(prefs.getInt("sent_$dayKey", 0) >= CALIBRATION_REPORT_DAILY_LIMIT) }
     val send = localizedString(R.string.calibration_save_and_send)
     val pending = localizedString(R.string.calibration_sending)
     val success = localizedString(R.string.calibration_sent)
     val failure = localizedString(R.string.calibration_send_failed)
     val login = localizedString(R.string.calibration_verified_required)
     val dailyLimit = tr("Límite diario alcanzado")
-    CoachButton(enabled = !sending, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("calibration_send_support"), onClick = {
-        // Persist the device-specific calibration before attempting the cloud
-        // report. The same action is intentionally used for both operations so
-        // closing the overlay or losing connectivity never discards the local
-        // coordinates.
-        val saved = runCatching { onBeforeSend?.invoke() }.isSuccess
-        if (!saved) {
-            Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
-            return@CoachButton
-        }
-        if (limitReached) {
-            Toast.makeText(context, dailyLimit, Toast.LENGTH_LONG).show()
-            return@CoachButton
-        }
-        val account = runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser }.getOrNull()
-        if (account == null || !account.isEmailVerified) {
-            Toast.makeText(context, login, Toast.LENGTH_LONG).show()
-        } else if (!sending) {
+    CoachButton(
+        enabled = !sending,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("calibration_send_support"),
+        onClick = {
+            if (limitReached) {
+                Toast.makeText(context, dailyLimit, Toast.LENGTH_LONG).show()
+                return@CoachButton
+            }
             sending = true
             sent = false
             scope.launch {
                 try {
-                    val metrics = context.resources.displayMetrics
-                    val displayName = CalibrationUserName.resolve(account)
-                    val language = AppLanguage.current.value
-                    val attachment = captureCalibrationAttachment(screenCaptureManager, language)
-                    val snapshot = attachment.snapshot
-                    val coordinates = snapshot.config.toFormattedCoordinatesString(snapshot.allyRolesBySlot)
-                    val detectionEvidence = listOf(snapshot.detectionEvidenceReport(language), attachment.description(language))
-                        .joinToString("\n")
-                    val payload = CalibrationReport.build(
-                        "${Build.MANUFACTURER} ${Build.MODEL}",
-                        "",
-                        "${metrics.widthPixels}x${metrics.heightPixels}",
-                        "",
-                        coordinates,
-                        userName = displayName,
-                        language = language,
-                        androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-                        detectionEvidence = detectionEvidence
-                    )
-                    val title = CalibrationReport.title(
-                        isPremium = com.example.util.SubscriptionManager.isPremium.value,
-                        language = language
-                    )
-                    val result = FeedbackRepository.submitFeedback(
-                        "COORDENADAS", title, payload,
-                        imagesBase64 = listOfNotNull(attachment.image?.base64),
-                        userName = displayName,
-                        adminOnly = true,
-                        writeUserInboxCopy = false
-                    )
-                    sent = result.isSuccess
-                    if (sent) {
-                        val count = prefs.getInt("sent_$dayKey", 0) + 1
-                        prefs.edit().putInt("sent_$dayKey", count).apply()
-                        limitReached = count >= 5
+                    val result = submitCalibrationEvidence(context, screenCaptureManager, onBeforeSend)
+                    if (result.isSuccess) {
+                        sent = true
+                        limitReached = prefs.getInt("sent_$dayKey", 0) >= CALIBRATION_REPORT_DAILY_LIMIT
+                        Toast.makeText(context, success, Toast.LENGTH_LONG).show()
+                    } else {
+                        when ((result.exceptionOrNull() as? CalibrationSubmissionException)?.reason) {
+                            CalibrationSendError.LOCAL_CALIBRATION_SAVE -> Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
+                            CalibrationSendError.DAILY_LIMIT -> {
+                                limitReached = true
+                                Toast.makeText(context, dailyLimit, Toast.LENGTH_LONG).show()
+                            }
+                            CalibrationSendError.VERIFIED_EMAIL_REQUIRED -> Toast.makeText(context, login, Toast.LENGTH_LONG).show()
+                            null -> Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
+                        }
                     }
-                    Toast.makeText(context, if (sent) success else failure, Toast.LENGTH_LONG).show()
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
                 } finally {
                     sending = false
                 }
             }
         }
-    }) { Text(if (limitReached) dailyLimit else if (sending) pending else send, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontSize = 14.sp) }
+    ) {
+        Text(
+            if (limitReached) dailyLimit else if (sending) pending else send,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            fontSize = 14.sp
+        )
+    }
     if (sent) Text(success, modifier = Modifier.testTag("calibration_send_confirmed"), fontSize = 13.sp)
     if (limitReached) Text(tr("Puedes enviar hasta cinco informes de coordenadas al día."), fontSize = 12.sp)
 }
