@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SeasonalDate
 import com.example.data.SeasonalEffectsManager
 import com.example.data.SeasonalEventSettings
+import com.example.data.SeasonalTime
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
@@ -81,7 +82,7 @@ fun SeasonalEffectsAdminCard() {
         ) {
             Text(tr("Efectos de temporada"), color = HextechGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Text(
-                tr("Solo se muestran dentro de la aplicación; el asistente flotante no cambia. Cada teléfono usa su fecha y zona horaria local."),
+                tr("Solo se muestran dentro de la aplicación; el asistente flotante no cambia. Cada teléfono usa su fecha, hora y zona horaria local."),
                 color = TextMuted,
                 fontSize = 11.sp,
                 lineHeight = 15.sp
@@ -89,14 +90,14 @@ fun SeasonalEffectsAdminCard() {
 
             SeasonalEventSettingsEditor(
                 title = tr("Navidad"),
-                description = tr("Nieve suave y destellos cálidos en toda la aplicación."),
+                description = tr("Nieve, brillo cálido y la felicitación «¡Feliz Navidad!» en toda la aplicación."),
                 settings = staged.christmas,
                 tagPrefix = "christmas",
                 onChanged = { updated -> staged = staged.copy(christmas = updated) }
             )
             SeasonalEventSettingsEditor(
                 title = tr("Año Nuevo"),
-                description = tr("Confeti y destellos de celebración en toda la aplicación."),
+                description = tr("Confeti, fuegos de celebración y la felicitación «¡Feliz Año Nuevo!»."),
                 settings = staged.newYear,
                 tagPrefix = "new_year",
                 onChanged = { updated -> staged = staged.copy(newYear = updated) }
@@ -144,8 +145,12 @@ private fun SeasonalEventSettingsEditor(
 ) {
     var startText by remember(settings.start) { mutableStateOf(settings.start.asText()) }
     var endText by remember(settings.end) { mutableStateOf(settings.end.asText()) }
+    var startTimeText by remember(settings.startTime) { mutableStateOf(settings.startTime.asText()) }
+    var endTimeText by remember(settings.endTime) { mutableStateOf(settings.endTime.asText()) }
     val startInvalid = startText.isNotBlank() && SeasonalDate.parse(startText) == null
     val endInvalid = endText.isNotBlank() && SeasonalDate.parse(endText) == null
+    val startTimeInvalid = startTimeText.isNotBlank() && SeasonalTime.parse(startTimeText) == null
+    val endTimeInvalid = endTimeText.isNotBlank() && SeasonalTime.parse(endTimeText) == null
     val accent = if (settings.enabled) HextechCyan else TextMuted
 
     Column(
@@ -207,8 +212,38 @@ private fun SeasonalEventSettingsEditor(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                if (startInvalid || endInvalid) {
-                    Text(tr("Formato inválido. Usa MM-DD."), color = DangerRed, fontSize = 9.5.sp)
+                Text(
+                    tr("La hora se interpreta en cada dispositivo: se activa exactamente a la hora local indicada."),
+                    color = TextMuted,
+                    fontSize = 9.5.sp,
+                    lineHeight = 12.sp
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SeasonalTimeField(
+                        value = startTimeText,
+                        label = tr("Hora inicio (HH:MM)"),
+                        isError = startTimeInvalid,
+                        tag = tagPrefix + "_seasonal_start_time",
+                        onValueChange = { value ->
+                            startTimeText = value
+                            SeasonalTime.parse(value)?.let { onChanged(settings.copy(startTime = it)) }
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    SeasonalTimeField(
+                        value = endTimeText,
+                        label = tr("Hora fin (HH:MM)"),
+                        isError = endTimeInvalid,
+                        tag = tagPrefix + "_seasonal_end_time",
+                        onValueChange = { value ->
+                            endTimeText = value
+                            SeasonalTime.parse(value)?.let { onChanged(settings.copy(endTime = it)) }
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (startInvalid || endInvalid || startTimeInvalid || endTimeInvalid) {
+                    Text(tr("Formato inválido. Usa MM-DD y HH:MM."), color = DangerRed, fontSize = 9.5.sp)
                 }
             }
         }
@@ -217,6 +252,33 @@ private fun SeasonalEventSettingsEditor(
 
 @Composable
 private fun SeasonalDateField(
+    value: String,
+    label: String,
+    isError: Boolean,
+    tag: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onValueChange(it.take(5)) },
+        modifier = modifier
+            .heightIn(min = 56.dp)
+            .testTag(tag),
+        label = { Text(label, fontSize = 10.sp) },
+        singleLine = true,
+        isError = isError,
+        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = TextPrimary),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = HextechCyan,
+            unfocusedBorderColor = HextechCardBorder,
+            focusedLabelColor = HextechCyan
+        )
+    )
+}
+
+@Composable
+private fun SeasonalTimeField(
     value: String,
     label: String,
     isError: Boolean,

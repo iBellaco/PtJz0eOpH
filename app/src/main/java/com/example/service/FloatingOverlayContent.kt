@@ -1135,14 +1135,14 @@ internal fun FloatingOverlayContent(
                             ) {
                                 val isLiveVisionActive by DraftVisionScanner.showCalibrationBoxes.collectAsStateWithLifecycle()
 
-                                if (hubViewerButtonsVisible && diagnosticAutoScanReady) {
+                                if (isPremium && hubViewerButtonsVisible && diagnosticAutoScanReady) {
                                     com.example.ui.components.DeviceDiagnosticButton(
                                         screenCaptureManager = screenCaptureManager,
                                         draftDetails = diagnosticDraftDetails
                                     )
                                 }
 
-                                if (hubViewerButtonsVisible) Surface(
+                                if (isPremium && hubViewerButtonsVisible) Surface(
                                     modifier = Modifier
                                         .size(48.dp)
                                         .clickable {
@@ -1163,7 +1163,7 @@ internal fun FloatingOverlayContent(
                                     }
                                 }
 
-                                if (hubViewerButtonsVisible) Surface(
+                                if (isPremium && hubViewerButtonsVisible) Surface(
                                     modifier = Modifier
                                         .size(48.dp)
                                         .clickable { showLiteRTViewer = true }
@@ -1434,7 +1434,15 @@ internal fun FloatingOverlayContent(
                                             },
                                             onManualEdit = { autoScanEnabled = false },
                                             onOpenLiteRTViewer = {
-                                                showLiteRTViewer = true
+                                                if (isPremium) {
+                                                    showLiteRTViewer = true
+                                                } else {
+                                                    android.widget.Toast.makeText(
+                                                        context,
+                                                        trStr(currentLang, "Requiere suscripción Premium"),
+                                                        android.widget.Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
                                             }
                                         )
                                         }
@@ -1678,7 +1686,7 @@ internal fun FloatingOverlayContent(
     }
 
     // Modal del Visor Reconocimiento visual local para el 10º Pick
-    if (showLiteRTViewer) {
+    if (showLiteRTViewer && isPremium) {
         com.example.ui.components.LiteRTEngineViewerDialog(
             onDismissRequest = { showLiteRTViewer = false },
             screenCaptureManager = screenCaptureManager

@@ -42,4 +42,50 @@ class SeasonalEffectsConfigTest {
         assertEquals(SeasonalDate(1, 2), SeasonalDate.parse("01-02"))
         assertEquals(null, SeasonalDate.parse("13-42"))
     }
+
+    @Test
+    fun scheduledEffectsUseEachDeviceLocalHourAndMinute() {
+        val event = SeasonalEventSettings(
+            enabled = true,
+            scheduled = true,
+            start = SeasonalDate(12, 25),
+            end = SeasonalDate(12, 25),
+            startTime = SeasonalTime(14, 0),
+            endTime = SeasonalTime(18, 30)
+        )
+
+        assertFalse(event.isActiveAt(SeasonalMoment(SeasonalDate(12, 25), SeasonalTime(13, 59))))
+        assertTrue(event.isActiveAt(SeasonalMoment(SeasonalDate(12, 25), SeasonalTime(14, 0))))
+        assertTrue(event.isActiveAt(SeasonalMoment(SeasonalDate(12, 25), SeasonalTime(18, 30))))
+        assertFalse(event.isActiveAt(SeasonalMoment(SeasonalDate(12, 25), SeasonalTime(18, 31))))
+    }
+
+    @Test
+    fun defaultEventsAreSingleDayLocalCelebrations() {
+        val defaults = SeasonalEffectsConfig()
+        assertEquals(SeasonalDate(12, 25), defaults.christmas.start)
+        assertEquals(SeasonalDate(12, 25), defaults.christmas.end)
+        assertEquals(SeasonalDate(1, 1), defaults.newYear.start)
+        assertEquals(SeasonalDate(1, 1), defaults.newYear.end)
+        assertEquals(SeasonalTime(0, 0), defaults.christmas.startTime)
+        assertTrue(defaults.christmas.enabled)
+        assertTrue(defaults.newYear.enabled)
+    }
+
+    @Test
+    fun localTimeScheduleRoundTripsThroughPublishedConfiguration() {
+        val original = SeasonalEffectsConfig(
+            christmas = SeasonalEventSettings(
+                enabled = true,
+                scheduled = true,
+                start = SeasonalDate(12, 25),
+                end = SeasonalDate(12, 26),
+                startTime = SeasonalTime(9, 15),
+                endTime = SeasonalTime(22, 45)
+            )
+        )
+
+        val restored = SeasonalEffectsConfig.fromFirestore(original.asFirestoreMap())
+        assertEquals(original.christmas, restored.christmas)
+    }
 }

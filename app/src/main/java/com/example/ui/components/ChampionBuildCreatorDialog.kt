@@ -88,6 +88,7 @@ fun ChampionBuildCreatorDialog(
     val context = LocalContext.current
     val duplicateItemsMessage = tr("Un objeto no puede estar a la vez en Core y Situacionales")
     val supportStarterMessage = tr("Soporte debe incluir exactamente Hoz espectral o Escudo reliquia en Core")
+    val jungleSpellMessage = tr("Jungla debe incluir Aplastar como hechizo core obligatorio")
     val champions = remember { WildRiftRepository.champions }
     val items = remember { WildRiftRepository.items }
     val runes = remember { WildRiftRepository.runes }
@@ -993,6 +994,14 @@ fun ChampionBuildCreatorDialog(
                             Text(tr("+ Añadir"), color = HextechGold, fontSize = 11.sp)
                         }
                     }
+                    if (selectedRole == com.example.model.LaneRole.JUNGLE) {
+                        Text(
+                            text = tr("Aplastar es obligatorio para todas las builds de Jungla."),
+                            color = HextechGold,
+                            fontSize = 10.sp,
+                            lineHeight = 13.sp
+                        )
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         coreSpells.forEachIndexed { index, entry ->
                             Card(
@@ -1322,6 +1331,11 @@ fun ChampionBuildCreatorDialog(
                             }
                             if (coreSpells.isEmpty()) {
                                 Toast.makeText(context, com.example.util.appTr("Debes añadir al menos un hechizo core"), Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+                            if (selectedRole == com.example.model.LaneRole.JUNGLE &&
+                                !com.example.data.local.CreatorBuildRules.hasMandatoryJungleSpell(coreSpells.map { it.name })) {
+                                Toast.makeText(context, jungleSpellMessage, Toast.LENGTH_LONG).show()
                                 return@Button
                             }
                             if (coreSpells.any { it.description.trim().isBlank() }) {

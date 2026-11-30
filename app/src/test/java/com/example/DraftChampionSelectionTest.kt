@@ -122,20 +122,20 @@ class DraftChampionSelectionTest(private val language: String) {
             }
         } }
         compose.onNodeWithTag("draft_build_aatrox").performClick()
-        compose.onNodeWithTag("draft_build_details_aatrox").assertExists()
+        compose.onNodeWithTag("draft_build_dialog").assertExists()
         compose.runOnIdle { enemies.value = WildRiftRepository.champions.filter { it.id in setOf("morgana","lux") } }
         compose.onNodeWithText(com.example.util.trStr(language, "Perseverancia"), substring = true).assertExists()
         compose.onNode(
-            hasTestTag("draft_build_details_aatrox") and
+            hasTestTag("draft_build_dialog") and
                 hasAnyDescendant(hasText("Morgana", substring = true)),
             useUnmergedTree = true
         ).assertExists()
-        compose.onNodeWithTag("draft_build_details_aatrox").assertExists()
-        compose.onNodeWithTag("draft_build_aatrox").performClick()
-        compose.onNodeWithTag("draft_build_details_aatrox").assertDoesNotExist()
+        compose.onNodeWithTag("draft_build_dialog").assertExists()
+        compose.onNodeWithTag("draft_build_close").performClick()
+        compose.onNodeWithTag("draft_build_dialog").assertDoesNotExist()
     }
 
-    @Test fun draftBuildIsTextOnlyAndOnlyRendersForTheOwnChampion() {
+    @Test fun draftBuildIsVisualAndOnlyRendersForTheOwnChampion() {
         val ally = WildRiftRepository.champions.first { it.id == "aatrox" }
         val enemy = WildRiftRepository.champions.first { it.id == "lux" }
         compose.setContent { MyApplicationTheme {
@@ -152,8 +152,20 @@ class DraftChampionSelectionTest(private val language: String) {
         compose.onNodeWithTag("draft_build_lux").assertDoesNotExist()
         compose.onAllNodesWithContentDescription(ally.name).assertCountEquals(0)
         compose.onNodeWithTag("draft_build_aatrox").performClick()
-        compose.onNodeWithTag("draft_build_details_aatrox").assertIsDisplayed()
-        compose.onNodeWithTag("draft_build_dialog").assertDoesNotExist()
+        compose.onNodeWithTag("draft_build_dialog").assertIsDisplayed()
+        val plan = com.example.data.DraftBuildPolicy.create(
+            champion = ally,
+            role = LaneRole.TOP,
+            allies = listOf(ally),
+            enemies = listOf(enemy),
+            blindPick = false,
+            lang = language,
+            laneOpponent = enemy
+        )
+        val itemId = com.example.data.WildRiftItemsData.getItemByName(plan.coreItems.first())!!.id
+        compose.onNodeWithTag("draft_build_core_" + itemId).performClick()
+        compose.onNodeWithTag("draft_build_element_dialog").assertIsDisplayed()
+        compose.onNodeWithText("Lux", substring = true).assertExists()
     }
 
     @Test fun missingLaneOpensTheLaneDialogInsteadOfTheChampionPicker() {
