@@ -58,6 +58,49 @@ object EvidenceSubmissionQuota {
         else -> null
     }?.coerceIn(DEFAULT_DAILY_LIMIT, MAX_CONFIGURABLE_DAILY_LIMIT) ?: DEFAULT_DAILY_LIMIT
 
+    /**
+     * Reads an account's effective usage for the local calendar day.
+     *
+     * Keeping this calculation here makes the management surface show exactly
+     * the same allowance that [reserve] will enforce for the account.  A
+     * counter from a previous day is deliberately displayed as zero.
+     */
+    fun usage(
+        channel: Channel,
+        values: Map<String, Any?>,
+        day: String = localDay()
+    ): Usage {
+        val limit = normalizeLimit(values[channel.limitField])
+        val tokens = if (values[channel.dateField()] == day) {
+            tokenList(values[channel.tokensField()])
+        } else {
+            emptyList()
+        }
+        return Usage(used = tokens.size, limit = limit)
+    }
+
+    /**
+     * Produces a replacement counter for an administrator adjustment.
+     *
+     * These opaque tokens reserve the selected number of sends for today in
+     * the same format as a real submission.  Setting the count to zero frees
+     * today's allowance; increasing the daily limit can grant more sends.
+     */
+    fun managedUsagePayload(
+        channel: Channel,
+        used: Int,
+        day: String = localDay()
+    ): Map<String, Any> {
+        val normalizedUsed = used.coerceIn(0, MAX_CONFIGURABLE_DAILY_LIMIT)
+        val tokens = List(normalizedUsed) {
+            "managed-${channel.name.lowercase(Locale.ROOT)}-${UUID.randomUUID()}"
+        }
+        return mapOf(
+            channel.dateField() to day,
+            channel.tokensField() to tokens
+        )
+    }
+
     /** Atomically reserves one slot for the signed-in account, or returns null at its limit. */
     suspend fun reserve(channel: Channel): Reservation? {
         val account = FirebaseAuth.getInstance().currentUser
@@ -68,7 +111,9 @@ object EvidenceSubmissionQuota {
         val reference = FirebaseFirestore.getInstance().collection("users").document(uid)
         return FirebaseFirestore.getInstance().runTransaction { transaction ->
             val snapshot = transaction.get(reference)
-            val limit = normalizeLimit(snapshot.get(channel.limitField))
+            val values = snapshot.data.orEmpty()
+            val current = usage(channel, values, day)
+            val limit = current.limit
             val tokens = if (snapshot.getString(channel.dateField()) == day) {
                 tokenList(snapshot.get(channel.tokensField()))
             } else {

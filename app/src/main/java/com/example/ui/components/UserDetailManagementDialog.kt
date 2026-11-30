@@ -75,6 +75,22 @@ fun UserDetailManagementDialog(
     var diagnosticEvidenceLimitInput by remember(uid) {
         mutableStateOf(com.example.data.EvidenceSubmissionQuota.normalizeLimit(user["diagnosticEvidenceDailyLimit"]).toString())
     }
+    var coordinateEvidenceUsedInput by remember(uid) {
+        mutableStateOf(
+            com.example.data.EvidenceSubmissionQuota.usage(
+                com.example.data.EvidenceSubmissionQuota.Channel.COORDINATES,
+                user
+            ).used.toString()
+        )
+    }
+    var diagnosticEvidenceUsedInput by remember(uid) {
+        mutableStateOf(
+            com.example.data.EvidenceSubmissionQuota.usage(
+                com.example.data.EvidenceSubmissionQuota.Channel.DIAGNOSTIC,
+                user
+            ).used.toString()
+        )
+    }
     var savingEvidenceLimits by remember(uid) { mutableStateOf(false) }
     LaunchedEffect(user) {
         currentSecondaryRole = (user["secondaryRole"] as? String).orEmpty()
@@ -85,6 +101,14 @@ fun UserDetailManagementDialog(
         connectionHistory = com.example.data.ConnectionHistoryPolicy.entries(user["connectionHistory"])
         coordinateEvidenceLimitInput = com.example.data.EvidenceSubmissionQuota.normalizeLimit(user["coordinateEvidenceDailyLimit"]).toString()
         diagnosticEvidenceLimitInput = com.example.data.EvidenceSubmissionQuota.normalizeLimit(user["diagnosticEvidenceDailyLimit"]).toString()
+        coordinateEvidenceUsedInput = com.example.data.EvidenceSubmissionQuota.usage(
+            com.example.data.EvidenceSubmissionQuota.Channel.COORDINATES,
+            user
+        ).used.toString()
+        diagnosticEvidenceUsedInput = com.example.data.EvidenceSubmissionQuota.usage(
+            com.example.data.EvidenceSubmissionQuota.Channel.DIAGNOSTIC,
+            user
+        ).used.toString()
     }
     DisposableEffect(uid) {
         val listener = if (uid.isNotBlank()) FirebaseFirestore.getInstance().collection("users").document(uid)
@@ -106,6 +130,15 @@ fun UserDetailManagementDialog(
                     diagnosticEvidenceLimitInput = com.example.data.EvidenceSubmissionQuota.normalizeLimit(
                         snapshot.get("diagnosticEvidenceDailyLimit")
                     ).toString()
+                    val latestUser = snapshot.data.orEmpty()
+                    coordinateEvidenceUsedInput = com.example.data.EvidenceSubmissionQuota.usage(
+                        com.example.data.EvidenceSubmissionQuota.Channel.COORDINATES,
+                        latestUser
+                    ).used.toString()
+                    diagnosticEvidenceUsedInput = com.example.data.EvidenceSubmissionQuota.usage(
+                        com.example.data.EvidenceSubmissionQuota.Channel.DIAGNOSTIC,
+                        latestUser
+                    ).used.toString()
                 }
             } else null
         onDispose { listener?.remove() }
@@ -383,17 +416,48 @@ fun UserDetailManagementDialog(
                                 }
                                 Spacer(Modifier.height(5.dp))
                                 Text(
-                                    tr("Por defecto, coordenadas y diagnósticos se limitan a 1 por día para cualquier cuenta. Puedes aumentar cada límite por separado."),
+                                    tr("Por defecto, coordenadas y diagnósticos se limitan a 1 por día para cualquier cuenta. Ajusta el límite y los enviados de hoy por separado."),
                                     color = TextMuted, fontSize = 11.sp
                                 )
                                 Spacer(Modifier.height(10.dp))
+                                Text(tr("Coordenadas"), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Spacer(Modifier.height(4.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = coordinateEvidenceUsedInput,
+                                        onValueChange = { coordinateEvidenceUsedInput = it.filter { char -> char.isDigit() }.take(2) },
+                                        modifier = Modifier.weight(1f).testTag("managed_user_coordinate_sent_today"),
+                                        singleLine = true,
+                                        label = { Text(tr("Enviados hoy"), fontSize = 10.sp) },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = HextechCyan, unfocusedBorderColor = HextechCardBorder,
+                                            focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = HextechCyan
+                                        )
+                                    )
                                     OutlinedTextField(
                                         value = coordinateEvidenceLimitInput,
                                         onValueChange = { coordinateEvidenceLimitInput = it.filter { char -> char.isDigit() }.take(2) },
                                         modifier = Modifier.weight(1f).testTag("managed_user_coordinate_daily_limit"),
                                         singleLine = true,
-                                        label = { Text(tr("Coordenadas/día"), fontSize = 10.sp) },
+                                        label = { Text(tr("Límite diario"), fontSize = 10.sp) },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = HextechCyan, unfocusedBorderColor = HextechCardBorder,
+                                            focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = HextechCyan
+                                        )
+                                    )
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Text(tr("Diagnósticos"), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Spacer(Modifier.height(4.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = diagnosticEvidenceUsedInput,
+                                        onValueChange = { diagnosticEvidenceUsedInput = it.filter { char -> char.isDigit() }.take(2) },
+                                        modifier = Modifier.weight(1f).testTag("managed_user_diagnostic_sent_today"),
+                                        singleLine = true,
+                                        label = { Text(tr("Enviados hoy"), fontSize = 10.sp) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = HextechCyan, unfocusedBorderColor = HextechCardBorder,
@@ -405,7 +469,7 @@ fun UserDetailManagementDialog(
                                         onValueChange = { diagnosticEvidenceLimitInput = it.filter { char -> char.isDigit() }.take(2) },
                                         modifier = Modifier.weight(1f).testTag("managed_user_diagnostic_daily_limit"),
                                         singleLine = true,
-                                        label = { Text(tr("Diagnósticos/día"), fontSize = 10.sp) },
+                                        label = { Text(tr("Límite diario"), fontSize = 10.sp) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = HextechCyan, unfocusedBorderColor = HextechCardBorder,
@@ -413,14 +477,24 @@ fun UserDetailManagementDialog(
                                         )
                                     )
                                 }
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    tr("Los enviados de hoy cuentan contra el límite diario. Pon 0 para devolver un envío al usuario."),
+                                    color = TextMuted, fontSize = 10.sp
+                                )
                                 Spacer(Modifier.height(8.dp))
                                 Button(
                                     onClick = {
                                         val coordinates = coordinateEvidenceLimitInput.toIntOrNull()
                                         val diagnostics = diagnosticEvidenceLimitInput.toIntOrNull()
+                                        val coordinateUsed = coordinateEvidenceUsedInput.toIntOrNull()
+                                        val diagnosticUsed = diagnosticEvidenceUsedInput.toIntOrNull()
                                         val max = com.example.data.EvidenceSubmissionQuota.MAX_CONFIGURABLE_DAILY_LIMIT
-                                        if (coordinates == null || diagnostics == null || coordinates !in 1..max || diagnostics !in 1..max) {
-                                            Toast.makeText(context, tr("Ingresa un límite entre 1 y") + " $max", Toast.LENGTH_SHORT).show()
+                                        if (coordinates == null || diagnostics == null || coordinateUsed == null || diagnosticUsed == null ||
+                                            coordinates !in 1..max || diagnostics !in 1..max ||
+                                            coordinateUsed !in 0..coordinates || diagnosticUsed !in 0..diagnostics
+                                        ) {
+                                            Toast.makeText(context, tr("Los enviados hoy deben estar entre 0 y su límite diario."), Toast.LENGTH_SHORT).show()
                                             return@Button
                                         }
                                         savingEvidenceLimits = true
@@ -429,14 +503,20 @@ fun UserDetailManagementDialog(
                                             uid = uid,
                                             coordinateLimit = coordinates,
                                             diagnosticLimit = diagnostics,
-                                            onSuccess = { savedCoordinates, savedDiagnostics ->
+                                            coordinateUsed = coordinateUsed,
+                                            diagnosticUsed = diagnosticUsed,
+                                            onSuccess = { savedCoordinates, savedDiagnostics, savedCoordinateUsed, savedDiagnosticUsed, quotaValues ->
                                                 savingEvidenceLimits = false
                                                 coordinateEvidenceLimitInput = savedCoordinates.toString()
                                                 diagnosticEvidenceLimitInput = savedDiagnostics.toString()
-                                                onUserUpdated(user + mapOf(
-                                                    "coordinateEvidenceDailyLimit" to savedCoordinates,
-                                                    "diagnosticEvidenceDailyLimit" to savedDiagnostics
-                                                ))
+                                                coordinateEvidenceUsedInput = savedCoordinateUsed.toString()
+                                                diagnosticEvidenceUsedInput = savedDiagnosticUsed.toString()
+                                                onUserUpdated(
+                                                    user + mapOf(
+                                                        "coordinateEvidenceDailyLimit" to savedCoordinates,
+                                                        "diagnosticEvidenceDailyLimit" to savedDiagnostics
+                                                    ) + quotaValues
+                                                )
                                             },
                                             onFailure = { savingEvidenceLimits = false }
                                         )
@@ -448,7 +528,7 @@ fun UserDetailManagementDialog(
                                     if (savingEvidenceLimits) CircularProgressIndicator(Modifier.size(16.dp), color = HextechDarkBg, strokeWidth = 2.dp)
                                     else Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text(tr("Guardar límites"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                                    Text(tr("Guardar uso diario"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
