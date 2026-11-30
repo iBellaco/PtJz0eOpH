@@ -91,7 +91,12 @@ class ParallelValidationTest(unittest.TestCase):
         lint = self.step('core-tests', 'Check Android lint')
         self.assertIn('./gradlew :app:lintDebug --max-workers=1 --stacktrace --no-daemon', lint['run'])
         suite = self.step('core-tests', 'Run the complete Android unit test suite')
-        self.assertEqual('./gradlew :app:testDebugUnitTest --fail-fast --max-workers=1 --stacktrace --no-daemon', suite['run'])
+        command = './gradlew :app:testDebugUnitTest --fail-fast --max-workers=1 --stacktrace --no-daemon'
+        self.assertIn(command, suite['run'])
+        self.assertIn('set -o pipefail', suite['run'])
+        self.assertIn("grep -Fq 'HTTP response code: 429'", suite['run'])
+        self.assertIn('sleep 20', suite['run'])
+        self.assertNotIn('--tests', suite['run'])
         self.assertEqual({'CI': 'true'}, suite['env'])
         self.assertNotIn('if', suite)
         self.assertFalse(any('Inspect rendered' in step.get('name', '')

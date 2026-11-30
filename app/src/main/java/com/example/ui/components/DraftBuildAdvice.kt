@@ -1,16 +1,22 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,32 +32,53 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.data.DraftBuildPolicy
+import com.example.data.WildRiftItemsData
+import com.example.data.WildRiftSpellsAndRunes
 import com.example.model.Champion
-import com.example.model.DraftBuildAdjustment
 import com.example.model.DraftBuildAdjustmentKind
 import com.example.model.DraftBuildPlan
 import com.example.model.LaneRole
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechDarkBg
+import com.example.ui.theme.HextechGold
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import com.example.util.ChampionRoleAdapter
 import com.example.util.currentAppLanguage
 import com.example.util.localizedString
 import com.example.util.trStr
 
+private enum class DraftBuildVisualKind { CORE, SITUATIONAL, BOOTS, RUNE, SPELL }
+
+/** A catalog-backed element rendered by the visual draft build window. */
+private data class DraftBuildVisualChoice(
+    val id: String,
+    val name: String,
+    val iconUrl: String,
+    val typeLabel: String,
+    val details: List<String>,
+    val against: List<String>,
+    val with: List<String>,
+    val mandatoryLabel: String? = null,
+    val testTag: String
+)
+
 /**
- * The only build shown in the draft is the player's confirmed champion build.
- * It is deliberately text-only: the collapsed control does not repeat an avatar
- * or consume space with object icons, and the expanded content names the exact
- * drafted champions that changed each object, boot or rune.
+ * The only build shown in the draft belongs to the player's confirmed champion.
+ * It opens in a dedicated window so the player can inspect visual catalog assets
+ * without expanding a wall of text in the live draft surface.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DraftBuildAdvice(
     champion: Champion,
@@ -61,8 +88,6 @@ internal fun DraftBuildAdvice(
     opponent: Champion?
 ) {
     val language = currentAppLanguage()
-    // Build the key from the current contents rather than list identity: overlay
-    // slots can mutate in place as each pick is confirmed.
     val fingerprint = draftFingerprint(champion, role, allies, enemies, opponent)
     val plan = remember(fingerprint, language) {
         DraftBuildPolicy.create(
@@ -75,168 +100,417 @@ internal fun DraftBuildAdvice(
             laneOpponent = opponent
         )
     }
-    var expanded by rememberSaveable(champion.id, role.name) { mutableStateOf(false) }
-    val toggleLabel = if (expanded) {
-        localizedString(R.string.draft_build_hide)
-    } else {
-        localizedString(R.string.draft_build_show)
-    }
+    var showBuildWindow by rememberSaveable(champion.id, role.name) { mutableStateOf(false) }
     val buildTitle = localizedString(R.string.draft_build_chip_title)
     val summary = draftSummary(plan, language)
-    val buildDescription = "$buildTitle. $summary. $toggleLabel"
-
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .testTag("draft_build_${champion.id}")
-                .semantics { contentDescription = buildDescription }
-                .coachClickable(onClickLabel = toggleLabel) { expanded = !expanded },
-            shape = RoundedCornerShape(12.dp),
-            color = HextechSurface,
-            border = BorderStroke(1.1.dp, HextechCyan.copy(alpha = 0.82f))
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = buildTitle,
-                        color = HextechCyan,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                    Text(
-                        text = summary,
-                        color = TextSecondary,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = if (expanded) "−" else "+",
-                    color = HextechCyan,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Light
-                )
-            }
-        }
-
-        AnimatedVisibility(visible = expanded) {
-            DraftBuildDetails(
-                plan = plan,
-                language = language,
-                modifier = Modifier.testTag("draft_build_details_${champion.id}")
-            )
-        }
-    }
-}
-
-@Composable
-private fun DraftBuildDetails(plan: DraftBuildPlan, language: String, modifier: Modifier = Modifier) {
-    val itemAdjustments = plan.adjustments.filter { it.kind == DraftBuildAdjustmentKind.ITEM }
-    val bootAdjustment = plan.adjustments.firstOrNull { it.kind == DraftBuildAdjustmentKind.BOOTS }
-    val runeAdjustments = plan.adjustments.filter { it.kind == DraftBuildAdjustmentKind.RUNE }
+    val openLabel = localizedString(R.string.draft_build_show)
+    val buildDescription = "$buildTitle. $summary. $openLabel"
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .testTag("draft_build_" + champion.id)
+            .semantics { contentDescription = buildDescription }
+            .coachClickable(onClickLabel = openLabel) { showBuildWindow = true },
+        shape = RoundedCornerShape(12.dp),
+        color = HextechSurface,
+        border = BorderStroke(1.1.dp, HextechCyan.copy(alpha = 0.82f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(buildTitle, color = HextechCyan, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                Text(
+                    text = summary,
+                    color = TextSecondary,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                plan.coreItems.take(3).forEach { itemName ->
+                    val item = WildRiftItemsData.getItemByName(itemName)
+                    val name = item?.getLocalizedName(language) ?: trStr(language, itemName)
+                    AppAssetImage(
+                        url = item?.iconUrl.orEmpty(),
+                        contentDescription = name,
+                        fallbackText = name,
+                        modifier = Modifier.size(30.dp),
+                        borderColor = HextechGold,
+                        shape = RoundedCornerShape(7.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Text("›", color = HextechCyan, fontSize = 26.sp, fontWeight = FontWeight.Light)
+        }
+    }
+
+    if (showBuildWindow) {
+        DraftBuildDialog(
+            champion = champion,
+            role = role,
+            plan = plan,
+            language = language,
+            onDismiss = { showBuildWindow = false }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DraftBuildDialog(
+    champion: Champion,
+    role: LaneRole,
+    plan: DraftBuildPlan,
+    language: String,
+    onDismiss: () -> Unit
+) {
+    var selectedChoice by remember(plan, language) { mutableStateOf<DraftBuildVisualChoice?>(null) }
+    val coreChoices = remember(plan, champion.id, role, language) {
+        plan.coreItems.take(3).map { itemChoice(it, DraftBuildVisualKind.CORE, champion, role, plan, language) }
+    }
+    val situationalChoices = remember(plan, champion.id, role, language) {
+        plan.situationalItems.map { itemChoice(it, DraftBuildVisualKind.SITUATIONAL, champion, role, plan, language) }
+    }
+    val bootChoices = remember(plan, champion.id, role, language) {
+        listOfNotNull(plan.boots?.let { itemChoice(it, DraftBuildVisualKind.BOOTS, champion, role, plan, language) })
+    }
+    val runeChoices = remember(plan, role, language) { plan.runes.map { runeChoice(it, plan, language) } }
+    val spellChoices = remember(plan, role, language) { plan.spells.map { spellChoice(it, role, plan, language) } }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 700.dp).testTag("draft_build_dialog"),
+            shape = RoundedCornerShape(18.dp),
+            color = HextechSurface,
+            border = BorderStroke(1.5.dp, HextechGold.copy(alpha = 0.9f))
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(plan.title, color = HextechGold, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        Text(
+                            champion.getLocalizedName(language) + " · " + trStr(language, role.displayName),
+                            color = TextSecondary,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Surface(
+                        modifier = Modifier.size(40.dp).testTag("draft_build_close").coachClickable { onDismiss() },
+                        color = HextechDarkBg,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, HextechCardBorder)
+                    ) {
+                        Text("×", color = TextPrimary, fontSize = 22.sp, textAlign = TextAlign.Center)
+                    }
+                }
+
+                DraftBuildContextBanner(
+                    title = localizedString(R.string.draft_build_section_matchup),
+                    value = plan.matchupChampions.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+                        ?: localizedString(R.string.draft_build_waiting_for_rivals),
+                    color = if (plan.matchupChampions.isEmpty()) TextMuted else HextechCyan
+                )
+                DraftBuildVisualSection(
+                    title = localizedString(R.string.draft_build_section_core),
+                    choices = coreChoices,
+                    emptyMessage = trStr(language, "Este campeón aún no tiene tres objetos principales publicados para esta línea."),
+                    onChoiceSelected = { selectedChoice = it }
+                )
+                DraftBuildVisualSection(
+                    title = localizedString(R.string.draft_build_section_options),
+                    choices = situationalChoices,
+                    emptyMessage = localizedString(R.string.draft_build_no_adjustments),
+                    onChoiceSelected = { selectedChoice = it }
+                )
+                DraftBuildVisualSection(
+                    title = localizedString(R.string.draft_build_section_boots),
+                    choices = bootChoices,
+                    emptyMessage = trStr(language, "No hay botas publicadas para esta línea."),
+                    onChoiceSelected = { selectedChoice = it }
+                )
+                DraftBuildVisualSection(
+                    title = localizedString(R.string.draft_build_section_runes),
+                    choices = runeChoices,
+                    emptyMessage = trStr(language, "No hay runas publicadas para esta línea."),
+                    onChoiceSelected = { selectedChoice = it }
+                )
+                DraftBuildVisualSection(
+                    title = localizedString(R.string.draft_build_section_spells),
+                    choices = spellChoices,
+                    emptyMessage = trStr(language, "No hay hechizos publicados para esta línea."),
+                    onChoiceSelected = { selectedChoice = it }
+                )
+
+                if (plan.reasons.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            localizedString(R.string.draft_build_section_reason),
+                            color = HextechGold,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        plan.reasons.take(3).forEach { reason ->
+                            Text(reason, color = TextSecondary, fontSize = 10.sp, lineHeight = 14.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    selectedChoice?.let {
+        DraftBuildChoiceDialog(choice = it, language = language, onDismiss = { selectedChoice = null })
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DraftBuildVisualSection(
+    title: String,
+    choices: List<DraftBuildVisualChoice>,
+    emptyMessage: String,
+    onChoiceSelected: (DraftBuildVisualChoice) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        if (choices.isEmpty()) {
+            Text(emptyMessage, color = TextMuted, fontSize = 10.sp, lineHeight = 13.sp)
+        } else {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                choices.forEach { choice -> DraftBuildVisualSlot(choice) { onChoiceSelected(choice) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DraftBuildVisualSlot(choice: DraftBuildVisualChoice, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .widthIn(min = 86.dp, max = 106.dp)
+            .heightIn(min = 104.dp)
+            .testTag(choice.testTag)
+            .coachClickable(onClickLabel = choice.name, onClick = onClick),
         shape = RoundedCornerShape(10.dp),
-        color = HextechSurface.copy(alpha = 0.72f),
-        border = BorderStroke(0.8.dp, HextechCardBorder)
+        color = HextechDarkBg.copy(alpha = 0.76f),
+        border = BorderStroke(1.dp, HextechCardBorder)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp).wrapContentHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            if (plan.matchupChampions.isNotEmpty()) {
-                DraftBuildTextSection(
-                    title = localizedString(R.string.draft_build_section_matchup),
-                    lines = listOf(plan.matchupChampions.joinToString(" · ") { trStr(language, it) }),
-                    accent = HextechCyan
-                )
-            }
-            DraftBuildTextSection(
-                title = localizedString(R.string.draft_build_section_core),
-                lines = plan.coreItems.map { trStr(language, it) },
-                accent = TextPrimary
+            AppAssetImage(
+                url = choice.iconUrl,
+                contentDescription = choice.name,
+                fallbackText = choice.name,
+                modifier = Modifier.size(46.dp),
+                borderColor = HextechGold,
+                shape = RoundedCornerShape(9.dp)
             )
-            bootAdjustment?.let {
-                DraftBuildTextSection(
-                    title = localizedString(R.string.draft_build_section_boots),
-                    lines = listOf(it.asDraftBuildLine(language)),
-                    accent = HextechCyan
-                )
-            } ?: plan.boots?.let { boots ->
-                DraftBuildTextSection(
-                    title = localizedString(R.string.draft_build_section_boots),
-                    lines = listOf(trStr(language, boots)),
-                    accent = TextPrimary
-                )
-            }
-            if (itemAdjustments.isNotEmpty()) {
-                DraftBuildTextSection(
-                    title = localizedString(R.string.draft_build_section_options),
-                    lines = itemAdjustments.map { it.asDraftBuildLine(language) },
-                    accent = HextechCyan
-                )
-            } else {
-                Text(
-                    text = localizedString(R.string.draft_build_no_adjustments),
-                    color = TextMuted,
-                    fontSize = 10.sp,
-                    lineHeight = 13.sp
-                )
-            }
-            val runeLines = plan.runes.map { rune ->
-                runeAdjustments.firstOrNull { it.choice.equals(rune, ignoreCase = true) }
-                    ?.asDraftBuildLine(language)
-                    ?: trStr(language, rune)
-            }
-            DraftBuildTextSection(
-                title = localizedString(R.string.draft_build_section_runes),
-                lines = runeLines,
-                accent = TextPrimary
-            )
-            DraftBuildTextSection(
-                title = localizedString(R.string.draft_build_section_spells),
-                lines = plan.spells.map { trStr(language, it) },
-                accent = TextPrimary
-            )
-        }
-    }
-}
-
-@Composable
-private fun DraftBuildTextSection(title: String, lines: List<String>, accent: Color) {
-    if (lines.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(title, color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        lines.forEach { line ->
             Text(
-                text = line,
+                choice.name,
                 color = TextPrimary,
-                fontSize = 10.sp,
-                lineHeight = 13.sp
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
             )
+            choice.mandatoryLabel?.let {
+                Text(it, color = HextechCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center)
+            }
         }
     }
 }
 
 @Composable
-private fun DraftBuildAdjustment.asDraftBuildLine(language: String): String {
-    val context = buildList {
-        against.takeIf { it.isNotEmpty() }?.let { rivals ->
-            add("${localizedString(R.string.draft_build_against)} ${rivals.joinToString(", ") { trStr(language, it) }}")
+private fun DraftBuildContextBanner(title: String, value: String, color: Color) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = color.copy(alpha = 0.10f),
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(0.8.dp, color.copy(alpha = 0.55f))
+    ) {
+        Column(modifier = Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = TextPrimary, fontSize = 10.sp, lineHeight = 13.sp)
         }
-        with.takeIf { it.isNotEmpty() }?.let { allies ->
-            add("${localizedString(R.string.draft_build_with)} ${allies.joinToString(", ") { trStr(language, it) }}")
+    }
+}
+
+@Composable
+private fun DraftBuildChoiceDialog(
+    choice: DraftBuildVisualChoice,
+    language: String,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp).testTag("draft_build_element_dialog"),
+            shape = RoundedCornerShape(16.dp),
+            color = HextechSurface,
+            border = BorderStroke(1.5.dp, HextechCyan)
+        ) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                AppAssetImage(
+                    url = choice.iconUrl,
+                    contentDescription = choice.name,
+                    fallbackText = choice.name,
+                    modifier = Modifier.size(76.dp),
+                    borderColor = HextechGold,
+                    shape = RoundedCornerShape(14.dp)
+                )
+                Text(choice.typeLabel, color = HextechCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(choice.name, color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                choice.mandatoryLabel?.let {
+                    DraftBuildContextBanner(trStr(language, "Regla obligatoria"), it, HextechGold)
+                }
+                if (choice.details.isNotEmpty()) {
+                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(trStr(language, "Descripción"), color = HextechGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        choice.details.forEach { detail ->
+                            Text(detail, color = TextSecondary, fontSize = 11.sp, lineHeight = 15.sp)
+                        }
+                    }
+                }
+                if (choice.against.isNotEmpty()) {
+                    DraftBuildContextBanner(
+                        title = trStr(language, "Usar contra") + ": " + choice.against.joinToString(" · "),
+                        value = trStr(language, "Esta elección se calcula con los campeones confirmados del draft."),
+                        color = HextechCyan
+                    )
+                }
+                if (choice.with.isNotEmpty()) {
+                    DraftBuildContextBanner(
+                        title = trStr(language, "Priorizar con") + ": " + choice.with.joinToString(" · "),
+                        value = trStr(language, "Protege o potencia a ese aliado en este draft."),
+                        color = HextechGold
+                    )
+                }
+                if (choice.against.isEmpty() && choice.with.isEmpty()) {
+                    Text(
+                        localizedString(R.string.draft_build_waiting_for_rivals),
+                        color = TextMuted,
+                        fontSize = 10.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
         }
-    }.joinToString(" · ")
-    return listOf(trStr(language, choice), context).filter { it.isNotBlank() }.joinToString(" · ")
+    }
+}
+
+private fun itemChoice(
+    rawName: String,
+    kind: DraftBuildVisualKind,
+    champion: Champion,
+    role: LaneRole,
+    plan: DraftBuildPlan,
+    language: String
+): DraftBuildVisualChoice {
+    val item = WildRiftItemsData.getItemByName(rawName)
+    val name = item?.getLocalizedName(language) ?: trStr(language, rawName)
+    val context = plan.contextFor(rawName, kind)
+    val mandatory = if (role == LaneRole.SUPPORT && item != null && ChampionRoleAdapter.isSupportStarter(item.name)) {
+        trStr(language, "Obligatorio para soporte")
+    } else null
+    val typeLabel = when (kind) {
+        DraftBuildVisualKind.CORE -> trStr(language, "Objeto principal")
+        DraftBuildVisualKind.SITUATIONAL -> trStr(language, "Objeto situacional")
+        DraftBuildVisualKind.BOOTS -> trStr(language, "Botas")
+        else -> trStr(language, "Objeto")
+    }
+    val details = item?.let {
+        listOf(it.getLocalizedStats(language), it.getLocalizedPassive(language), it.getLocalizedCoachTip(language))
+            .map(String::trim).filter(String::isNotBlank)
+    }.orEmpty()
+    val id = item?.id ?: stableBuildId(rawName)
+    return DraftBuildVisualChoice(
+        id = id,
+        name = name,
+        iconUrl = item?.iconUrl.orEmpty(),
+        typeLabel = typeLabel,
+        details = details,
+        against = context.first,
+        with = context.second,
+        mandatoryLabel = mandatory,
+        testTag = "draft_build_" + kind.name.lowercase() + "_" + id
+    )
+}
+
+private fun runeChoice(rawName: String, plan: DraftBuildPlan, language: String): DraftBuildVisualChoice {
+    val rune = WildRiftSpellsAndRunes.getRuneByName(rawName)
+    val name = rune?.getLocalizedName(language) ?: trStr(language, rawName)
+    val context = plan.contextFor(rawName, DraftBuildVisualKind.RUNE)
+    val id = rune?.id ?: stableBuildId(rawName)
+    return DraftBuildVisualChoice(
+        id = id,
+        name = name,
+        iconUrl = rune?.iconUrl.orEmpty(),
+        typeLabel = trStr(language, "Runa"),
+        details = rune?.getLocalizedDescription(language)?.trim()?.takeIf(String::isNotBlank)?.let(::listOf).orEmpty(),
+        against = context.first,
+        with = context.second,
+        testTag = "draft_build_rune_" + id
+    )
+}
+
+private fun spellChoice(rawName: String, role: LaneRole, plan: DraftBuildPlan, language: String): DraftBuildVisualChoice {
+    val spell = WildRiftSpellsAndRunes.getSpellByName(rawName)
+    val name = spell?.getLocalizedName(language) ?: trStr(language, rawName)
+    val isJungleSpell = spell?.id.equals("smite", ignoreCase = true) ||
+        rawName.equals("Aplastar", true) || rawName.equals("Castigo", true)
+    val id = spell?.id ?: stableBuildId(rawName)
+    return DraftBuildVisualChoice(
+        id = id,
+        name = name,
+        iconUrl = spell?.iconUrl.orEmpty(),
+        typeLabel = trStr(language, "Hechizo"),
+        details = spell?.getLocalizedDescription(language)?.trim()?.takeIf(String::isNotBlank)?.let(::listOf).orEmpty(),
+        against = plan.matchupChampions,
+        with = emptyList(),
+        mandatoryLabel = if (role == LaneRole.JUNGLE && isJungleSpell) trStr(language, "Obligatorio para jungla") else null,
+        testTag = "draft_build_spell_" + id
+    )
+}
+
+private fun DraftBuildPlan.contextFor(
+    choice: String,
+    kind: DraftBuildVisualKind
+): Pair<List<String>, List<String>> {
+    val adjustmentKind = when (kind) {
+        DraftBuildVisualKind.SITUATIONAL -> DraftBuildAdjustmentKind.ITEM
+        DraftBuildVisualKind.BOOTS -> DraftBuildAdjustmentKind.BOOTS
+        DraftBuildVisualKind.RUNE -> DraftBuildAdjustmentKind.RUNE
+        else -> null
+    }
+    val adjustment = adjustmentKind?.let { expectedKind ->
+        adjustments.firstOrNull { it.kind == expectedKind && it.choice.equals(choice, ignoreCase = true) }
+    }
+    val against = adjustment?.against
+        ?: situationalAgainst.entries.firstOrNull { it.key.equals(choice, ignoreCase = true) }?.value
+        ?: matchupChampions
+    val with = adjustment?.with
+        ?: situationalWith.entries.firstOrNull { it.key.equals(choice, ignoreCase = true) }?.value
+        ?: emptyList()
+    return against.distinct() to with.distinct()
 }
 
 @Composable
@@ -246,9 +520,14 @@ private fun draftSummary(plan: DraftBuildPlan, language: String): String {
     return if (targets.isEmpty()) {
         localizedString(R.string.draft_build_waiting_for_rivals)
     } else {
-        "${localizedString(R.string.draft_build_against)} ${targets.joinToString(" · ") { trStr(language, it) }}"
+        localizedString(R.string.draft_build_against) + " " + targets.joinToString(" · ") { trStr(language, it) }
     }
 }
+
+private fun stableBuildId(value: String): String = value.lowercase()
+    .replace(Regex("[^a-z0-9]+"), "_")
+    .trim('_')
+    .ifBlank { "unknown" }
 
 private fun draftFingerprint(
     champion: Champion,

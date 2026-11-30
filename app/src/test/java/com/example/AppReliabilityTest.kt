@@ -24,6 +24,7 @@ class AppReliabilityTest {
         assertEquals(5, plan.runes.size)
         assertEquals("Perseverancia", plan.runes.last())
         assertTrue("Aplastar" in plan.spells)
+        assertEquals("Aplastar", plan.spells.first())
         assertTrue(plan.adjustments.any {
             it.kind == DraftBuildAdjustmentKind.ITEM &&
                 it.choice == "Colmillo de serpiente" && "lux" in it.against

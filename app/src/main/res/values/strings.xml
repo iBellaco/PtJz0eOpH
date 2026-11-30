@@ -105,14 +105,14 @@
     <string name="overlay_activation_admin_description">Al desactivarlo, el botón principal no se podrá pulsar y la superposición activa se detendrá.</string>
     <string name="overlay_activation_disabled">Activación de superposición deshabilitada.</string>
     <string name="overlay_activation_start_failed">Android no permitió iniciar la superposición. Vuelve a intentarlo.</string>
-    <string name="draft_build_show">Expandir build del draft</string>
-    <string name="draft_build_hide">Contraer build del draft</string>
+    <string name="draft_build_show">Abrir build visual del draft</string>
+    <string name="draft_build_hide">Cerrar build visual del draft</string>
     <string name="draft_build_core">Objetos principales · %1$s</string>
     <string name="draft_build_boots">Botas · %1$s</string>
     <string name="draft_build_options">Ajustes del draft · %1$s</string>
     <string name="draft_build_runes">Runas · %1$s</string>
     <string name="draft_build_chip_title">Build del draft</string>
-    <string name="draft_build_chip_hint">Toca para expandir los objetos y runas calculados para el draft</string>
+    <string name="draft_build_chip_hint">Toca para abrir los objetos, runas y hechizos calculados para el draft</string>
     <string name="draft_build_waiting_for_rivals">Se actualizará al confirmar rivales</string>
     <string name="draft_build_no_adjustments">No hay un objeto situacional publicado que responda a los rivales confirmados.</string>
     <string name="draft_build_section_core">Objetos principales</string>

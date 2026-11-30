@@ -105,14 +105,14 @@
     <string name="overlay_activation_admin_description">Ao desativar, o botão principal não poderá ser pressionado e a sobreposição ativa será encerrada.</string>
     <string name="overlay_activation_disabled">Ativação da sobreposição desabilitada.</string>
     <string name="overlay_activation_start_failed">O Android não permitiu iniciar a sobreposição. Tente novamente.</string>
-    <string name="draft_build_show">Expandir build da seleção</string>
-    <string name="draft_build_hide">Recolher build da seleção</string>
+    <string name="draft_build_show">Abrir build visual da seleção</string>
+    <string name="draft_build_hide">Fechar build visual da seleção</string>
     <string name="draft_build_core">Itens principais · %1$s</string>
     <string name="draft_build_boots">Botas · %1$s</string>
     <string name="draft_build_options">Ajustes da seleção · %1$s</string>
     <string name="draft_build_runes">Runas · %1$s</string>
     <string name="draft_build_chip_title">Build da seleção</string>
-    <string name="draft_build_chip_hint">Toque para expandir os itens e runas calculados para a seleção</string>
+    <string name="draft_build_chip_hint">Toque para abrir os itens, runas e feitiços calculados para a seleção</string>
     <string name="draft_build_waiting_for_rivals">Será atualizada quando os rivais forem confirmados</string>
     <string name="draft_build_no_adjustments">Não há um item situacional publicado que responda aos rivais confirmados.</string>
     <string name="draft_build_section_core">Itens principais</string>

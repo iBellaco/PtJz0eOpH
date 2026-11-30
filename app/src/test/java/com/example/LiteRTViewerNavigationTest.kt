@@ -118,6 +118,15 @@ class LiteRTViewerNavigationTest {
         compose.onNodeWithTag("btn_debug_overlay").assertDoesNotExist()
     }
 
+    @Test fun nonPremiumAccountCannotSeeCalibrationOrDiagnosticShortcuts() {
+        com.example.util.SubscriptionManager.setPremiumForTesting(false)
+        renderOverlay(overlayState(false))
+        compose.waitForIdle()
+        compose.onNodeWithTag("btn_live_vision_toggle").assertDoesNotExist()
+        compose.onNodeWithTag("btn_debug_overlay").assertDoesNotExist()
+        compose.onNodeWithTag("send_device_diagnostic").assertDoesNotExist()
+    }
+
     private fun renderOverlay(state: com.example.service.OverlayState, viewerAllowed: Boolean = true) {
         compose.setContent {
             com.example.ui.theme.MyApplicationTheme {

@@ -28,6 +28,8 @@ fun DeviceDiagnosticButton(
     screenCaptureManager: ScreenCaptureManager? = null,
     draftDetails: String = ""
 ) {
+    val isPremium by com.example.util.SubscriptionManager.isPremium.collectAsState()
+    if (!isPremium) return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }

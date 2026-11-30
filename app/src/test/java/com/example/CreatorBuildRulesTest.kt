@@ -20,4 +20,9 @@ class CreatorBuildRulesTest {
         assertEquals(1, CreatorBuildRules.supportStarterCount(listOf("Hoz espectral", "Redención")))
         assertEquals(0, CreatorBuildRules.supportStarterCount(listOf("Redención")))
     }
+    @Test fun junglaExigeAplastarEnCualquierAliasDelCatalogo() {
+        assert(CreatorBuildRules.hasMandatoryJungleSpell(listOf("Aplastar", "Destello")))
+        assert(CreatorBuildRules.hasMandatoryJungleSpell(listOf("Castigo", "Destello")))
+        assertFalse(CreatorBuildRules.hasMandatoryJungleSpell(listOf("Destello", "Barrera")))
+    }
 }

@@ -19,7 +19,8 @@ data class SeasonalDate(val month: Int, val day: Int) : Comparable<SeasonalDate>
         require(day in 1..daysInMonth(month))
     }
 
-    override fun compareTo(other: SeasonalDate): Int = (month * 100 + day).compareTo(other.month * 100 + other.day)
+    override fun compareTo(other: SeasonalDate): Int =
+        (month * 100 + day).compareTo(other.month * 100 + other.day)
 
     fun asText(): String = "%02d-%02d".format(java.util.Locale.ROOT, month, day)
 
@@ -39,12 +40,64 @@ data class SeasonalDate(val month: Int, val day: Int) : Comparable<SeasonalDate>
     }
 }
 
+/** Device-local wall-clock time for a seasonal start or end. */
+data class SeasonalTime(val hour: Int, val minute: Int) : Comparable<SeasonalTime> {
+    init {
+        require(hour in 0..23)
+        require(minute in 0..59)
+    }
+
+    override fun compareTo(other: SeasonalTime): Int =
+        (hour * 60 + minute).compareTo(other.hour * 60 + other.minute)
+
+    fun asText(): String = "%02d:%02d".format(java.util.Locale.ROOT, hour, minute)
+
+    companion object {
+        fun parse(value: String): SeasonalTime? {
+            val match = Regex("^(\\d{2}):(\\d{2})$").matchEntire(value.trim()) ?: return null
+            val hour = match.groupValues[1].toIntOrNull() ?: return null
+            val minute = match.groupValues[2].toIntOrNull() ?: return null
+            return runCatching { SeasonalTime(hour, minute) }.getOrNull()
+        }
+    }
+}
+
+/** A recurring calendar instant with no server time zone dependency. */
+data class SeasonalMoment(
+    val date: SeasonalDate,
+    val time: SeasonalTime
+) : Comparable<SeasonalMoment> {
+    private val order: Int
+        get() = (((date.month * 32) + date.day) * 24 + time.hour) * 60 + time.minute
+
+    override fun compareTo(other: SeasonalMoment): Int = order.compareTo(other.order)
+}
+
 data class SeasonalEventSettings(
     val enabled: Boolean = false,
     val scheduled: Boolean = true,
     val start: SeasonalDate,
-    val end: SeasonalDate
+    val end: SeasonalDate,
+    val startTime: SeasonalTime = SeasonalTime(0, 0),
+    val endTime: SeasonalTime = SeasonalTime(23, 59)
 ) {
+    /**
+     * Checks a device-local instant. A range that crosses New Year stays active
+     * from its start instant through the first end instant in the next year.
+     */
+    fun isActiveAt(localMoment: SeasonalMoment): Boolean {
+        if (!enabled) return false
+        if (!scheduled) return true
+        val first = SeasonalMoment(start, startTime)
+        val last = SeasonalMoment(end, endTime)
+        return if (first <= last) {
+            localMoment >= first && localMoment <= last
+        } else {
+            localMoment >= first || localMoment <= last
+        }
+    }
+
+    /** Kept for existing callers that only need day-level schedule checks. */
     fun isActiveOn(localDate: SeasonalDate): Boolean {
         if (!enabled) return false
         if (!scheduled) return true
@@ -54,10 +107,14 @@ data class SeasonalEventSettings(
 
 data class SeasonalEffectsConfig(
     val christmas: SeasonalEventSettings = SeasonalEventSettings(
-        start = SeasonalDate(12, 20), end = SeasonalDate(12, 26)
+        enabled = true,
+        start = SeasonalDate(12, 25),
+        end = SeasonalDate(12, 25)
     ),
     val newYear: SeasonalEventSettings = SeasonalEventSettings(
-        start = SeasonalDate(12, 30), end = SeasonalDate(1, 2)
+        enabled = true,
+        start = SeasonalDate(1, 1),
+        end = SeasonalDate(1, 1)
     )
 ) {
     fun activeEffectsAt(localDate: SeasonalDate): Set<SeasonalEffect> = buildSet {
@@ -65,26 +122,44 @@ data class SeasonalEffectsConfig(
         if (newYear.isActiveOn(localDate)) add(SeasonalEffect.NEW_YEAR)
     }
 
+    fun activeEffectsAt(localMoment: SeasonalMoment): Set<SeasonalEffect> = buildSet {
+        if (christmas.isActiveAt(localMoment)) add(SeasonalEffect.CHRISTMAS)
+        if (newYear.isActiveAt(localMoment)) add(SeasonalEffect.NEW_YEAR)
+    }
+
     fun asFirestoreMap(): Map<String, Any> = mapOf(
         "christmasEnabled" to christmas.enabled,
         "christmasScheduled" to christmas.scheduled,
         "christmasStartMonth" to christmas.start.month,
         "christmasStartDay" to christmas.start.day,
+        "christmasStartHour" to christmas.startTime.hour,
+        "christmasStartMinute" to christmas.startTime.minute,
         "christmasEndMonth" to christmas.end.month,
         "christmasEndDay" to christmas.end.day,
+        "christmasEndHour" to christmas.endTime.hour,
+        "christmasEndMinute" to christmas.endTime.minute,
         "newYearEnabled" to newYear.enabled,
         "newYearScheduled" to newYear.scheduled,
         "newYearStartMonth" to newYear.start.month,
         "newYearStartDay" to newYear.start.day,
+        "newYearStartHour" to newYear.startTime.hour,
+        "newYearStartMinute" to newYear.startTime.minute,
         "newYearEndMonth" to newYear.end.month,
-        "newYearEndDay" to newYear.end.day
+        "newYearEndDay" to newYear.end.day,
+        "newYearEndHour" to newYear.endTime.hour,
+        "newYearEndMinute" to newYear.endTime.minute
     )
 
     companion object {
-        private fun Map<String, Any?>.bool(name: String, default: Boolean) = this[name] as? Boolean ?: default
-        private fun Map<String, Any?>.number(name: String, default: Int) = (this[name] as? Number)?.toInt() ?: default
+        private fun Map<String, Any?>.bool(name: String, default: Boolean): Boolean =
+            this[name] as? Boolean ?: default
+        private fun Map<String, Any?>.number(name: String, default: Int): Int =
+            (this[name] as? Number)?.toInt() ?: default
         private fun Map<String, Any?>.date(prefix: String, fallback: SeasonalDate): SeasonalDate = runCatching {
-            SeasonalDate(number("${prefix}Month", fallback.month), number("${prefix}Day", fallback.day))
+            SeasonalDate(number(prefix + "Month", fallback.month), number(prefix + "Day", fallback.day))
+        }.getOrDefault(fallback)
+        private fun Map<String, Any?>.time(prefix: String, fallback: SeasonalTime): SeasonalTime = runCatching {
+            SeasonalTime(number(prefix + "Hour", fallback.hour), number(prefix + "Minute", fallback.minute))
         }.getOrDefault(fallback)
 
         fun fromFirestore(data: Map<String, Any?>?): SeasonalEffectsConfig {
@@ -95,13 +170,17 @@ data class SeasonalEffectsConfig(
                     enabled = data.bool("christmasEnabled", defaults.christmas.enabled),
                     scheduled = data.bool("christmasScheduled", defaults.christmas.scheduled),
                     start = data.date("christmasStart", defaults.christmas.start),
-                    end = data.date("christmasEnd", defaults.christmas.end)
+                    end = data.date("christmasEnd", defaults.christmas.end),
+                    startTime = data.time("christmasStart", defaults.christmas.startTime),
+                    endTime = data.time("christmasEnd", defaults.christmas.endTime)
                 ),
                 newYear = SeasonalEventSettings(
                     enabled = data.bool("newYearEnabled", defaults.newYear.enabled),
                     scheduled = data.bool("newYearScheduled", defaults.newYear.scheduled),
                     start = data.date("newYearStart", defaults.newYear.start),
-                    end = data.date("newYearEnd", defaults.newYear.end)
+                    end = data.date("newYearEnd", defaults.newYear.end),
+                    startTime = data.time("newYearStart", defaults.newYear.startTime),
+                    endTime = data.time("newYearEnd", defaults.newYear.endTime)
                 )
             )
         }
@@ -138,8 +217,10 @@ object SeasonalEffectsManager {
         _config.value = updated
     }
 
-    fun localDate(calendar: Calendar = Calendar.getInstance()): SeasonalDate = SeasonalDate(
-        calendar.get(Calendar.MONTH) + 1,
-        calendar.get(Calendar.DAY_OF_MONTH)
+    fun localDate(calendar: Calendar = Calendar.getInstance()): SeasonalDate = localMoment(calendar).date
+
+    fun localMoment(calendar: Calendar = Calendar.getInstance()): SeasonalMoment = SeasonalMoment(
+        date = SeasonalDate(calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH)),
+        time = SeasonalTime(calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE))
     )
 }

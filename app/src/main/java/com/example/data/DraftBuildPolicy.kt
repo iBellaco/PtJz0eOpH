@@ -355,7 +355,11 @@ object DraftBuildPolicy {
 
         val championSpells = resolveSpells(laneBuild?.spells ?: parseChampionSpells(champion))
         val spells = when (role) {
-            LaneRole.JUNGLE -> (spell("Destello", "Aplastar") + championSpells).distinctBy { it.lowercase() }.take(2)
+            // Aplastar is mandatory for every jungler.  Put it first before using
+            // any authored second spell so an old creator record cannot displace it.
+            LaneRole.JUNGLE -> (spell("Castigo", "Aplastar") + championSpells + spell("Destello"))
+                .distinctBy { it.lowercase() }
+                .take(2)
             LaneRole.SUPPORT -> {
                 val second = if (hasAssassins || directLaneBurst) "Extenuación" else "Prender"
                 (spell("Destello", second) + championSpells).distinctBy { it.lowercase() }.take(2)

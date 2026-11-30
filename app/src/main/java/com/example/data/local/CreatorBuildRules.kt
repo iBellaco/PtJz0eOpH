@@ -12,6 +12,12 @@ object CreatorBuildRules {
     fun supportStarterCount(core: List<String>): Int = core.count {
         key(it) == key("Hoz espectral") || key(it) == key("Escudo reliquia")
     }
+
+    /** Jungla must always retain Smite, regardless of the catalog's localized label. */
+    fun hasMandatoryJungleSpell(spells: List<String>): Boolean = spells.any {
+        key(it) in setOf("aplastar", "castigo", "smite")
+    }
+
     fun normalize(record: CustomChampionBuildRecord): CustomChampionBuildRecord {
         val coreKeys = mutableSetOf<String>()
         val core = record.coreItems.filter { key(it).isNotBlank() && coreKeys.add(key(it)) }
