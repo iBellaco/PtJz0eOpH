@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SeasonalEffect
 import com.example.data.SeasonalEffectsManager
+import com.example.data.SeasonalGreeting
 import com.example.util.currentAppLanguage
 import com.example.util.trStr
 import kotlinx.coroutines.delay
@@ -68,7 +69,8 @@ fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
         }
     }
     val activeEffects = remember(config, localMoment) { config.activeEffectsAt(localMoment) }
-    if (activeEffects.isEmpty()) return
+    val activeGreetings = remember(config, localMoment) { config.activeGreetingsAt(localMoment) }
+    if (activeEffects.isEmpty() && activeGreetings.isEmpty()) return
 
     val transition = rememberInfiniteTransition(label = "seasonal_effects")
     val progress by transition.animateFloat(
@@ -123,31 +125,33 @@ fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
                 }
             }
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.TopCenter)
-                .padding(top = 34.dp, start = 24.dp, end = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (SeasonalEffect.CHRISTMAS in activeEffects) {
-                SeasonalGreeting(
-                    title = trStr(language, "¡Feliz Navidad!"),
-                    subtitle = trStr(language, "Que la Grieta ilumine tus partidas."),
-                    background = Color(0xFF0F5132).copy(alpha = 0.92f),
-                    accent = Color(0xFFFFD166),
-                    tag = "seasonal_christmas_greeting"
-                )
-            }
-            if (SeasonalEffect.NEW_YEAR in activeEffects) {
-                SeasonalGreeting(
-                    title = trStr(language, "¡Feliz Año Nuevo!"),
-                    subtitle = trStr(language, "Que tus próximos drafts comiencen con victoria."),
-                    background = Color(0xFF342E78).copy(alpha = 0.92f),
-                    accent = Color(0xFFFF8CB8),
-                    tag = "seasonal_new_year_greeting"
-                )
+        if (activeGreetings.isNotEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .padding(top = 34.dp, start = 24.dp, end = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (SeasonalGreeting.CHRISTMAS in activeGreetings) {
+                    SeasonalGreeting(
+                        title = trStr(language, "¡Feliz Navidad!"),
+                        subtitle = trStr(language, "Que la Grieta ilumine tus partidas."),
+                        background = Color(0xFF0F5132).copy(alpha = 0.92f),
+                        accent = Color(0xFFFFD166),
+                        tag = "seasonal_christmas_greeting"
+                    )
+                }
+                if (SeasonalGreeting.NEW_YEAR in activeGreetings) {
+                    SeasonalGreeting(
+                        title = trStr(language, "¡Feliz Año Nuevo!"),
+                        subtitle = trStr(language, "Que tus próximos drafts comiencen con victoria."),
+                        background = Color(0xFF342E78).copy(alpha = 0.92f),
+                        accent = Color(0xFFFF8CB8),
+                        tag = "seasonal_new_year_greeting"
+                    )
+                }
             }
         }
     }

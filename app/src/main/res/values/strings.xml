@@ -114,7 +114,7 @@
     <string name="draft_build_chip_title">Build del draft</string>
     <string name="draft_build_chip_hint">Toca para abrir los objetos, runas y hechizos calculados para el draft</string>
     <string name="draft_build_waiting_for_rivals">Se actualizará al confirmar rivales</string>
-    <string name="draft_build_no_adjustments">No hay un objeto situacional publicado que responda a los rivales confirmados.</string>
+    <string name="draft_build_no_adjustments">Aún no hay un ajuste situacional para los rivales confirmados.</string>
     <string name="draft_build_section_core">Objetos principales</string>
     <string name="draft_build_section_boots">Botas</string>
     <string name="draft_build_section_options">Ajustes del draft</string>

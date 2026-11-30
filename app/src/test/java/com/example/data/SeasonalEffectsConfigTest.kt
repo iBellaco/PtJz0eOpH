@@ -61,15 +61,48 @@ class SeasonalEffectsConfigTest {
     }
 
     @Test
-    fun defaultEventsAreSingleDayLocalCelebrations() {
+    fun defaultEffectsAndGreetingsHaveSeparateLocalSchedules() {
         val defaults = SeasonalEffectsConfig()
-        assertEquals(SeasonalDate(12, 25), defaults.christmas.start)
-        assertEquals(SeasonalDate(12, 25), defaults.christmas.end)
-        assertEquals(SeasonalDate(1, 1), defaults.newYear.start)
+        assertEquals(SeasonalDate(12, 19), defaults.christmas.start)
+        assertEquals(SeasonalDate(12, 26), defaults.christmas.end)
+        assertEquals(SeasonalDate(12, 31), defaults.newYear.start)
         assertEquals(SeasonalDate(1, 1), defaults.newYear.end)
+        assertEquals(SeasonalDate(12, 25), defaults.christmasGreeting.start)
+        assertEquals(SeasonalDate(12, 25), defaults.christmasGreeting.end)
+        assertEquals(SeasonalDate(1, 1), defaults.newYearGreeting.start)
+        assertEquals(SeasonalDate(1, 1), defaults.newYearGreeting.end)
         assertEquals(SeasonalTime(0, 0), defaults.christmas.startTime)
         assertTrue(defaults.christmas.enabled)
         assertTrue(defaults.newYear.enabled)
+    }
+
+    @Test
+    fun effectsAndGreetingsCanBeScheduledIndependentlyPerDevice() {
+        val config = SeasonalEffectsConfig(
+            christmas = SeasonalEventSettings(
+                enabled = true,
+                scheduled = true,
+                start = SeasonalDate(12, 19),
+                end = SeasonalDate(12, 26)
+            ),
+            christmasGreeting = SeasonalEventSettings(
+                enabled = true,
+                scheduled = true,
+                start = SeasonalDate(12, 25),
+                end = SeasonalDate(12, 25),
+                startTime = SeasonalTime(12, 0),
+                endTime = SeasonalTime(20, 0)
+            )
+        )
+
+        assertTrue(SeasonalEffect.CHRISTMAS in config.activeEffectsAt(SeasonalDate(12, 20)))
+        assertFalse(SeasonalGreeting.CHRISTMAS in config.activeGreetingsAt(SeasonalDate(12, 20)))
+        assertFalse(SeasonalGreeting.CHRISTMAS in config.activeGreetingsAt(
+            SeasonalMoment(SeasonalDate(12, 25), SeasonalTime(11, 59))
+        ))
+        assertTrue(SeasonalGreeting.CHRISTMAS in config.activeGreetingsAt(
+            SeasonalMoment(SeasonalDate(12, 25), SeasonalTime(12, 0))
+        ))
     }
 
     @Test
@@ -82,10 +115,34 @@ class SeasonalEffectsConfigTest {
                 end = SeasonalDate(12, 26),
                 startTime = SeasonalTime(9, 15),
                 endTime = SeasonalTime(22, 45)
+            ),
+            christmasGreeting = SeasonalEventSettings(
+                enabled = true,
+                scheduled = true,
+                start = SeasonalDate(12, 25),
+                end = SeasonalDate(12, 25),
+                startTime = SeasonalTime(13, 0),
+                endTime = SeasonalTime(15, 0)
             )
         )
 
         val restored = SeasonalEffectsConfig.fromFirestore(original.asFirestoreMap())
         assertEquals(original.christmas, restored.christmas)
+        assertEquals(original.christmasGreeting, restored.christmasGreeting)
+    }
+
+    @Test
+    fun legacyPublishedSchedulesKeepTheirPreviousGreetingUntilResaved() {
+        val legacy = mapOf<String, Any?>(
+            "christmasEnabled" to true,
+            "christmasScheduled" to true,
+            "christmasStartMonth" to 12,
+            "christmasStartDay" to 20,
+            "christmasEndMonth" to 12,
+            "christmasEndDay" to 26
+        )
+
+        val restored = SeasonalEffectsConfig.fromFirestore(legacy)
+        assertEquals(restored.christmas, restored.christmasGreeting)
     }
 }
