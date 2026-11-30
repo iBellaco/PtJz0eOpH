@@ -182,6 +182,7 @@ fun UserDetailManagementDialog(
     }
     val isPremiumActive = com.example.model.PremiumAccessPolicy.isActive(currentRole, currentPremiumUntil, now = premiumNow, secondary = currentSecondaryRole, adminClaim = user["admin"] == true, banned = currentBanned, granted = com.example.model.PremiumAccessPolicy.hasGrant(currentPremiumPlan))
     val managedPrimaryRole = com.example.model.PremiumAccessPolicy.managedPrimaryRole(currentRole, isPremiumActive)
+    val invalidEvidenceUsageMessage = tr("Los enviados hoy deben estar entre 0 y su límite diario.")
 
     fun acceptPremiumUpdate(updated: Map<String, Any>) {
         currentRole = (updated["role"] as? String) ?: currentRole
@@ -494,7 +495,7 @@ fun UserDetailManagementDialog(
                                             coordinates !in 1..max || diagnostics !in 1..max ||
                                             coordinateUsed !in 0..coordinates || diagnosticUsed !in 0..diagnostics
                                         ) {
-                                            Toast.makeText(context, tr("Los enviados hoy deben estar entre 0 y su límite diario."), Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, invalidEvidenceUsageMessage, Toast.LENGTH_SHORT).show()
                                             return@Button
                                         }
                                         savingEvidenceLimits = true
