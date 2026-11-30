@@ -223,6 +223,26 @@ fun AdminFeedbackBottomSheet(
     var reportToReply by remember { mutableStateOf<FeedbackReport?>(null) }
     var verificationReview by remember { mutableStateOf<Pair<FeedbackReport, Boolean>?>(null) }
     var verificationBusy by remember { mutableStateOf(false) }
+    var directoryUsers by remember { mutableStateOf<List<Map<String, Any>>>(emptyList()) }
+    var reporterToManage by remember { mutableStateOf<Map<String, Any>?>(null) }
+
+    DisposableEffect(Unit) {
+        val registration = com.example.data.ManagedUsersDirectory.observe { state ->
+            directoryUsers = state.users
+            val selectedUid = reporterToManage?.get("uid")?.toString()
+            if (selectedUid != null) {
+                // An offline/cache transition can briefly have no directory
+                // rows. Do not close an already-open management sheet merely
+                // because its live refresh is still arriving.
+                state.users.firstOrNull { it["uid"]?.toString() == selectedUid }
+                    ?.let { reporterToManage = it }
+            }
+        }
+        onDispose { registration.remove() }
+    }
+    val usersById = remember(directoryUsers) {
+        directoryUsers.mapNotNull { user -> user["uid"]?.toString()?.takeIf { it.isNotBlank() }?.let { it to user } }.toMap()
+    }
 
     fun reportKey(item: FeedbackReport): String = item.id ?: "${item.title}_${item.createdAt}"
 
@@ -868,6 +888,15 @@ fun AdminFeedbackBottomSheet(
                         items(filteredReports, key = { reportKey(it) }) { report ->
                             val key = reportKey(report)
                             val currentStatus = statusMap[key] ?: FeedbackRepository.STATUS_PENDING
+                            val reporter = report.userId.takeIf { it.isNotBlank() }?.let { uid ->
+                                usersById[uid] ?: mapOf<String, Any>(
+                                    "uid" to uid,
+                                    "name" to report.parsedUserName.orEmpty(),
+                                    "email" to report.parsedEmail.orEmpty(),
+                                    "role" to report.primaryRole,
+                                    "secondaryRole" to report.secondaryRole
+                                )
+                            }
 
                             ComprehensiveFeedbackCard(
                                 report = report,
@@ -901,7 +930,9 @@ fun AdminFeedbackBottomSheet(
                                     Toast.makeText(context, com.example.util.appTr(" Reporte copiado al portapapeles"), Toast.LENGTH_SHORT).show()
                                 },
                                 onOpenImage = { bmp -> previewImageBitmap = bmp },
-                                onItemClick = {}
+                                onItemClick = {},
+                                reporter = reporter,
+                                onManageUser = reporter?.let { selected -> { reporterToManage = selected } }
                             )
                         }
                     }
@@ -909,6 +940,21 @@ fun AdminFeedbackBottomSheet(
             }
         }
         }
+    }
+
+    reporterToManage?.let { managedUser ->
+        UserDetailManagementDialog(
+            user = managedUser,
+            onDismiss = { reporterToManage = null },
+            onUserUpdated = { updated ->
+                directoryUsers = directoryUsers.map { user ->
+                    if (user["uid"]?.toString() == updated["uid"]?.toString()) updated else user
+                }
+                reporterToManage = updated
+            },
+            onOpenAvatarGift = {},
+            onReloadAll = { }
+        )
     }
 
     verificationReview?.let { (report, approved) ->

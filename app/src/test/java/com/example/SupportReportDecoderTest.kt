@@ -49,6 +49,21 @@ class SupportReportDecoderTest {
         assertEquals("Pixel", report.deviceInfo)
     }
 
+    @Test fun `reported account roles are retained while an empty secondary role stays empty`() {
+        val withSecondary = SupportReportDecoder.decode("roles", mapOf(
+            "title" to "Ayuda", "content" to "Mensaje", "primaryRole" to "creador",
+            "secondaryRole" to "diamante"
+        ))!!
+        val withoutSecondary = SupportReportDecoder.decode("roles-empty", mapOf(
+            "title" to "Ayuda", "content" to "Mensaje", "primary_role" to "premium"
+        ))!!
+
+        assertEquals("creador", withSecondary.primaryRole)
+        assertEquals("diamante", withSecondary.secondaryRole)
+        assertEquals("premium", withoutSecondary.primaryRole)
+        assertEquals("", withoutSecondary.secondaryRole)
+    }
+
     @Test fun `timestamp types and offset ISO dates preserve the instant on Android 24`() {
         val iso = SupportReportDecoder.isoDate(time)
         listOf<Any>(time, time.toString(), java.util.Date(time), Timestamp(java.util.Date(time)),

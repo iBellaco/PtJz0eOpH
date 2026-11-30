@@ -42,7 +42,12 @@ object DeviceAndSessionManager {
         return id
     }
 
-    fun updatePresence(uid: String, context: Context, online: Boolean) {
+    fun updatePresence(
+        uid: String,
+        context: Context,
+        online: Boolean,
+        recordConnection: Boolean = false
+    ) {
         if (registrationPending) return
         val token = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_SESSION_TOKEN, null) ?: return
         val device = runCatching { getDeviceId(context) }.getOrNull() ?: return
@@ -50,7 +55,18 @@ object DeviceAndSessionManager {
         FirebaseFirestore.getInstance().runTransaction { tx ->
             val account = tx.get(ref)
             if (com.example.data.DeviceSessionPolicy.owns(token, device, account.getString("sessionToken"), account.getString("lastDeviceId"))) {
-                tx.update(ref, mapOf("last_active" to System.currentTimeMillis(), "is_online" to online))
+                val now = System.currentTimeMillis()
+                val updates = mutableMapOf<String, Any>("last_active" to now, "is_online" to online)
+                // Heartbeats only refresh last_active. A history entry represents
+                // a new application session or return from offline, not every
+                // five-minute ping.
+                if (online && (recordConnection || account.getBoolean("is_online") != true ||
+                        com.example.data.ConnectionHistoryPolicy.entries(account.get("connectionHistory")).isEmpty())) {
+                    updates["connectionHistory"] = com.example.data.ConnectionHistoryPolicy.append(
+                        account.get("connectionHistory"), now
+                    )
+                }
+                tx.update(ref, updates)
             }
         }
     }
@@ -69,7 +85,7 @@ object DeviceAndSessionManager {
                 val device = runCatching { getDeviceId(context) }.getOrNull()
                 if (device != null && com.example.data.DeviceSessionPolicy.owns(token, device, account.getString("sessionToken"), account.getString("lastDeviceId"))) {
                     localSessionToken = token
-                    updatePresence(user.uid, context, true)
+                    updatePresence(user.uid, context, true, recordConnection = true)
                 } else if (com.example.data.DeviceSessionPolicy.needsFreshRegistration(token, account.getString("sessionToken")) ||
                     (!device.isNullOrBlank() && account.getString("lastDeviceId") in legacyAliases && account.getString("sessionToken") == token)) {
                     // One-time migration keeps an existing installation's occupied slot.
@@ -123,8 +139,11 @@ object DeviceAndSessionManager {
             val snapshot = transaction.get(userRef)
             val existing = (snapshot.get("registeredDevices") as? List<*>).orEmpty().filterIsInstance<String>()
             val devices = com.example.data.DeviceSlotPolicy.register(existing, deviceId, aliases, false)
+            val now = System.currentTimeMillis()
             transaction.set(userRef, mapOf("sessionToken" to sessionToken, "lastDeviceId" to deviceId,
-                "last_active" to System.currentTimeMillis(), "sessionStartedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(), "is_online" to true, "registeredDevices" to devices), SetOptions.merge())
+                "last_active" to now, "sessionStartedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
+                "is_online" to true, "registeredDevices" to devices,
+                "connectionHistory" to com.example.data.ConnectionHistoryPolicy.append(snapshot.get("connectionHistory"), now)), SetOptions.merge())
         }.addOnSuccessListener {
             if (AuthManager.getAuth()?.currentUser?.uid != user.uid) { registrationPending = false; return@addOnSuccessListener }
             // Persist ownership only after the server commits registration.

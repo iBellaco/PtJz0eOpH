@@ -331,6 +331,38 @@ internal fun updateUserName(
         }
 }
 
+/** Stores the per-account support-evidence limits managed by an administrator. */
+internal fun updateUserEvidenceDailyLimits(
+    context: Context,
+    uid: String,
+    coordinateLimit: Int,
+    diagnosticLimit: Int,
+    onSuccess: (coordinateLimit: Int, diagnosticLimit: Int) -> Unit,
+    onFailure: () -> Unit = {}
+) {
+    val coordinates = com.example.data.EvidenceSubmissionQuota.normalizeLimit(coordinateLimit)
+    val diagnostics = com.example.data.EvidenceSubmissionQuota.normalizeLimit(diagnosticLimit)
+    val payload = hashMapOf<String, Any>(
+        "coordinateEvidenceDailyLimit" to coordinates,
+        "diagnosticEvidenceDailyLimit" to diagnostics,
+        "lastModifiedByAdmin" to System.currentTimeMillis()
+    )
+    FirebaseFirestore.getInstance().collection("users").document(uid)
+        .set(payload, SetOptions.merge())
+        .addOnSuccessListener {
+            Toast.makeText(context, com.example.util.appTr("Límites diarios de evidencia actualizados"), Toast.LENGTH_SHORT).show()
+            onSuccess(coordinates, diagnostics)
+        }
+        .addOnFailureListener { error ->
+            Toast.makeText(
+                context,
+                com.example.util.appTr("No se pudieron actualizar los límites:") + " ${error.message.orEmpty()}",
+                Toast.LENGTH_LONG
+            ).show()
+            onFailure()
+        }
+}
+
 internal fun createUserManagementApprovalRequest(
     context: Context,
     requestType: String,

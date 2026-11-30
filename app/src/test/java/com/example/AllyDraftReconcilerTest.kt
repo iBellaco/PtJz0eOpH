@@ -6,6 +6,7 @@ import com.example.service.screen.AllyDraftReconciler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AllyDraftReconcilerTest {
@@ -116,6 +117,62 @@ class AllyDraftReconcilerTest {
         assertEquals(LaneRole.JUNGLE, pinned[3])
         assertFalse(pinned.values.count { it == LaneRole.JUNGLE } > 1)
         assertFalse(pinned.containsKey(0))
+    }
+
+    @Test fun confirmedAdcSlotIgnoresALaterNeighbouringJungleTitle() {
+        val previous = mapOf(3 to LaneRole.ADC, 1 to LaneRole.JUNGLE)
+        val laterRead = mapOf(3 to LaneRole.JUNGLE, 1 to LaneRole.ADC)
+
+        val resolved = AllyDraftReconciler.observedRolesKeepingConfirmedSlots(
+            laterRead, previous, confirmedSlots = setOf(3)
+        )
+
+        assertEquals(LaneRole.ADC, resolved[3])
+        assertEquals(LaneRole.JUNGLE, resolved[1])
+    }
+
+    @Test fun confirmedSlotWithoutAPreviousTitleDoesNotBorrowANewNeighbouringLane() {
+        val resolved = AllyDraftReconciler.observedRolesKeepingConfirmedSlots(
+            visible = mapOf(3 to LaneRole.JUNGLE, 1 to LaneRole.ADC),
+            previous = mapOf(1 to LaneRole.JUNGLE),
+            confirmedSlots = setOf(3)
+        )
+
+        assertNull(resolved[3])
+        assertEquals(LaneRole.ADC, resolved[1])
+    }
+
+    @Test fun confirmedSelectionNeedsTwoFullStableLaneReadsBeforeItCanBeCleared() {
+        var evidence = 0
+        evidence = AllyDraftReconciler.nextConfirmedUnpickedEvidence(
+            alreadyConfirmed = true, freshChampionObserved = false,
+            stableLaneObserved = true, exhaustiveRead = false, previousEvidence = evidence
+        )
+        assertEquals(0, evidence)
+
+        evidence = AllyDraftReconciler.nextConfirmedUnpickedEvidence(
+            alreadyConfirmed = true, freshChampionObserved = false,
+            stableLaneObserved = true, exhaustiveRead = true, previousEvidence = evidence
+        )
+        assertFalse(AllyDraftReconciler.shouldClearConfirmedChampion(evidence))
+
+        evidence = AllyDraftReconciler.nextConfirmedUnpickedEvidence(
+            alreadyConfirmed = true, freshChampionObserved = false,
+            stableLaneObserved = true, exhaustiveRead = true, previousEvidence = evidence
+        )
+        assertEquals(2, evidence)
+        assertTrue(AllyDraftReconciler.shouldClearConfirmedChampion(evidence))
+    }
+
+    @Test fun aFreshChampionOrUnstableReadResetsPendingUnpickEvidence() {
+        assertEquals(0, AllyDraftReconciler.nextConfirmedUnpickedEvidence(
+            alreadyConfirmed = true, freshChampionObserved = true,
+            stableLaneObserved = true, exhaustiveRead = true, previousEvidence = 1
+        ))
+        assertEquals(0, AllyDraftReconciler.nextConfirmedUnpickedEvidence(
+            alreadyConfirmed = true, freshChampionObserved = false,
+            stableLaneObserved = false, exhaustiveRead = true, previousEvidence = 1
+        ))
     }
 
     @Test fun partialObservationUpdatesKnownRoleWithoutErasingUnobservedHudRows() {

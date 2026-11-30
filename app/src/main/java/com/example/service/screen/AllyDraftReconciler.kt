@@ -6,6 +6,29 @@ import com.example.model.LaneRole
 /** Keeps screen positions separate from the five role rows in the HUD. */
 object AllyDraftReconciler {
     val roles = listOf(LaneRole.TOP, LaneRole.JUNGLE, LaneRole.MID, LaneRole.ADC, LaneRole.SUPPORT)
+    private const val FULL_UNPICKED_READS_TO_CLEAR_CONFIRMED = 2
+
+    /**
+     * A title that returns to a lane can mean the player deliberately removed a
+     * pre-lock pick, but it can also be a neighbouring OCR read.  A confirmed
+     * ally therefore survives until two consecutive full, stable lane reads.
+     * Fast passes are never deletion evidence.
+     */
+    fun nextConfirmedUnpickedEvidence(
+        alreadyConfirmed: Boolean,
+        freshChampionObserved: Boolean,
+        stableLaneObserved: Boolean,
+        exhaustiveRead: Boolean,
+        previousEvidence: Int
+    ): Int = when {
+        !alreadyConfirmed || freshChampionObserved -> 0
+        !exhaustiveRead -> previousEvidence
+        !stableLaneObserved -> 0
+        else -> (previousEvidence + 1).coerceAtMost(FULL_UNPICKED_READS_TO_CLEAR_CONFIRMED)
+    }
+
+    fun shouldClearConfirmedChampion(unpickedEvidence: Int): Boolean =
+        unpickedEvidence >= FULL_UNPICKED_READS_TO_CLEAR_CONFIRMED
 
     fun rememberedRoles(
         visibleLanes: Map<Int, LaneRole>,
@@ -34,6 +57,59 @@ object AllyDraftReconciler {
         val known = rememberedRoles(visible, previous)
         // Four distinct observed lanes determine the remaining slot uniquely.
         return if (known.size == 4) known + ((0..4).single { it !in known } to roles.single { it !in known.values }) else known
+    }
+
+    /**
+     * Keeps a selected ally attached to the lane observed in its own screen
+     * row. Once a pick locks, its lane title becomes the champion name and a
+     * partial later OCR read can otherwise borrow a neighbouring lane title.
+     */
+    fun observedRolesKeepingConfirmedSlots(
+        visible: Map<Int, LaneRole>,
+        previous: Map<Int, LaneRole>,
+        confirmedSlots: Set<Int>
+    ): Map<Int, LaneRole> {
+        val validPrevious = previous.filterKeys { it in 0..4 }
+        val frozenCandidates = validPrevious.filterKeys { it in confirmedSlots }
+        val frozenCounts = frozenCandidates.values.groupingBy { it }.eachCount()
+        val resolved = frozenCandidates
+            .filterValues { frozenCounts[it] == 1 }
+            .toMutableMap()
+        val occupiedRoles = resolved.values.toMutableSet()
+
+        // Fresh OCR may update only a row that has not been anchored by a
+        // confirmed champion. Conflicting labels remain intentionally pending.
+        val freshCandidates = visible
+            .filter { (slot, role) ->
+                slot in 0..4 && slot !in confirmedSlots && slot !in resolved && role !in occupiedRoles
+            }
+        val freshCounts = freshCandidates.values.groupingBy { it }.eachCount()
+        val acceptedFreshSlots = mutableSetOf<Int>()
+        freshCandidates.forEach { (slot, role) ->
+            if (freshCounts[role] == 1 && occupiedRoles.add(role)) {
+                resolved[slot] = role
+                acceptedFreshSlots += slot
+            }
+        }
+
+        // Pending rows may retain an earlier lane only when no current title
+        // claims it successfully. They can still move before their champion is
+        // locked, but a fresh title that collides with a frozen row is not
+        // usable evidence and must not erase their remembered lane.
+        val rememberedCandidates = validPrevious.filter { (slot, role) ->
+            val freshWasAccepted = slot in acceptedFreshSlots
+            slot !in resolved && slot !in confirmedSlots && role !in occupiedRoles && !freshWasAccepted
+        }
+        val rememberedCounts = rememberedCandidates.values.groupingBy { it }.eachCount()
+        rememberedCandidates.forEach { (slot, role) ->
+            if (rememberedCounts[role] == 1 && occupiedRoles.add(role)) resolved[slot] = role
+        }
+
+        return if (resolved.size == 4 && resolved.values.distinct().size == 4) {
+            resolved + ((0..4).single { it !in resolved } to roles.single { it !in resolved.values })
+        } else {
+            resolved.toMap()
+        }
     }
 
     /** Pin the local player's lane to that same screen slot and remove a stale duplicate. */

@@ -67,11 +67,24 @@ fun UserDetailManagementDialog(
     var currentRankBorder by remember { mutableStateOf((user["rankBorder"] as? String).orEmpty().ifBlank { "NONE" }) }
     var currentBlueEssence by remember(uid) { mutableStateOf((user["blueEssence"] as? Number)?.toLong() ?: 0L) }
     var currentOrangeEssence by remember(uid) { mutableStateOf((user["orangeEssence"] as? Number)?.toLong() ?: 0L) }
+    var currentLastConnection by remember(uid) { mutableLongStateOf(com.example.data.ManagedUsersDirectory.lastConnectionMillis(user)) }
+    var connectionHistory by remember(uid) { mutableStateOf(com.example.data.ConnectionHistoryPolicy.entries(user["connectionHistory"])) }
+    var coordinateEvidenceLimitInput by remember(uid) {
+        mutableStateOf(com.example.data.EvidenceSubmissionQuota.normalizeLimit(user["coordinateEvidenceDailyLimit"]).toString())
+    }
+    var diagnosticEvidenceLimitInput by remember(uid) {
+        mutableStateOf(com.example.data.EvidenceSubmissionQuota.normalizeLimit(user["diagnosticEvidenceDailyLimit"]).toString())
+    }
+    var savingEvidenceLimits by remember(uid) { mutableStateOf(false) }
     LaunchedEffect(user) {
         currentSecondaryRole = (user["secondaryRole"] as? String).orEmpty()
         currentRankBorder = (user["rankBorder"] as? String).orEmpty().ifBlank { "NONE" }
         currentBlueEssence = (user["blueEssence"] as? Number)?.toLong() ?: currentBlueEssence
         currentOrangeEssence = (user["orangeEssence"] as? Number)?.toLong() ?: currentOrangeEssence
+        currentLastConnection = com.example.data.ManagedUsersDirectory.lastConnectionMillis(user)
+        connectionHistory = com.example.data.ConnectionHistoryPolicy.entries(user["connectionHistory"])
+        coordinateEvidenceLimitInput = com.example.data.EvidenceSubmissionQuota.normalizeLimit(user["coordinateEvidenceDailyLimit"]).toString()
+        diagnosticEvidenceLimitInput = com.example.data.EvidenceSubmissionQuota.normalizeLimit(user["diagnosticEvidenceDailyLimit"]).toString()
     }
     DisposableEffect(uid) {
         val listener = if (uid.isNotBlank()) FirebaseFirestore.getInstance().collection("users").document(uid)
@@ -85,6 +98,14 @@ fun UserDetailManagementDialog(
                     snapshot.getBoolean("banned")?.let { currentBanned = it }
                     if (snapshot.contains("premiumUntil")) currentPremiumUntil = com.example.model.PremiumAccessPolicy.deadline(snapshot.get("premiumUntil"))
                     snapshot.getString("subscriptionPlan")?.let { currentPremiumPlan = it }
+                    currentLastConnection = com.example.data.ManagedUsersDirectory.lastConnectionMillis(snapshot.data.orEmpty())
+                    connectionHistory = com.example.data.ConnectionHistoryPolicy.entries(snapshot.get("connectionHistory"))
+                    coordinateEvidenceLimitInput = com.example.data.EvidenceSubmissionQuota.normalizeLimit(
+                        snapshot.get("coordinateEvidenceDailyLimit")
+                    ).toString()
+                    diagnosticEvidenceLimitInput = com.example.data.EvidenceSubmissionQuota.normalizeLimit(
+                        snapshot.get("diagnosticEvidenceDailyLimit")
+                    ).toString()
                 }
             } else null
         onDispose { listener?.remove() }
@@ -339,6 +360,97 @@ fun UserDetailManagementDialog(
                             Icon(Icons.Default.History, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(tr("Historial"))
+                        }
+                    }
+                    if (isAdmin || isMod) item {
+                        ManagedConnectionCard(
+                            lastConnection = currentLastConnection,
+                            history = connectionHistory
+                        )
+                    }
+                    if (isAdmin) item {
+                        Surface(
+                            color = HextechSurfaceBg,
+                            shape = RoundedCornerShape(10.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, HextechCardBorder),
+                            modifier = Modifier.testTag("managed_user_evidence_limits")
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Tune, contentDescription = null, tint = HextechCyan, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(tr("Envíos diarios de evidencia"), color = HextechCyan, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                                Spacer(Modifier.height(5.dp))
+                                Text(
+                                    tr("Por defecto, coordenadas y diagnósticos se limitan a 1 por día para cualquier cuenta. Puedes aumentar cada límite por separado."),
+                                    color = TextMuted, fontSize = 11.sp
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = coordinateEvidenceLimitInput,
+                                        onValueChange = { coordinateEvidenceLimitInput = it.filter { char -> char.isDigit() }.take(2) },
+                                        modifier = Modifier.weight(1f).testTag("managed_user_coordinate_daily_limit"),
+                                        singleLine = true,
+                                        label = { Text(tr("Coordenadas/día"), fontSize = 10.sp) },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = HextechCyan, unfocusedBorderColor = HextechCardBorder,
+                                            focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = HextechCyan
+                                        )
+                                    )
+                                    OutlinedTextField(
+                                        value = diagnosticEvidenceLimitInput,
+                                        onValueChange = { diagnosticEvidenceLimitInput = it.filter { char -> char.isDigit() }.take(2) },
+                                        modifier = Modifier.weight(1f).testTag("managed_user_diagnostic_daily_limit"),
+                                        singleLine = true,
+                                        label = { Text(tr("Diagnósticos/día"), fontSize = 10.sp) },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = HextechCyan, unfocusedBorderColor = HextechCardBorder,
+                                            focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = HextechCyan
+                                        )
+                                    )
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Button(
+                                    onClick = {
+                                        val coordinates = coordinateEvidenceLimitInput.toIntOrNull()
+                                        val diagnostics = diagnosticEvidenceLimitInput.toIntOrNull()
+                                        val max = com.example.data.EvidenceSubmissionQuota.MAX_CONFIGURABLE_DAILY_LIMIT
+                                        if (coordinates == null || diagnostics == null || coordinates !in 1..max || diagnostics !in 1..max) {
+                                            Toast.makeText(context, tr("Ingresa un límite entre 1 y") + " $max", Toast.LENGTH_SHORT).show()
+                                            return@Button
+                                        }
+                                        savingEvidenceLimits = true
+                                        updateUserEvidenceDailyLimits(
+                                            context = context,
+                                            uid = uid,
+                                            coordinateLimit = coordinates,
+                                            diagnosticLimit = diagnostics,
+                                            onSuccess = { savedCoordinates, savedDiagnostics ->
+                                                savingEvidenceLimits = false
+                                                coordinateEvidenceLimitInput = savedCoordinates.toString()
+                                                diagnosticEvidenceLimitInput = savedDiagnostics.toString()
+                                                onUserUpdated(user + mapOf(
+                                                    "coordinateEvidenceDailyLimit" to savedCoordinates,
+                                                    "diagnosticEvidenceDailyLimit" to savedDiagnostics
+                                                ))
+                                            },
+                                            onFailure = { savingEvidenceLimits = false }
+                                        )
+                                    },
+                                    enabled = !savingEvidenceLimits && uid.isNotBlank(),
+                                    modifier = Modifier.fillMaxWidth().testTag("save_managed_user_evidence_limits"),
+                                    colors = ButtonDefaults.buttonColors(containerColor = HextechCyan)
+                                ) {
+                                    if (savingEvidenceLimits) CircularProgressIndicator(Modifier.size(16.dp), color = HextechDarkBg, strokeWidth = 2.dp)
+                                    else Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(tr("Guardar límites"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                     // SECCIÓN: EDITAR CORREO ELECTRÓNICO
@@ -1613,5 +1725,39 @@ private fun DurationButton(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+@Composable
+private fun ManagedConnectionCard(lastConnection: Long, history: List<Long>) {
+    val formatter = remember { java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault()) }
+    Surface(
+        color = HextechSurfaceBg,
+        shape = RoundedCornerShape(10.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, HextechCardBorder),
+        modifier = Modifier.fillMaxWidth().testTag("managed_user_connection_history")
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Sensors, contentDescription = null, tint = HextechGreen, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(tr("Conexiones de la cuenta"), color = HextechGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
+            val lastLabel = if (lastConnection > 0L) formatter.format(java.util.Date(lastConnection)) else tr("Sin registro")
+            Text(tr("Última conexión:") + " $lastLabel", color = TextPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("Historial reciente"), color = TextMuted, fontSize = 10.sp)
+            if (history.isEmpty()) {
+                Text(tr("Aún no hay conexiones anteriores registradas."), color = TextMuted, fontSize = 10.5.sp)
+            } else {
+                history.take(10).forEachIndexed { index, timestamp ->
+                    Text(
+                        text = "${index + 1}. ${formatter.format(java.util.Date(timestamp))}",
+                        color = TextSecondary,
+                        fontSize = 10.5.sp,
+                        modifier = Modifier.testTag("managed_user_connection_$index")
+                    )
+                }
+            }
+        }
     }
 }
