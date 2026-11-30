@@ -151,7 +151,6 @@ fun AdminDashboardDialog(
     var showModeratorActivityDialog by remember { mutableStateOf(false) }
     var showSponsorPanelDialog by remember { mutableStateOf(false) }
     var showModeratorRequestsDialog by remember { mutableStateOf(false) }
-    var showOverlayAccessDialog by remember { mutableStateOf(false) }
     val adminNotificationSummary = userPanelNotificationSummary()
     val pendingModeratorRequestsCount = adminNotificationSummary.count(com.example.data.NotificationPanel.ADMINISTRATION)
     val pendingSupportReportsCount = adminNotificationSummary.count(com.example.data.NotificationPanel.SUPPORT)
@@ -205,7 +204,6 @@ fun AdminDashboardDialog(
         AdminDatabaseConsumptionDialog(onDismiss = { showDatabaseConsumptionDialog = false })
     }
     if (showModeratorActivityDialog) AdminModeratorActivityDialog(onDismiss = { showModeratorActivityDialog = false })
-    if (showOverlayAccessDialog) AdminOverlayAccessDialog(onDismiss = { showOverlayAccessDialog = false })
 
     if (showSponsorPanelDialog) {
         SponsorCpmPanelDialog(onDismiss = { showSponsorPanelDialog = false })
@@ -267,7 +265,6 @@ fun AdminDashboardDialog(
                     onOpenDatabaseConsumption = { showDatabaseConsumptionDialog = true },
                     onOpenModeratorActivity = { showModeratorActivityDialog = true },
                     onOpenSponsorPanel = { showSponsorPanelDialog = true },
-                    onOpenOverlayAccess = { showOverlayAccessDialog = true },
                     isFullAdmin = isAdmin
                 )
 
@@ -416,7 +413,6 @@ internal fun AdminDashboardHeader(
     onOpenDatabaseConsumption: () -> Unit = {},
     onOpenModeratorActivity: () -> Unit = {},
     onOpenSponsorPanel: () -> Unit = {},
-    onOpenOverlayAccess: () -> Unit = {},
     isFullAdmin: Boolean = true
 ) {
     Surface(
@@ -605,16 +601,6 @@ internal fun AdminDashboardHeader(
                     Icon(Icons.Default.History, contentDescription = null, tint = HextechCyan, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(tr("Actividad"), fontSize = 10.5.sp, color = HextechCyan, fontWeight = FontWeight.Bold)
-                }
-                AnimatedAdminActionButton(
-                    onClick = onOpenOverlayAccess,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("open_overlay_access"),
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechCyan.copy(alpha = 0.2f)),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Icon(Icons.Default.Visibility, contentDescription = null, tint = HextechCyan, modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(tr("Visor"), fontSize = 10.5.sp, color = HextechCyan, fontWeight = FontWeight.Bold)
                 }
             }
         }

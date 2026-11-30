@@ -51,12 +51,13 @@ class LiteRTViewerNavigationTest {
         compose.onNodeWithTag("draft_estimated_roles").assertDoesNotExist()
     }
 
-    @Test fun `Hub multidispositivo expone visor y controles de depuracion autorizados`() {
+    @Test fun `Hub no expone visor ni controles de depuracion`() {
         val state = overlayState(false)
         renderOverlay(state)
         compose.waitForIdle()
-        compose.onNodeWithTag("btn_live_vision_toggle").assertIsDisplayed()
-        compose.onNodeWithTag("btn_debug_overlay").assertIsDisplayed()
+        compose.onNodeWithTag("btn_live_vision_toggle").assertDoesNotExist()
+        compose.onNodeWithTag("btn_debug_overlay").assertDoesNotExist()
+        compose.onNodeWithTag("send_device_diagnostic").assertDoesNotExist()
         compose.onNodeWithTag("btn_minimize_hub").assertIsDisplayed()
         compose.onNodeWithTag("overlay_auto_scan_status").assertIsDisplayed()
         compose.runOnIdle {
@@ -111,8 +112,8 @@ class LiteRTViewerNavigationTest {
         }
     }
 
-    @Test fun `unavailable viewer policy hides capture shortcuts`() {
-        renderOverlay(overlayState(false), viewerAllowed = false)
+    @Test fun `Hub no muestra accesos de captura aunque exista una preferencia anterior`() {
+        renderOverlay(overlayState(false))
         compose.waitForIdle()
         compose.onNodeWithTag("btn_live_vision_toggle").assertDoesNotExist()
         compose.onNodeWithTag("btn_debug_overlay").assertDoesNotExist()
@@ -127,12 +128,12 @@ class LiteRTViewerNavigationTest {
         compose.onNodeWithTag("send_device_diagnostic").assertDoesNotExist()
     }
 
-    private fun renderOverlay(state: com.example.service.OverlayState, viewerAllowed: Boolean = true) {
+    private fun renderOverlay(state: com.example.service.OverlayState) {
         compose.setContent {
             com.example.ui.theme.MyApplicationTheme {
                 com.example.service.FloatingOverlayContent(state, isLandscapeMode = false,
                     screenCaptureManager = null, onClose = {}, onDragDelta = { _, _, _, _ -> },
-                    onExpandedChange = {}, onCompactModeChange = {}, loadViewerAccess = { viewerAllowed })
+                    onExpandedChange = {}, onCompactModeChange = {})
             }
         }
     }

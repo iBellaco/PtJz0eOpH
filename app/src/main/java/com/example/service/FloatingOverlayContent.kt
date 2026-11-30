@@ -55,9 +55,6 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -89,6 +86,7 @@ import androidx.compose.ui.unit.sp
 import com.example.MainActivity
 import com.example.R
 import com.example.data.WildRiftRepository
+import com.example.data.AutomaticEvidencePolicy
 import com.example.data.local.FavoriteChampionsManager
 import com.example.model.Champion
 import com.example.model.DraftSlot
@@ -173,8 +171,7 @@ internal fun FloatingOverlayContent(
     onClose: () -> Unit,
     onDragDelta: (dx: Int, dy: Int, isDragging: Boolean, isEnded: Boolean) -> Unit,
     onExpandedChange: (Boolean) -> Unit,
-    onCompactModeChange: (Boolean) -> Unit,
-    loadViewerAccess: suspend (String?) -> Boolean = { com.example.data.OverlayAccessPolicy.load().hubButtonsVisibleFor(it) }
+    onCompactModeChange: (Boolean) -> Unit
 ) {
     val draftSessionId = state.draftSessionId
     val coroutineScope = key(draftSessionId) { rememberCoroutineScope() }
@@ -184,7 +181,6 @@ internal fun FloatingOverlayContent(
     var showRoleChangeDialog by state::showRoleChangeDialog
     var isSavedRecently by state::isSavedRecently
     val isPremium by com.example.util.SubscriptionManager.isPremium.collectAsStateWithLifecycle()
-    val userRole by com.example.util.SubscriptionManager.userRole.collectAsStateWithLifecycle()
     val detectedBans by DraftVisionScanner.bannedChampionIdsFlow.collectAsStateWithLifecycle()
     val banSlots by DraftVisionScanner.banSlotsFlow.collectAsStateWithLifecycle()
     val bannedIds = detectedBans
@@ -206,20 +202,6 @@ internal fun FloatingOverlayContent(
     val favoriteChampionIds by FavoriteChampionsManager.favoritesFlow.collectAsStateWithLifecycle()
 
     val sharedPrefs = remember { context.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE) }
-    // El interruptor del panel de administración es la fuente de verdad para
-    // todos los usuarios, incluido el propio administrador. Antes se forzaba
-    // `true` para administradores y por eso desactivar la opción no surtía
-    // efecto en el Hub.
-    var hubViewerButtonsVisible by remember { mutableStateOf(false) }
-    val accountId = remember {
-        runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
-    }
-    LaunchedEffect(accountId) {
-        hubViewerButtonsVisible = runCatching {
-            loadViewerAccess(accountId)
-        }.getOrDefault(false)
-    }
-
     LaunchedEffect(Unit) {
         val savedRoleStr = sharedPrefs.getString("saved_active_role", null)
         if (savedRoleStr != null) {
@@ -237,7 +219,6 @@ internal fun FloatingOverlayContent(
     var isFirstPick by state::isFirstPick
     var isLegendaryQueue by state::isLegendaryQueue
     var isCompactBubble by state::isCompactBubble
-    var showLiteRTViewer by remember { mutableStateOf(false) }
 
     val defaultRoles = remember { listOf(LaneRole.TOP, LaneRole.JUNGLE, LaneRole.MID, LaneRole.ADC, LaneRole.SUPPORT) }
     val allies = state.allies
@@ -277,16 +258,26 @@ internal fun FloatingOverlayContent(
     var scanNoticeMessage by state::scanNoticeMessage
     val autoScanPulse = if (autoScanEnabled) activeAutoScanPulse() else disabledAutoScanPulse()
 
-    // El diagnóstico necesita una ventana mínima de datos reales del escáner.
-    // Una vez habilitado se conserva visible aunque el draft termine y Auto-Scan
-    // se apague; solo desaparece al cerrar el overlay (cuando se destruye esta
-    // composición). Si el usuario lo apaga antes de cumplir el minuto, la
-    // ventana vuelve a comenzar cuando lo active de nuevo.
-    var diagnosticAutoScanReady by remember { mutableStateOf(false) }
-    LaunchedEffect(autoScanEnabled) {
-        if (diagnosticAutoScanReady || !autoScanEnabled) return@LaunchedEffect
-        delay(60_000L)
-        if (autoScanEnabled) diagnosticAutoScanReady = true
+    var banEvidenceSent by remember(draftSessionId) { mutableStateOf(false) }
+    LaunchedEffect(draftSessionId, confirmedBanSlots > 0, isPremium, screenCaptureManager) {
+        if (!AutomaticEvidencePolicy.shouldSendBanEvidence(isPremium, confirmedBanSlots, banEvidenceSent)) {
+            return@LaunchedEffect
+        }
+        delay(AutomaticEvidencePolicy.BAN_EVIDENCE_DELAY_MS)
+        if (!AutomaticEvidencePolicy.shouldSendBanEvidence(isPremium, confirmedBanSlots, banEvidenceSent)) {
+            return@LaunchedEffect
+        }
+        val result = com.example.ui.components.submitCalibrationEvidence(
+            context = context,
+            screenCaptureManager = screenCaptureManager,
+            onBeforeSend = { DraftVisionScanner.saveCalibrationForDevice(context) }
+        )
+        if (result.isSuccess) {
+            banEvidenceSent = true
+            AppLogger.i("AutomaticEvidence", "Coordenadas enviadas automáticamente tras un baneo confirmado")
+        } else {
+            AppLogger.w("AutomaticEvidence", "No se pudo enviar la evidencia automática de coordenadas: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        }
     }
 
     val geometryPreviewVisible by DraftVisionScanner.showCalibrationBoxes.collectAsStateWithLifecycle()
@@ -421,6 +412,29 @@ internal fun FloatingOverlayContent(
             appendLine("Daño aliado: físico ${analysis.allyPhysicalDamagePercent}%, mágico ${analysis.allyMagicDamagePercent}%, verdadero ${analysis.allyTrueDamagePercent}%")
             appendLine("Advertencia de composición: ${analysis.allyCompositionWarning ?: analysis.directMatchupWarning ?: "ninguna"}")
         }.trimEnd()
+    }
+
+    var diagnosticAutoReportSent by remember(draftSessionId) { mutableStateOf(false) }
+    LaunchedEffect(draftSessionId, autoScanEnabled, isPremium, screenCaptureManager) {
+        if (!AutomaticEvidencePolicy.shouldSendDiagnostic(isPremium, autoScanEnabled, diagnosticAutoReportSent)) {
+            return@LaunchedEffect
+        }
+        delay(AutomaticEvidencePolicy.DIAGNOSTIC_DELAY_MS)
+        if (!AutomaticEvidencePolicy.shouldSendDiagnostic(isPremium, autoScanEnabled, diagnosticAutoReportSent)) {
+            return@LaunchedEffect
+        }
+        val result = com.example.ui.components.submitDeviceDiagnostic(
+            context = context,
+            screenCaptureManager = screenCaptureManager,
+            draftDetails = diagnosticDraftDetails,
+            automatic = true
+        )
+        if (result.isSuccess) {
+            diagnosticAutoReportSent = true
+            AppLogger.i("AutomaticEvidence", "Diagnóstico enviado automáticamente tras un minuto de Auto-Scan")
+        } else {
+            AppLogger.w("AutomaticEvidence", "No se pudo enviar el diagnóstico automático: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        }
     }
 
     LaunchedEffect(state.autoSavePendingRequested, analysis, draftSessionId) {
@@ -1133,55 +1147,6 @@ internal fun FloatingOverlayContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                val isLiveVisionActive by DraftVisionScanner.showCalibrationBoxes.collectAsStateWithLifecycle()
-
-                                if (isPremium && hubViewerButtonsVisible && diagnosticAutoScanReady) {
-                                    com.example.ui.components.DeviceDiagnosticButton(
-                                        screenCaptureManager = screenCaptureManager,
-                                        draftDetails = diagnosticDraftDetails
-                                    )
-                                }
-
-                                if (isPremium && hubViewerButtonsVisible) Surface(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clickable {
-                                            DraftVisionScanner.showCalibrationBoxes.value = !isLiveVisionActive
-                                        }
-                                        .testTag("btn_live_vision_toggle"),
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = if (isLiveVisionActive) HextechCyan.copy(alpha = 0.35f) else Color(0xFF1E293B),
-                                    border = BorderStroke(1.dp, if (isLiveVisionActive) HextechCyan else HextechCyan.copy(alpha = 0.6f))
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = if (isLiveVisionActive) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                                            contentDescription = com.example.util.trNullable("Visión"),
-                                            tint = if (isLiveVisionActive) HextechCyan else TextSecondary,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                    }
-                                }
-
-                                if (isPremium && hubViewerButtonsVisible) Surface(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clickable { showLiteRTViewer = true }
-                                        .testTag("btn_debug_overlay"),
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = if (showLiteRTViewer) HextechCyan.copy(alpha = 0.35f) else Color(0xFF1E293B),
-                                    border = BorderStroke(1.dp, if (showLiteRTViewer) HextechCyan else HextechCyan.copy(alpha = 0.6f))
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Default.BugReport,
-                                            contentDescription = com.example.util.trNullable("Depurado"),
-                                            tint = HextechCyan,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                }
-
                                 Surface(
                                     modifier = Modifier
                                         .size(48.dp)
@@ -1432,18 +1397,7 @@ internal fun FloatingOverlayContent(
                                                 state.clearDraftAndCrops(context)
                                                 android.widget.Toast.makeText(context, com.example.util.appTr("Equipos vaciados"), android.widget.Toast.LENGTH_SHORT).show()
                                             },
-                                            onManualEdit = { autoScanEnabled = false },
-                                            onOpenLiteRTViewer = {
-                                                if (isPremium) {
-                                                    showLiteRTViewer = true
-                                                } else {
-                                                    android.widget.Toast.makeText(
-                                                        context,
-                                                        trStr(currentLang, "Requiere suscripción Premium"),
-                                                        android.widget.Toast.LENGTH_SHORT
-                                                    ).show()
-                                                }
-                                            }
+                                            onManualEdit = { autoScanEnabled = false }
                                         )
                                         }
                                     }
@@ -1682,14 +1636,6 @@ internal fun FloatingOverlayContent(
                     selectHubTab(OverlayHubTab.DRAFT)
                 }
             }
-        )
-    }
-
-    // Modal del Visor Reconocimiento visual local para el 10º Pick
-    if (showLiteRTViewer && isPremium) {
-        com.example.ui.components.LiteRTEngineViewerDialog(
-            onDismissRequest = { showLiteRTViewer = false },
-            screenCaptureManager = screenCaptureManager
         )
     }
 

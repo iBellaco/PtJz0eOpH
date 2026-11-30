@@ -103,7 +103,6 @@ internal fun FloatingDraftCoachView(
     isSavedRecently: Boolean,
     onClearAll: () -> Unit,
     onManualEdit: () -> Unit,
-    onOpenLiteRTViewer: () -> Unit = {},
     unassignedAllies: List<Champion> = emptyList(),
     favoriteOnlyRecommendations: Boolean = false,
     favoriteRecommendationCount: Int = 0,
@@ -167,7 +166,6 @@ internal fun FloatingDraftCoachView(
             onToggleFirstPick = onFirstPickToggle,
             isLegendary = isLegendaryQueue,
             onToggleLegendary = onToggleLegendaryQueue,
-            onOpenLiteRTViewer = onOpenLiteRTViewer,
             onPickChampionForRole = { isAlly, role ->
                 val index = defaultRoles.indexOf(role).coerceAtLeast(0)
                 onOpenChampionPicker(isAlly, index)
@@ -222,7 +220,6 @@ internal fun OverlayVersusDraftBoard(
     onToggleFirstPick: (() -> Unit)? = null,
     isLegendary: Boolean = false,
     onToggleLegendary: (() -> Unit)? = null,
-    onOpenLiteRTViewer: (() -> Unit)? = null,
     onPickChampionForRole: (isAlly: Boolean, LaneRole) -> Unit,
     onRemoveChampionForRole: (isAlly: Boolean, LaneRole) -> Unit
 ) {
