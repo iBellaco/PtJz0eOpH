@@ -124,7 +124,7 @@ class DraftChampionSelectionTest(private val language: String) {
         compose.onNodeWithTag("draft_build_aatrox").performClick()
         compose.onNodeWithTag("draft_build_dialog").assertExists()
         compose.runOnIdle { enemies.value = WildRiftRepository.champions.filter { it.id in setOf("morgana","lux") } }
-        compose.onNodeWithText(com.example.util.trStr(language, "Perseverancia"), substring = true).assertExists()
+        compose.onNodeWithTag("draft_build_rune_perseverance").assertExists()
         compose.onNode(
             hasTestTag("draft_build_dialog") and
                 hasAnyDescendant(hasText("Morgana", substring = true)),
@@ -165,7 +165,11 @@ class DraftChampionSelectionTest(private val language: String) {
         val itemId = com.example.data.WildRiftItemsData.getItemByName(plan.coreItems.first())!!.id
         compose.onNodeWithTag("draft_build_core_" + itemId).performClick()
         compose.onNodeWithTag("draft_build_element_dialog").assertIsDisplayed()
-        compose.onNodeWithText("Lux", substring = true).assertExists()
+        compose.onNode(
+            hasTestTag("draft_build_element_dialog") and
+                hasAnyDescendant(hasText("Lux", substring = true)),
+            useUnmergedTree = true
+        ).assertExists()
     }
 
     @Test fun missingLaneOpensTheLaneDialogInsteadOfTheChampionPicker() {

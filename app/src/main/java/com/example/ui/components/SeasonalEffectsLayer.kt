@@ -33,7 +33,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SeasonalEffect
 import com.example.data.SeasonalEffectsManager
-import com.example.util.tr
+import com.example.util.AppLanguage
+import com.example.util.trStr
 import kotlinx.coroutines.delay
 import java.util.Calendar
 import kotlin.math.cos
@@ -54,6 +55,9 @@ internal fun seasonalFall(phase: Float, seed: Float, trips: Int) = (seed + phase
 @Composable
 fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
     val config by SeasonalEffectsManager.config.collectAsStateWithLifecycle()
+    // The global layer must follow the persisted device selection, not a
+    // temporary LocalLanguage preview owned by the language screen.
+    val language by AppLanguage.current.collectAsStateWithLifecycle()
     var localMoment by remember { mutableStateOf(SeasonalEffectsManager.localMoment()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -129,8 +133,8 @@ fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
         ) {
             if (SeasonalEffect.CHRISTMAS in activeEffects) {
                 SeasonalGreeting(
-                    title = tr("¡Feliz Navidad!"),
-                    subtitle = tr("Que la Grieta ilumine tus partidas."),
+                    title = trStr(language, "¡Feliz Navidad!"),
+                    subtitle = trStr(language, "Que la Grieta ilumine tus partidas."),
                     background = Color(0xFF0F5132).copy(alpha = 0.92f),
                     accent = Color(0xFFFFD166),
                     tag = "seasonal_christmas_greeting"
@@ -138,8 +142,8 @@ fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
             }
             if (SeasonalEffect.NEW_YEAR in activeEffects) {
                 SeasonalGreeting(
-                    title = tr("¡Feliz Año Nuevo!"),
-                    subtitle = tr("Que tus próximos drafts comiencen con victoria."),
+                    title = trStr(language, "¡Feliz Año Nuevo!"),
+                    subtitle = trStr(language, "Que tus próximos drafts comiencen con victoria."),
                     background = Color(0xFF342E78).copy(alpha = 0.92f),
                     accent = Color(0xFFFF8CB8),
                     tag = "seasonal_new_year_greeting"
