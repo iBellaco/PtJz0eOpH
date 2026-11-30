@@ -47,7 +47,10 @@ import com.example.ui.theme.TextPrimary
 import com.example.util.AppLogger
 
 @Composable
-fun LanguageSelectionScreen(onLanguageSelected: (String) -> Unit) {
+fun LanguageSelectionScreen(
+    onLanguageSelected: (String) -> Unit,
+    onLanguagePreview: (String) -> Unit = {}
+) {
     var selectedLang by remember { mutableStateOf(com.example.util.AppLanguage.current.value) }
 
     val screenTitle = if (selectedLang == "pt") "Escolha seu idioma" else "Elige tu idioma"
@@ -91,7 +94,10 @@ fun LanguageSelectionScreen(onLanguageSelected: (String) -> Unit) {
             flagEmoji = "🇲🇽",
             isSelected = selectedLang == "es",
             isEnabled = true,
-            onClick = { selectedLang = "es" }
+            onClick = {
+                selectedLang = "es"
+                onLanguagePreview("es")
+            }
         )
 
         LanguageOption(
@@ -100,7 +106,10 @@ fun LanguageSelectionScreen(onLanguageSelected: (String) -> Unit) {
             flagEmoji = "🇧🇷",
             isSelected = selectedLang == "pt",
             isEnabled = true,
-            onClick = { selectedLang = "pt" }
+            onClick = {
+                selectedLang = "pt"
+                onLanguagePreview("pt")
+            }
         )
 
         Spacer(modifier = Modifier.height(36.dp))

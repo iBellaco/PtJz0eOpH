@@ -378,13 +378,12 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         com.example.ui.components.SafeDisplayContent {
-                            DraftingApp()
+                            DraftingApp {
+                                com.example.ui.components.SeasonalEffectsLayer(
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
-                        // Decorative application-only layer; the floating assistant
-                        // uses a separate window and is intentionally unchanged.
-                        com.example.ui.components.SeasonalEffectsLayer(
-                            modifier = Modifier.matchParentSize()
-                        )
                     }
                 }
             }
@@ -647,7 +646,7 @@ fun DashboardScreen(
 
 
 @Composable
-fun DraftingApp() {
+fun DraftingApp(additionalOverlay: @Composable () -> Unit = {}) {
     val context = LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE) }
     var isLanguageSet by remember { mutableStateOf(sharedPrefs.getBoolean("is_language_set", false)) }
@@ -678,8 +677,10 @@ fun DraftingApp() {
     }
 
     val selectedLanguage by com.example.util.AppLanguage.current.collectAsStateWithLifecycle()
+    var languagePreview by remember { mutableStateOf(selectedLanguage) }
+    LaunchedEffect(selectedLanguage) { languagePreview = selectedLanguage }
 
-    CompositionLocalProvider(LocalLanguage provides selectedLanguage) {
+    CompositionLocalProvider(LocalLanguage provides languagePreview) {
         if (isBanned) {
             Box(
                 modifier = Modifier.fillMaxSize().background(HextechDarkBg),
@@ -762,6 +763,7 @@ fun DraftingApp() {
             }
             AppScreen.LANGUAGE_SELECTION -> {
                 LanguageSelectionScreen(
+                    onLanguagePreview = { languagePreview = it },
                     onLanguageSelected = { langCode ->
                         sharedPrefs.edit()
                             .putBoolean("is_language_set", true)
@@ -852,5 +854,7 @@ fun DraftingApp() {
             }
         )
     }
+
+    additionalOverlay()
 }
 }

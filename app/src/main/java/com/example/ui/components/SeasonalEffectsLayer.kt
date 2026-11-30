@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SeasonalEffect
 import com.example.data.SeasonalEffectsManager
-import com.example.util.AppLanguage
+import com.example.util.currentAppLanguage
 import com.example.util.trStr
 import kotlinx.coroutines.delay
 import java.util.Calendar
@@ -55,9 +55,9 @@ internal fun seasonalFall(phase: Float, seed: Float, trips: Int) = (seed + phase
 @Composable
 fun SeasonalEffectsLayer(modifier: Modifier = Modifier) {
     val config by SeasonalEffectsManager.config.collectAsStateWithLifecycle()
-    // The global layer must follow the persisted device selection, not a
-    // temporary LocalLanguage preview owned by the language screen.
-    val language by AppLanguage.current.collectAsStateWithLifecycle()
+    // This layer is hosted inside DraftingApp's language provider so the
+    // language preview is reflected before the user confirms the selection.
+    val language = currentAppLanguage()
     var localMoment by remember { mutableStateOf(SeasonalEffectsManager.localMoment()) }
     LaunchedEffect(Unit) {
         while (true) {
