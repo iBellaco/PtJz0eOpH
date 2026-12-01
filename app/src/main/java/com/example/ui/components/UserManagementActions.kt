@@ -331,6 +331,64 @@ internal fun updateUserName(
         }
 }
 
+/** Stores the per-account evidence limits and today's used counters managed by an administrator. */
+internal fun updateUserEvidenceDailyLimits(
+    context: Context,
+    uid: String,
+    coordinateLimit: Int,
+    diagnosticLimit: Int,
+    coordinateUsed: Int,
+    diagnosticUsed: Int,
+    onSuccess: (
+        coordinateLimit: Int,
+        diagnosticLimit: Int,
+        coordinateUsed: Int,
+        diagnosticUsed: Int,
+        quotaValues: Map<String, Any>
+    ) -> Unit,
+    onFailure: () -> Unit = {}
+) {
+    val coordinates = com.example.data.EvidenceSubmissionQuota.normalizeLimit(coordinateLimit)
+    val diagnostics = com.example.data.EvidenceSubmissionQuota.normalizeLimit(diagnosticLimit)
+    val coordinateUsage = coordinateUsed.coerceIn(0, coordinates)
+    val diagnosticUsage = diagnosticUsed.coerceIn(0, diagnostics)
+    val payload = hashMapOf<String, Any>(
+        "coordinateEvidenceDailyLimit" to coordinates,
+        "diagnosticEvidenceDailyLimit" to diagnostics,
+        "lastModifiedByAdmin" to System.currentTimeMillis()
+    )
+    val coordinateQuota = com.example.data.EvidenceSubmissionQuota.managedUsagePayload(
+        channel = com.example.data.EvidenceSubmissionQuota.Channel.COORDINATES,
+        used = coordinateUsage
+    )
+    val diagnosticQuota = com.example.data.EvidenceSubmissionQuota.managedUsagePayload(
+        channel = com.example.data.EvidenceSubmissionQuota.Channel.DIAGNOSTIC,
+        used = diagnosticUsage
+    )
+    payload.putAll(coordinateQuota)
+    payload.putAll(diagnosticQuota)
+    FirebaseFirestore.getInstance().collection("users").document(uid)
+        .set(payload, SetOptions.merge())
+        .addOnSuccessListener {
+            Toast.makeText(context, com.example.util.appTr("Uso diario de evidencia actualizado"), Toast.LENGTH_SHORT).show()
+            onSuccess(
+                coordinates,
+                diagnostics,
+                coordinateUsage,
+                diagnosticUsage,
+                coordinateQuota + diagnosticQuota
+            )
+        }
+        .addOnFailureListener { error ->
+            Toast.makeText(
+                context,
+                com.example.util.appTr("No se pudo actualizar el uso diario:") + " ${error.message.orEmpty()}",
+                Toast.LENGTH_LONG
+            ).show()
+            onFailure()
+        }
+}
+
 internal fun createUserManagementApprovalRequest(
     context: Context,
     requestType: String,

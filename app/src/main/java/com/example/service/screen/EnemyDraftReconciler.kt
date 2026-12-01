@@ -27,9 +27,16 @@ object EnemyDraftReconciler {
             lockedIndices.mapNotNull { index -> current.getOrNull(index)?.let {
                 AllyDraftReconciler.roles[index] to it
             } }.toMap())
+        val scannedIds = resolved.values.map { it.id }.toSet()
         return AllyDraftReconciler.roles.mapIndexed { index, role ->
             if (index in lockedIndices) current.getOrNull(index)
-            else resolved[role]?.takeIf { used.add(it.id) }
+            else {
+                resolved[role]?.takeIf { used.add(it.id) }
+                    // A partial global read must never blank a confirmed rival.
+                    // Preserve its current row until this side provides a new
+                    // role-resolved champion, while still excluding allies.
+                    ?: current.getOrNull(index)?.takeIf { it.id !in scannedIds && used.add(it.id) }
+            }
         }
     }
 }

@@ -65,6 +65,8 @@ object SupportReportDecoder {
             id = id, userId = text("userId", "user_id", "senderUid"),
             userName = text("userName", "user_name", "senderName").ifBlank { initial?.senderName.orEmpty() },
             userEmail = text("contactEmail", "userEmail", "user_email", "email"),
+            primaryRole = text("primaryRole", "primary_role"),
+            secondaryRole = text("secondaryRole", "secondary_role"),
             type = SupportConversationPolicy.ticketTag(data),
             language = text("language", "lang", "idioma").ifBlank {
                 SupportLanguageDetector.detect(title, body, "es")

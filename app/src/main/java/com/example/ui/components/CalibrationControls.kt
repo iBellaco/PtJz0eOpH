@@ -34,8 +34,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val CALIBRATION_REPORT_DAILY_LIMIT = 5
-
 internal enum class CalibrationSendError {
     LOCAL_CALIBRATION_SAVE,
     DAILY_LIMIT,
@@ -106,9 +104,7 @@ internal suspend fun submitCalibrationEvidence(
     screenCaptureManager: ScreenCaptureManager? = null,
     onBeforeSend: (() -> Unit)? = null
 ): Result<Unit> {
-    val appContext = context.applicationContext
-    val prefs = appContext.getSharedPreferences("calibration_reports", Context.MODE_PRIVATE)
-    val dayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
+    var reservation: com.example.data.EvidenceSubmissionQuota.Reservation? = null
 
     try {
         try {
@@ -117,14 +113,14 @@ internal suspend fun submitCalibrationEvidence(
             return Result.failure(CalibrationSubmissionException(CalibrationSendError.LOCAL_CALIBRATION_SAVE, error))
         }
 
-        if (prefs.getInt("sent_$dayKey", 0) >= CALIBRATION_REPORT_DAILY_LIMIT) {
-            return Result.failure(CalibrationSubmissionException(CalibrationSendError.DAILY_LIMIT))
-        }
-
         val account = runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser }.getOrNull()
         if (account == null || !account.isEmailVerified) {
             return Result.failure(CalibrationSubmissionException(CalibrationSendError.VERIFIED_EMAIL_REQUIRED))
         }
+
+        reservation = com.example.data.EvidenceSubmissionQuota.reserve(
+            com.example.data.EvidenceSubmissionQuota.Channel.COORDINATES
+        ) ?: return Result.failure(CalibrationSubmissionException(CalibrationSendError.DAILY_LIMIT))
 
         val metrics = context.resources.displayMetrics
         val displayName = CalibrationUserName.resolve(account)
@@ -156,12 +152,18 @@ internal suspend fun submitCalibrationEvidence(
             adminOnly = true,
             writeUserInboxCopy = false
         ).getOrThrow()
-        val count = prefs.getInt("sent_$dayKey", 0) + 1
-        prefs.edit().putInt("sent_$dayKey", count).apply()
         return Result.success(Unit)
     } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        reservation?.let { reserved ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                runCatching { com.example.data.EvidenceSubmissionQuota.rollback(reserved) }
+            }
+        }
         throw cancelled
     } catch (error: Exception) {
+        reservation?.let { reserved ->
+            runCatching { com.example.data.EvidenceSubmissionQuota.rollback(reserved) }
+        }
         return Result.failure(error)
     }
 }
@@ -175,9 +177,9 @@ fun CalibrationSendButton(
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }
     var sent by remember { mutableStateOf(false) }
-    val prefs = remember { context.applicationContext.getSharedPreferences("calibration_reports", Context.MODE_PRIVATE) }
-    val dayKey = remember { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date()) }
-    var limitReached by remember { mutableStateOf(prefs.getInt("sent_$dayKey", 0) >= CALIBRATION_REPORT_DAILY_LIMIT) }
+    var successfulSends by remember { mutableIntStateOf(0) }
+    val configuredLimit by com.example.util.SubscriptionManager.coordinateEvidenceDailyLimit.collectAsState()
+    val limitReached = successfulSends >= configuredLimit
     val send = localizedString(R.string.calibration_save_and_send)
     val pending = localizedString(R.string.calibration_sending)
     val success = localizedString(R.string.calibration_sent)
@@ -199,13 +201,13 @@ fun CalibrationSendButton(
                     val result = submitCalibrationEvidence(context, screenCaptureManager, onBeforeSend)
                     if (result.isSuccess) {
                         sent = true
-                        limitReached = prefs.getInt("sent_$dayKey", 0) >= CALIBRATION_REPORT_DAILY_LIMIT
+                        successfulSends++
                         Toast.makeText(context, success, Toast.LENGTH_LONG).show()
                     } else {
                         when ((result.exceptionOrNull() as? CalibrationSubmissionException)?.reason) {
                             CalibrationSendError.LOCAL_CALIBRATION_SAVE -> Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
                             CalibrationSendError.DAILY_LIMIT -> {
-                                limitReached = true
+                                successfulSends = configuredLimit
                                 Toast.makeText(context, dailyLimit, Toast.LENGTH_LONG).show()
                             }
                             CalibrationSendError.VERIFIED_EMAIL_REQUIRED -> Toast.makeText(context, login, Toast.LENGTH_LONG).show()
@@ -226,7 +228,12 @@ fun CalibrationSendButton(
         )
     }
     if (sent) Text(success, modifier = Modifier.testTag("calibration_send_confirmed"), fontSize = 13.sp)
-    if (limitReached) Text(tr("Puedes enviar hasta cinco informes de coordenadas al día."), fontSize = 12.sp)
+    if (limitReached) {
+        Text(
+            context.getString(R.string.calibration_daily_limit, configuredLimit),
+            fontSize = 12.sp
+        )
+    }
 }
 
 /** Obtiene una captura literal reciente sin iniciar un bucle de monitoreo. */

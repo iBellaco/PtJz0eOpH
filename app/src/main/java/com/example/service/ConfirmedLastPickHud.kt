@@ -13,13 +13,20 @@ internal fun OverlayState.syncScannedAllies(result: DraftScanResult): Int {
     for ((slot, role) in result.allyRolesBySlot) {
         result.alliesBySlot[slot]?.let { byRole.putIfAbsent(role, it) }
     }
-    for ((role, champion) in result.alliesByRole) byRole.putIfAbsent(role, champion)
+    // A role map is derived data and can lag one OCR frame behind the physical
+    // slot map. Never use it to relocate a champion whose screen slot was
+    // already observed but whose lane title is pending in this frame.
+    val slotLocalIds = result.alliesBySlot.values.map { it.id }.toSet()
+    for ((role, champion) in result.alliesByRole) {
+        if (champion.id !in slotLocalIds) byRole.putIfAbsent(role, champion)
+    }
     val pending = result.alliesBySlot.filterKeys { it !in result.allyRolesBySlot }
         .values.distinctBy { it.id }
     val pendingIds = pending.map { it.id }.toSet()
-    val current = allies.mapIndexed { index, champion ->
-        champion.takeUnless { index !in locked && it?.id in pendingIds }
-    }
+    // A partial frame can see the champion title but miss its lane title. Keep
+    // an existing HUD row in that case; moving it to `pending` made confirmed
+    // ADC selections disappear or appear in Jungle between valid captures.
+    val current = allies.toList()
     val next = com.example.service.screen.AllyDraftReconciler.hudAllies(
         current, byRole, locked, result.allyRolesBySlot.values.toSet() + byRole.keys)
     val assignedIds = next.filterNotNull().map { it.id }.toSet()
@@ -31,8 +38,12 @@ internal fun OverlayState.syncScannedAllies(result: DraftScanResult): Int {
             if (manualLockedEnemySlots[index] != true && enemies[index]?.id in detectedIds)
                 enemies[index] = null
         }
+        val visibleIds = next.filterNotNull().map { it.id }.toSet()
+        val retainedPending = unassignedAllies.filter { it.id !in visibleIds }
         unassignedAllies.clear()
-        unassignedAllies.addAll(pending.filterNot { it.id in assignedIds })
+        unassignedAllies.addAll((retainedPending + pending)
+            .distinctBy { it.id }
+            .filterNot { it.id in assignedIds || it.id in visibleIds })
     }
     return changes
 }
