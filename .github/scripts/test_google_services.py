@@ -36,6 +36,17 @@ class GoogleServicesTests(unittest.TestCase):
             self.assertEqual(document, json.loads(target.read_text()))
             self.assertEqual(0o600, target.stat().st_mode & 0o777)
 
+    def test_validation_job_uses_local_target_package_without_secret(self):
+        with tempfile.TemporaryDirectory() as root:
+            target = config.restore(Path(root), {
+                'GITHUB_ACTIONS': 'true',
+                'COACH_ALLOW_LOCAL_VALIDATION_CONFIG': 'true',
+                'COACH_GOOGLE_SERVICES_JSON': json.dumps(self.document('com.Coach')),
+            })
+            restored = json.loads(target.read_text())
+            self.assertEqual('coach-validation-local', restored['project_info']['project_id'])
+            self.assertEqual('com.wrcoach', restored['client'][0]['client_info']['android_client_info']['package_name'])
+
     @staticmethod
     def document(package):
         return {'project_info': {'project_id': 'example-project'}, 'client': [
