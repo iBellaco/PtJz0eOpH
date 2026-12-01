@@ -120,8 +120,6 @@ jobs:
         python3 tools/update-champion-builds.py --check
         bash tools/audit-portuguese.sh
   build-apk:
-    outputs:
-      sequence_shards: ${{ steps.sequence-plan.outputs.sequence_shards }}
     # Build on a separate runner while the full regression suite continues.
     # Publication below still requires the suite and every installed APK audit.
     needs: [find-validated-apk, catalog-validation, security-auth-tests, scanner-tests]
@@ -212,7 +210,6 @@ jobs:
         name: scanner-multidevice-audit
         path: app/build/
     - name: Prepare the complete native OCR sequence plan
-      id: sequence-plan
       run: python3 tools/scanner-sequence-plan.py app/build/reports/scanner-multidevice/audit-summary.json app/build/generated/scanner-sequence-assets/scanner-sequence-plan.json
     - name: Build obfuscated release APK
       env:
@@ -675,7 +672,10 @@ jobs:
         # Native ML Kit OCR is intentionally real and can take 6-16 minutes per
         # geometry on a cold emulator. Keep at most three phone geometries in a
         # runner so no valid sequence is truncated by the job deadline.
-        shard: ${{ fromJSON(needs.build-apk.outputs.sequence_shards || '[0]') }}
+        # Keep the ten active measured shards explicit. GitHub omitted the
+        # dynamic output because the producing job also handles private secrets,
+        # which silently reduced the audit to shard 0.
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
     - *id001
     - *id002
