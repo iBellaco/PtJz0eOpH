@@ -108,7 +108,10 @@ internal object DraftRingAlignment {
         // selected allied portrait to the shared avatar column. Treat that as
         // a per-row two-state geometry instead of forcing all visible rings to
         // the median of one column.
-        val splitAllyGeometry = base.allySlotXRatios.any {
+        // Only measured physical profiles are allowed to use the two-state
+        // allied geometry. Adaptive/edge-anchored layouts intentionally use
+        // one inferred column and must keep their existing regression guard.
+        val splitAllyGeometry = base.measuredBanGeometry && base.allySlotXRatios.any {
             abs(it - base.allyAvatarCenterX) >= .02f
         }
         val pixels = IntArray(w * h)
