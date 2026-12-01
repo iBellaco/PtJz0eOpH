@@ -93,15 +93,25 @@ class DeviceTextAuditTest(unittest.TestCase):
             namespace.clear()
             namespace.update(state)
 
-    def test_theme_sheet_dismissal_uses_the_sheet_owned_back_handler(self):
+    def test_theme_sheet_dismissal_uses_the_localized_accessibility_control(self):
         state = dict(namespace)
         try:
-            namespace['back'] = Mock()
+            namespace['tap'] = Mock()
+            namespace['CURRENT_LANGUAGE'] = 'pt'
             namespace['dismiss_theme_sheet']()
-            namespace['back'].assert_called_once_with()
+            namespace['tap'].assert_called_once_with('Fechar', scrolling=6, scroll_direction='up')
+            namespace['tap'].reset_mock()
+            namespace['CURRENT_LANGUAGE'] = 'es'
+            namespace['dismiss_theme_sheet']()
+            namespace['tap'].assert_called_once_with('Cerrar', scrolling=6, scroll_direction='up')
         finally:
             namespace.clear()
             namespace.update(state)
+
+    def test_theme_sheet_close_control_exposes_a_localized_accessibility_label(self):
+        dialog = Path('app/src/main/java/com/example/ui/components/ThemeCustomizationDialog.kt').read_text()
+        self.assertIn('contentDescription = tr("Cerrar")', dialog)
+        self.assertIn('.testTag("theme_close_button")', dialog)
 
     def test_theme_sheet_has_a_dashboard_level_back_fallback(self):
         screen = Path('app/src/main/java/com/example/ui/screens/MainDraftingScreen.kt').read_text()
@@ -109,12 +119,12 @@ class DeviceTextAuditTest(unittest.TestCase):
             'Box(modifier = Modifier.fillMaxSize())', 1)[0]
         self.assertIn('showThemeDialog = false', fallback)
 
-    def test_faq_answer_returns_to_dashboard_without_a_second_back(self):
+    def test_faq_answer_returns_to_dashboard_before_switching_tabs(self):
         audit = Path(__file__).with_name('audit-portuguese-device.py').read_text()
         section = audit.split('tap("Perguntas Frequentes (FAQ)", scrolling=6)', 1)[1]
         section = section.split('for tab in ["Seleção", "Classificação", "Catálogo", "Usuário"]:', 1)[0]
         self.assertIn('tap("Entendido")', section)
-        self.assertNotIn('back()', section)
+        self.assertIn('tap("Voltar")', section)
 
     def test_last_onboarding_page_requires_dashboard_and_retries(self):
         state = dict(namespace)
