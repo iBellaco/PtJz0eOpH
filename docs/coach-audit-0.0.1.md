@@ -19,4 +19,3 @@ Las filas aliadas mantienen dos estados: una fila sin selección usa su `Slot X`
 - `DeviceDraftProfileTest.motorolaMotoG56ReferenceKeepsEmptyAndSelectedAllyColumnsSeparate`
 - `git diff --check`
 - Suite de pruebas de Android y workflow `Build and Release APK` en GitHub Actions.
-
