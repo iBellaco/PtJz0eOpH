@@ -119,6 +119,7 @@ jobs:
         python3 -m unittest discover -s tools -p test_scanner_sequence_stream.py
         python3 -m unittest discover -s tools -p test_scanner_request_coverage.py
         python3 -m unittest discover -s tools -p test_junit_failure_report.py
+        python3 -m unittest discover -s tools -p test_public_client_admin_removal.py
         python3 tools/generate-component-items.py --check
         python3 tools/import-component-icons.py --check
         python3 tools/update-champion-builds.py --check
@@ -212,7 +213,6 @@ jobs:
               'com.example.SponsorReviewPolicyTest',
               'com.example.EconomyRequestPolicyTest',
               'com.example.AppReliabilityTest',
-              'com.example.SponsorSubmissionStoreTest',
               'com.example.SponsorPendingStateTest',
               'com.example.InboxSynchronizationTest',
               'com.example.CoachingGeneratorLocalizationTest',

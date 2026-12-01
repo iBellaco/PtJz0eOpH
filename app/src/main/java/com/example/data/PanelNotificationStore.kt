@@ -66,27 +66,6 @@ object PanelNotificationStore {
                         }.associate { "support:${it.id}" to PanelReadRepository.revision(it.data.orEmpty()) } else emptyMap())
                     }
                 }
-                if (admin) {
-                    var roleRequests = emptyMap<String, String>()
-                    var streamerRequests = emptyMap<String, String>()
-                    var sponsorRequests = emptyMap<String, String>()
-                    fun publishAdministration() = publish(next, NotificationPanel.ADMINISTRATION,
-                        roleRequests + streamerRequests + sponsorRequests)
-                    listeners += db.collection("moderator_requests").whereEqualTo("status", "PENDIENTE").addSnapshotListener { snapshot, error ->
-                        roleRequests = if (error == null) snapshot?.documents.orEmpty().associate { "support:${it.id}" to PanelReadRepository.revision(it.data.orEmpty()) } else emptyMap()
-                        publishAdministration()
-                    }
-                    listeners += StreamerRepository.requests.whereEqualTo("status", "PENDING").addSnapshotListener { snapshot, error ->
-                        streamerRequests = if (error == null) snapshot?.documents.orEmpty().filterNot { StreamerPublicationPolicy.isExpired(it.data.orEmpty()) }
-                            .associate { "streamer:${it.id}" to PanelReadRepository.revision(it.data.orEmpty()) } else emptyMap()
-                        publishAdministration()
-                    }
-                    listeners += SponsorReviewRepository.observe(onChange = { rows ->
-                        sponsorRequests = rows.associate { "sponsor:${it["id"]}" to PanelReadRepository.revision(it) }
-                        publishAdministration()
-                    }, onError = { /* Preserve known pending events until a successful refresh. */ })
-
-                }
             }
         }
         consumers++
@@ -106,8 +85,7 @@ object PanelNotificationStore {
                 supportPrimed = true
             }
             queueVersions = queueVersions + (panel to events)
-            // A pending payment shares its event with support. The latest conversation wins.
-            PanelReadRepository.updateVersions(queueVersions[NotificationPanel.ADMINISTRATION].orEmpty() + queueVersions[NotificationPanel.SUPPORT].orEmpty())
+            PanelReadRepository.updateVersions(queueVersions[NotificationPanel.SUPPORT].orEmpty())
             _queues.value = _queues.value + (panel to events.keys)
         }
     }

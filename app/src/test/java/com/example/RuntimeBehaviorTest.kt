@@ -593,16 +593,14 @@ class RuntimeBehaviorTest {
         val messages = listOf(streamer, streamer, creator, history, sponsor)
         val keys = InboxNotificationPolicy.unreadKeys(messages)
         val routes = messages.associate { "message:${it["id"]}" to com.example.data.PanelNotificationPolicy.messagePanels(it) }
-        val queue = mapOf(com.example.data.NotificationPanel.SUPPORT to setOf("support:thread-one"),
-            com.example.data.NotificationPanel.ADMINISTRATION to setOf("streamer:approval-one"))
-        val summary = com.example.data.PanelNotificationPolicy.combine(keys, routes, queue, setOf("notice:ad-review"))
-        assertEquals(7, summary.total)
+        val queue = mapOf(com.example.data.NotificationPanel.SUPPORT to setOf("support:thread-one"))
+        val summary = com.example.data.PanelNotificationPolicy.combine(keys, routes, queue)
+        assertEquals(5, summary.total)
         assertEquals(3, summary.count(com.example.data.NotificationPanel.INBOX))
         for (panel in listOf(com.example.data.NotificationPanel.STREAMER, com.example.data.NotificationPanel.CREATOR,
             com.example.data.NotificationPanel.HISTORY, com.example.data.NotificationPanel.SPONSOR,
             com.example.data.NotificationPanel.SUPPORT)) assertEquals(panel.name, 1, summary.count(panel))
-        assertEquals(2, summary.count(com.example.data.NotificationPanel.ADMINISTRATION))
-        val read = com.example.data.PanelNotificationPolicy.combine(emptySet(), routes, emptyMap(), emptySet())
+        val read = com.example.data.PanelNotificationPolicy.combine(emptySet(), routes, emptyMap())
         assertEquals(0, read.total)
         com.example.data.NotificationPanel.entries.forEach { assertEquals(0, read.count(it)) }
         assertEquals(setOf(com.example.data.NotificationPanel.INBOX), com.example.data.PanelNotificationPolicy.messagePanels(mapOf("title" to "Mensaje")))
@@ -610,10 +608,10 @@ class RuntimeBehaviorTest {
     }
 
     @Test fun `essence adjustments clamp deductions and reject overflow before a commit`() {
-        org.junit.Assert.assertEquals(7L, com.example.data.AdminEssenceAdjustment.delta(9, 7, true))
-        org.junit.Assert.assertEquals(-9L, com.example.data.AdminEssenceAdjustment.delta(9, 30, false))
-        org.junit.Assert.assertEquals(0L, com.example.data.AdminEssenceAdjustment.delta(0, 30, false))
-        try { com.example.data.AdminEssenceAdjustment.delta(Long.MAX_VALUE, 1, true); org.junit.Assert.fail("Overflow must fail") } catch (_: ArithmeticException) {}
+        org.junit.Assert.assertEquals(7L, com.example.data.EssenceAdjustment.delta(9, 7, true))
+        org.junit.Assert.assertEquals(-9L, com.example.data.EssenceAdjustment.delta(9, 30, false))
+        org.junit.Assert.assertEquals(0L, com.example.data.EssenceAdjustment.delta(0, 30, false))
+        try { com.example.data.EssenceAdjustment.delta(Long.MAX_VALUE, 1, true); org.junit.Assert.fail("Overflow must fail") } catch (_: ArithmeticException) {}
     }
     @Test fun `history restores actual old gifts and preserves their original timestamp`() {
         val message = mapOf<String, Any>("id" to "legacy-gift", "title" to "¡Recompensa de Esencias!", "timestamp" to 123456789L,

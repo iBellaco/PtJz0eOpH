@@ -93,7 +93,7 @@ data class CreatorPodiumEntry(
 )
 
 @Composable
-fun AdminCreatorBuildsDialog(
+fun CreatorBuildsDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current

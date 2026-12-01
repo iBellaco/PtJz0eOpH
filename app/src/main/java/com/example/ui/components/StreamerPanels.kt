@@ -26,9 +26,7 @@ import com.example.data.StreamChannelUrl
 import com.example.data.StreamerPublicationPolicy
 import com.example.data.StreamerRepository
 import com.example.util.localizedString
-import com.example.util.AuthManager
 import com.example.util.SubscriptionManager
-import com.example.model.RolePanelAccess
 import androidx.compose.ui.platform.testTag
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.MetadataChanges
@@ -70,7 +68,6 @@ private fun liveEntries(): Pair<List<Map<String, Any>>, Boolean> {
     }
     return entries to available
 }
-
 @Composable
 private fun operationError(result: Result<Unit>?): String? {
     if (result == null || result.isSuccess) return null
@@ -119,19 +116,12 @@ fun LiveStreamersContent(entries: List<Map<String, Any>>,
 }
 
 @Composable
-fun StreamerUrlRecommendations(isAdmin: Boolean, enabled: Boolean = true, onSelectUrl: (String) -> Unit) {
+fun StreamerUrlRecommendations(enabled: Boolean = true, onSelectUrl: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(localizedString(R.string.streamer_url_recommendation), color = Color.LightGray)
         TextButton(onClick = { onSelectUrl("https://www.twitch.tv/riotgames") }, enabled = enabled,
             modifier = Modifier.testTag("streamer_channel_example")) {
             Text("https://www.twitch.tv/riotgames")
-        }
-        if (isAdmin) {
-            Text(localizedString(R.string.streamer_google_recommendation), color = Color.LightGray)
-            TextButton(onClick = { onSelectUrl("https://www.google.com") }, enabled = enabled,
-                modifier = Modifier.testTag("streamer_admin_google_example")) {
-                Text("https://www.google.com")
-            }
         }
     }
 }
@@ -141,8 +131,6 @@ fun StreamerPanelDialog(onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
     val role by SubscriptionManager.userRole.collectAsState()
-    val adminClaim by AuthManager.isAdminClaim.collectAsState()
-    val isAdmin = RolePanelAccess.isAdministrator(role, adminClaim)
     val (entries, registryAvailable) = liveEntries()
     var request by remember(uid) { mutableStateOf<Map<String, Any>>(emptyMap()) }
     var publications by remember(uid) { mutableStateOf(com.example.data.StreamerHistoryCache.records(context, uid)) }
@@ -237,7 +225,7 @@ fun StreamerPanelDialog(onDismiss: () -> Unit) {
                 StreamerSubmissionFeedback(busy && submitting, submitted)
                 OutlinedTextField(name, { name = it; result = null }, label = { Text(localizedString(R.string.streamer_name)) }, colors = streamerFieldColors(), singleLine = true, enabled = !busy && !pending && !active, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(url, { url = it; result = null }, label = { Text(localizedString(R.string.streamer_url)) }, colors = streamerFieldColors(), singleLine = true, enabled = !busy && !pending && !active, modifier = Modifier.fillMaxWidth())
-                StreamerUrlRecommendations(isAdmin, enabled = !busy && !pending && !active) { url = it; result = null }
+                StreamerUrlRecommendations(enabled = !busy && !pending && !active) { url = it; result = null }
 
                 // Selector de duración de publicación
                 if (!active && !pending) {
@@ -301,8 +289,8 @@ fun StreamerPanelDialog(onDismiss: () -> Unit) {
                 if (!registryAvailable || !requestAvailable) Text(localizedString(R.string.streamer_loading), color = Color.White)
                 if (active) Button(onClick = { submitting = false; busy = true; scope.launch { submitted = false; result = StreamerRepository.end(uid); busy = false } }, enabled = !busy && registryAvailable) { Text(localizedString(R.string.streamer_end)) }
                 else Button(onClick = { submitting = true; busy = true; scope.launch { result = StreamerRepository.submit(name, url, selectedDuration); submitted = result?.isSuccess == true; if (submitted) { name = ""; url = "" }; busy = false } },
-                    enabled = !busy && registryAvailable && requestAvailable && !maximum && !pending && name.trim().length in 2..60 && StreamChannelUrl.parse(url, allowAdminTest = isAdmin) != null) { Text(localizedString(R.string.streamer_submit)) }
-                if (url.isNotBlank() && StreamChannelUrl.parse(url, allowAdminTest = isAdmin) == null) Text(localizedString(R.string.streamer_url_error), color = Color(0xFFFF8A80))
+                    enabled = !busy && registryAvailable && requestAvailable && !maximum && !pending && name.trim().length in 2..60 && StreamChannelUrl.parse(url) != null) { Text(localizedString(R.string.streamer_submit)) }
+                if (url.isNotBlank() && StreamChannelUrl.parse(url) == null) Text(localizedString(R.string.streamer_url_error), color = Color(0xFFFF8A80))
                 val history = (publications + listOfNotNull(request.takeIf { it.isNotEmpty() })).distinctBy { StreamerPublicationPolicy.publicationId(it) }.map { item ->
                     val id = StreamerPublicationPolicy.publicationId(item)
                     val count = clickMetrics[id]
@@ -314,147 +302,6 @@ fun StreamerPanelDialog(onDismiss: () -> Unit) {
                 if (!clicksAvailable && history.any { it["status"] == "APPROVED" || it["status"] == "ENDED" }) Text(com.example.util.tr("No se pudieron consultar los clics. Vuelve a intentarlo."), color = Color(0xFFFF8A80))
                 if (historyError) Text(localizedString(R.string.streamer_history_error), color = Color(0xFFFF8A80))
                 TextButton(onClick = onDismiss, enabled = !busy) { Text(localizedString(R.string.streamer_close)) }
-            }
-        }
-    }
-}
-
-/** Embedded in the existing verification and secondary-role review dialog. */
-@Composable
-fun StreamerReviewPanel(modifier: Modifier = Modifier) {
-    val (entries, available) = liveEntries()
-    var requests by remember { mutableStateOf<List<Map<String, Any>>>(emptyList()) }
-    var requestAvailable by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var reviewToConfirm by remember { mutableStateOf<Triple<String, Boolean, Boolean>?>(null) }
-    var result by remember { mutableStateOf<Result<Unit>?>(null) }
-    val scope = rememberCoroutineScope()
-    val uri = LocalUriHandler.current
-    val now = streamerClock()
-    // Counter repair is separate from approval; it must not overwrite its confirmed result.
-    var metricRepairFailed by remember { mutableStateOf(false) }
-    LaunchedEffect(entries) { if (entries.isNotEmpty()) metricRepairFailed = StreamerRepository.repairMetrics().isFailure }
-    val expiredRequests = requests.filter { StreamerPublicationPolicy.isExpired(it, now) }
-    val pendingRequests = requests.filterNot { StreamerPublicationPolicy.isExpired(it, now) }
-    LaunchedEffect(expiredRequests.map { it["id"] }) {
-        expiredRequests.forEach { request ->
-            val expiration = StreamerRepository.expire(request["id"] as String)
-            if (expiration.isFailure) result = expiration
-        }
-    }
-    var clickMetrics by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
-    DisposableEffect(Unit) {
-        val listener = StreamerRepository.requests.whereEqualTo("status", "PENDING").addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
-            requestAvailable = error == null && snapshot != null && !snapshot.metadata.isFromCache
-            if (error == null && snapshot != null) requests = snapshot.documents.mapNotNull { it.data?.plus("id" to it.id) }.sortedBy { (it["submittedAtMillis"] as? Number)?.toLong() ?: 0L }
-        }
-        val metricsListener = StreamerRepository.metrics.addSnapshotListener { snapshot, error ->
-            if (error == null && snapshot != null) {
-                clickMetrics = snapshot.documents.mapNotNull { doc ->
-                    doc.getLong("clickCount")?.let { doc.id to it }
-                }.toMap()
-            }
-        }
-        onDispose { listener.remove(); metricsListener.remove() }
-    }
-    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        PanelReadControl(com.example.data.NotificationPanel.ADMINISTRATION)
-        Text(localizedString(R.string.streamer_requirement), color = Color.White)
-        Text(localizedString(R.string.streamer_count, entries.size), color = StreamGold)
-        if (entries.size >= 5) Text(localizedString(R.string.streamer_max), color = StreamGold)
-        operationError(result)?.let { Text(it, color = Color(0xFFFF8A80)) }
-        if (!available || !requestAvailable) Text(localizedString(R.string.streamer_loading), color = Color.White)
-        if (metricRepairFailed) Text(localizedString(R.string.streamer_history_clicks_unavailable), color = StreamGold)
-        entries.forEach { item ->
-            val pubId = StreamerPublicationPolicy.publicationId(item)
-            val clicks = clickMetrics[pubId] ?: (item["clickCount"] as? Number)?.toLong() ?: 0L
-            ApprovedStreamerReviewCard(
-                item = item,
-                enabled = !busy && available,
-                onOpen = { url -> runCatching { uri.openUri(url) } },
-                onEnd = { busy = true; scope.launch { result = StreamerRepository.end(item["userId"] as String); busy = false } },
-                clicks = clicks
-            )
-        }
-        if (requestAvailable && pendingRequests.isEmpty()) Text(localizedString(R.string.streamer_empty), color = Color.White)
-        pendingRequests.forEach { request ->
-            key(request["id"]) {
-                var verified by remember { mutableStateOf(false) }
-                val channel = StreamChannelUrl.parse(request["channelUrl"] as? String ?: "", allowAdminTest = request["adminTest"] == true)
-                val uid = request["id"] as String
-                Surface(color = Color(0xFF1F2937), shape = RoundedCornerShape(10.dp)) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(request["channelName"] as? String ?: "", color = StreamGold, style = MaterialTheme.typography.titleMedium)
-                        Text("${(request["userName"] as? String).orEmpty()} • ${(request["platform"] as? String).orEmpty()}", color = Color.White)
-                        val requestHours = StreamerPublicationPolicy.durationHours(request)
-                        val requestDurationValue = if (requestHours <= 0) localizedString(R.string.streamer_duration_extensible) else localizedString(R.string.streamer_duration_hours, requestHours)
-                        Text(localizedString(R.string.streamer_duration_selected, requestDurationValue), color = StreamGold, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, modifier = Modifier.testTag("streamer_admin_duration_$uid"))
-                        Text(request["channelUrl"] as? String ?: "", color = Color.White)
-                        TextButton(onClick = { channel?.let { runCatching { uri.openUri(it.url) } } }, enabled = channel != null) { Text(localizedString(R.string.streamer_open)) }
-                        Row { Checkbox(checked = verified, onCheckedChange = { verified = it }, enabled = !busy); Text(localizedString(R.string.streamer_verify), color = Color.White, modifier = Modifier.weight(1f)) }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { reviewToConfirm = Triple(uid, true, verified) }, enabled = !busy && available && requestAvailable && verified && channel != null && entries.size < 5) { Text(localizedString(R.string.streamer_approve)) }
-                            TextButton(onClick = { reviewToConfirm = Triple(uid, false, false) }, enabled = !busy && requestAvailable) { Text(localizedString(R.string.streamer_reject)) }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    reviewToConfirm?.let { (uid, approve, verified) ->
-        AlertDialog(
-            onDismissRequest = { if (!busy) reviewToConfirm = null },
-            title = { Text(localizedString(if (approve) R.string.streamer_confirm_approve_title else R.string.streamer_confirm_reject_title), color = StreamGold) },
-            text = { Text(localizedString(if (approve) R.string.streamer_confirm_approve_body else R.string.streamer_confirm_reject_body), color = Color.White) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        busy = true
-                        reviewToConfirm = null
-                        scope.launch { result = StreamerRepository.review(uid, approve, verified); busy = false }
-                    },
-                    enabled = !busy
-                ) { Text(localizedString(R.string.confirmar)) }
-            },
-            dismissButton = { TextButton(onClick = { reviewToConfirm = null }, enabled = !busy) { Text(localizedString(R.string.cancelar)) } }
-        )
-    }
-}
-
-/** Approved channels remain available for verification after leaving the pending queue. */
-@Composable
-fun ApprovedStreamerReviewCard(item: Map<String, Any>, enabled: Boolean,
-    onOpen: (String) -> Unit, onEnd: () -> Unit, clicks: Long = 0L) {
-    val channel = StreamChannelUrl.approved(item["channelUrl"] as? String ?: "")
-    val now = streamerClock()
-    val durationHours = StreamerPublicationPolicy.durationHours(item)
-    val durationValue = if (durationHours <= 0) localizedString(R.string.streamer_duration_extensible) else localizedString(R.string.streamer_duration_hours, durationHours)
-    val liveDeadline = StreamerPublicationPolicy.liveExpiresAt(item)
-    Surface(color = Color(0xFF1F2937), shape = RoundedCornerShape(10.dp)) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(item["channelName"] as? String ?: "", color = StreamGold, style = MaterialTheme.typography.titleMedium)
-            Text(localizedString(R.string.streamer_review_accepted), color = Color(0xFF2DD4BF))
-            Text(localizedString(R.string.streamer_duration_selected, durationValue), color = StreamGold)
-            if (liveDeadline > 0L) {
-                val remainingMillis = (liveDeadline - now).coerceAtLeast(0L)
-                val remainingSeconds = (remainingMillis + 999L) / 1000L
-                val countdownColor = when {
-                    remainingMillis <= 10 * 60 * 1000L -> Color(0xFFFF5252)
-                    remainingMillis <= 30 * 60 * 1000L -> Color(0xFFFFA726)
-                    else -> Color(0xFF22D3EE)
-                }
-                Text(localizedString(R.string.streamer_live_ends_in, remainingSeconds / 3600L, (remainingSeconds / 60L) % 60L, remainingSeconds % 60L), color = countdownColor, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            }
-            Text(item["channelUrl"] as? String ?: "", color = Color.White)
-            Text(
-                localizedString(R.string.streamer_history_clicks, clicks),
-                color = StreamGold,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { channel?.let { onOpen(it.url) } }, enabled = channel != null) { Text(localizedString(R.string.streamer_open)) }
-                TextButton(onClick = onEnd, enabled = enabled) { Text(localizedString(R.string.streamer_end)) }
             }
         }
     }

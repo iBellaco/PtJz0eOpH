@@ -34,22 +34,4 @@ class InboxSynchronizationTest {
         assertEquals("third", process().reserve("admin-grant", "third"))
         process().complete("admin-grant")
     }
-    @Test fun directPremiumRemovalDemotesOnlyPremiumAndPreservesEveryOtherRole() {
-        for (role in listOf("premium", "moderador", "streamer", "creador", "patrocinador")) {
-            val patch = AdminPremiumPolicy.patch(mapOf("role" to role, "secondaryRole" to "moderador"), 0, true, 1000L, "test")
-            assertEquals(0L, patch["premiumUntil"])
-            assertFalse(patch.containsKey("secondaryRole"))
-            if (role == "premium") assertEquals("free", patch["role"])
-            else assertFalse(patch.containsKey("role"))
-        }
-    }
-    @Test fun directPremiumGiftPromotesOnlyFreeAndPreservesExistingRoles() {
-        val freePatch = AdminPremiumPolicy.patch(mapOf("role" to "free", "premiumUntil" to 0L), 7, true, 1000L, "free-test")
-        assertEquals("premium", freePatch["role"])
-        val patch = AdminPremiumPolicy.patch(mapOf("role" to "creador", "premiumUntil" to 10000L), 7, true, 1000L, "test")
-        assertEquals(10000L + 7L * 86400000L, patch["premiumUntil"])
-        assertFalse(patch.containsKey("role"))
-        assertThrows(IllegalArgumentException::class.java) { AdminPremiumPolicy.patch(mapOf("role" to "admin"), 0, true, 1000L, "test") }
-        assertThrows(IllegalArgumentException::class.java) { AdminPremiumPolicy.patch(mapOf("role" to "free"), 3651, true, 1000L, "test") }
-    }
 }

@@ -2,7 +2,7 @@ package com.example.data
 
 
 /** The receipt and optional notification share the same commit as the balance. */
-object AdminEssenceAdjustment {
+object EssenceAdjustment {
     fun delta(balance: Long, amount: Long, addition: Boolean): Long {
         require(amount > 0 && balance >= 0)
         return if (addition) { Math.addExact(balance, amount); amount } else -minOf(balance, amount)

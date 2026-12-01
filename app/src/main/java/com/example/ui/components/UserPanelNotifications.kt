@@ -46,8 +46,8 @@ fun userPanelNotificationSummary(): PanelNotificationState {
         onDispose { PanelNotificationStore.release(key) }
     }
     if (key.uid.isBlank()) return PanelNotificationState()
-    // Pending sponsorships come from the shared live queue, not stale local previews.
-    return PanelNotificationPolicy.combine(unread, routes, queues.mapValues { (_, events) -> events.filterNot { PanelReadRepository.key(it, versions[it].orEmpty()) in read }.toSet() }, emptySet())
+    return PanelNotificationPolicy.combine(unread, routes,
+        queues.mapValues { (_, events) -> events.filterNot { PanelReadRepository.key(it, versions[it].orEmpty()) in read }.toSet() })
 }
 
 @Composable
