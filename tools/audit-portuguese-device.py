@@ -378,8 +378,6 @@ if MODE in ("pt", "both"):
     tap("Como funciona o overlay flutuante durante a partida?")
     snapshot("faq-answer")
     tap("Entendido")
-    # FAQ returns directly to the dashboard; a second Back opens the exit dialog.
-    back()
     for tab in ["Seleção", "Classificação", "Catálogo", "Usuário"]:
         tap(tab)
         snapshot("dashboard-" + tab)
