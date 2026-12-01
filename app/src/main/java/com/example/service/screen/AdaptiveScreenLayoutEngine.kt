@@ -1,6 +1,7 @@
 package com.example.service.screen
 
 import android.graphics.Rect
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -30,10 +31,11 @@ object AdaptiveScreenLayoutEngine {
         val radius = height * config.getSlotDiameter(isAlly, slot) / 2f
         val gameHeight = height * config.nameBandScale
         val bandWidth = gameHeight * .31f
-        val avatarXs = if (isAlly) listOf(
-            config.getAllySlotX(slot),
-            config.allyAvatarCenterX
-        ) else listOf(config.getEnemySlotX(slot))
+        val allySlotX = config.getAllySlotX(slot)
+        val avatarXs = if (isAlly && config.measuredBanGeometry &&
+            abs(allySlotX - config.allyAvatarCenterX) >= .02f) listOf(
+            allySlotX, config.allyAvatarCenterX
+        ) else if (isAlly) listOf(allySlotX) else listOf(config.getEnemySlotX(slot))
         val avatarEdges = avatarXs.map { width * it + if (isAlly) radius else -radius }
         // An allied placeholder has a lane-only row at its slot X. Once a
         // champion is selected, Wild Rift moves that row to the shared avatar
