@@ -126,6 +126,47 @@ internal object MeasuredDeviceCalibrationDefaults {
     )
 
     /**
+     * Vision Draft calibration supplied from the Motorola moto g56 5G capture.
+     *
+     * This device has two valid horizontal positions for an allied row. An
+     * empty row keeps its lane placeholder at the measured slot X; after the
+     * player selects a champion, the portrait, spells and champion title move
+     * to the global allied avatar column. Keeping both values is intentional:
+     * collapsing them into one column makes an empty row look selected and
+     * causes the OCR to associate a neighbouring ally with the wrong slot.
+     * The supplied 2400x1080 screen and 1280x576 evidence are aliases of the
+     * same model-specific normalized geometry.
+     */
+    private val motorolaMotoG56Reference = VisionCalibrationConfig().copy(
+        allyAvatarCenterX = .1171875f,
+        enemyAvatarCenterX = .91421247f,
+        avatarDiameterRatio = .11f,
+        // Empty allied placeholders (the selected rows are aligned to
+        // allyAvatarCenterX by DraftRingAlignment).
+        allySlotXRatios = listOf(.09018748f, .08828125f, .08828125f, .08828125f, .08828125f),
+        allySlotYRatios = listOf(.1892361f, .32415208f, .45833334f, .5915132f, .7256944f),
+        allySlotDiameterRatios = listOf(.105f, .105f, .105f, .105f, .1f),
+        enemySlotXRatios = List(5) { .91421247f },
+        enemySlotYRatios = listOf(.188f, .324f, .457f, .59f, .722f),
+        enemySlotDiameterRatios = List(5) { .105f },
+        allyBanXRatios = listOf(.074375f, .13f, .14625f, .1825f, .219375f),
+        allyBanYRatios = listOf(.05277778f, .056944445f, .05277778f, .05277778f, .05277778f),
+        allyBanDiameterRatios = List(5) { .06388889f },
+        manualAllyBans = false,
+        measuredBanGeometry = true,
+        enemyBanXRatios = listOf(.78f, .81604165f, .8520833f, .888125f, .9241667f),
+        enemyBanYRatios = List(5) { .05f },
+        enemyBanDiameterRatios = List(5) { .06388889f },
+        manualEnemyBans = false,
+        topAvatarYRatio = .045f,
+        topAvatarDiameterRatio = .072f,
+        topAlly5XRatio = .16712953f,
+        topEnemy5XRatio = .9741347f,
+        topAllyXRatios = listOf(.028f, .063f, .098f, .133f, .16712953f),
+        topEnemyXRatios = listOf(.834f, .869f, .904f, .939f, .9741347f)
+    )
+
+    /**
      * Vision Draft calibration supplied from the OPPO CPH2791 capture.
      *
      * The ban rows are manual frame coordinates. They must remain independent
@@ -203,6 +244,9 @@ internal object MeasuredDeviceCalibrationDefaults {
         Profile("Xiaomi", "24122RKC7G", 2400, 1080, xiaomi24122rkc7gReference),
         Profile("Xiaomi", "24122RKC7G", 1920, 864, xiaomi24122rkc7gReference),
         Profile("Xiaomi", "24122RKC7G", 1280, 576, xiaomi24122rkc7gReference),
+        Profile("motorola", "moto g56 5G", 2400, 1080, motorolaMotoG56Reference),
+        Profile("motorola", "moto g56 5G", 1920, 864, motorolaMotoG56Reference),
+        Profile("motorola", "moto g56 5G", 1280, 576, motorolaMotoG56Reference),
         Profile("OPPO", "CPH2791", 2354, 1080, oppoCph2791Reference),
         Profile("OPPO", "CPH2791", 1920, 881, oppoCph2791Reference),
         Profile("OPPO", "CPH2791", 1280, 587, oppoCph2791Reference),

@@ -27,13 +27,24 @@ object AdaptiveScreenLayoutEngine {
     fun calculateSlotNameRect(width: Int, height: Int, isAlly: Boolean, slot: Int,
         config: VisionCalibrationConfig): Rect {
         val center = height * (if (isAlly) config.allySlotYRatios else config.enemySlotYRatios)[slot]
-        val avatarX = if (isAlly) config.getAllySlotX(slot) else config.getEnemySlotX(slot)
         val radius = height * config.getSlotDiameter(isAlly, slot) / 2f
         val gameHeight = height * config.nameBandScale
         val bandWidth = gameHeight * .31f
-        val avatarEdge = width * avatarX + if (isAlly) radius else -radius
-        val left = (if (isAlly) avatarEdge else avatarEdge - bandWidth).toInt().coerceIn(0, width - 1)
-        val right = (if (isAlly) avatarEdge + bandWidth else avatarEdge).toInt().coerceIn(left + 1, width)
+        val avatarXs = if (isAlly) listOf(
+            config.getAllySlotX(slot),
+            config.allyAvatarCenterX
+        ) else listOf(config.getEnemySlotX(slot))
+        val avatarEdges = avatarXs.map { width * it + if (isAlly) radius else -radius }
+        // An allied placeholder has a lane-only row at its slot X. Once a
+        // champion is selected, Wild Rift moves that row to the shared avatar
+        // column and adds spells/name text. Read the union so either state can
+        // supply evidence without letting one state overwrite the other.
+        val leftEdge = avatarEdges.minOrNull() ?: 0f
+        val rightEdge = avatarEdges.maxOrNull() ?: 0f
+        val left = (if (isAlly) leftEdge else rightEdge - bandWidth)
+            .toInt().coerceIn(0, width - 1)
+        val right = (if (isAlly) rightEdge + bandWidth else rightEdge)
+            .toInt().coerceIn(left + 1, width)
         val top = (center - gameHeight * 0.05f).toInt().coerceIn(0, height - 1)
         // The ally's next line is the summoner name, which can itself contain a
         // champion name. Read only the title that switches from lane to champion.
@@ -154,10 +165,13 @@ object AdaptiveScreenLayoutEngine {
         height: Int,
         isAlly: Boolean,
         slotIndex: Int,
-        config: VisionCalibrationConfig
+        config: VisionCalibrationConfig,
+        preferSelectedAlly: Boolean = false
     ): Rect {
         val sIdx = slotIndex.coerceIn(0, 4)
-        val cx = if (isAlly) (width * config.getAllySlotX(sIdx)).toInt() else (width * config.getEnemySlotX(sIdx)).toInt()
+        val allyX = if (preferSelectedAlly && isAlly) config.allyAvatarCenterX
+            else config.getAllySlotX(sIdx)
+        val cx = if (isAlly) (width * allyX).toInt() else (width * config.getEnemySlotX(sIdx)).toInt()
         val yRatios = if (isAlly) config.allySlotYRatios else config.enemySlotYRatios
         val cy = (height * yRatios.getOrElse(sIdx) { 0.2f + sIdx * 0.13f }).toInt()
         require(width > 0 && height > 0)
@@ -177,9 +191,10 @@ object AdaptiveScreenLayoutEngine {
         height: Int,
         isAlly: Boolean,
         slotIndex: Int,
-        config: VisionCalibrationConfig
+        config: VisionCalibrationConfig,
+        preferSelectedAlly: Boolean = false
     ): android.graphics.Bitmap? {
-        val rect = calculateSlotCropRect(width, height, isAlly, slotIndex, config)
+        val rect = calculateSlotCropRect(width, height, isAlly, slotIndex, config, preferSelectedAlly)
         return try {
             android.graphics.Bitmap.createBitmap(sourceBitmap, rect.left, rect.top, rect.width(), rect.height())
         } catch (_: IllegalArgumentException) { null }

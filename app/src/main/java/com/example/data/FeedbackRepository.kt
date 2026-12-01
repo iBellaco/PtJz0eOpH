@@ -69,7 +69,7 @@ object FeedbackRepository {
                     deviceInfo += "\n\n[IMAGE_BASE64]\n$img"
                 }
             }
-            val appVersion = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) [${WildRiftRepository.CURRENT_PATCH_VERSION}]"
+            val appVersion = "Beta ${BuildConfig.VERSION_NAME} [${WildRiftRepository.CURRENT_PATCH_VERSION}]"
 
             val finalDescription = description.trim()
 

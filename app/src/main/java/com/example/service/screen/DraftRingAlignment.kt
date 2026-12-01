@@ -104,6 +104,13 @@ internal object DraftRingAlignment {
             } finally { reduced.recycle() }
         }
         val w = bitmap.width; val h = bitmap.height
+        // Some physical layouts expose a lane placeholder at one X and move a
+        // selected allied portrait to the shared avatar column. Treat that as
+        // a per-row two-state geometry instead of forcing all visible rings to
+        // the median of one column.
+        val splitAllyGeometry = base.allySlotXRatios.any {
+            abs(it - base.allyAvatarCenterX) >= .02f
+        }
         val pixels = IntArray(w * h)
         bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
         if (ignoreDebugRings) prepareRingGradients(pixels, w, h)
@@ -241,6 +248,23 @@ internal object DraftRingAlignment {
             // replace five different states with the median of one column.
             if (ally) {
                 if (fits.isEmpty() || diameterScale != 1f && fits.size < 3) return null
+                if (splitAllyGeometry) {
+                    val measured = fits.associateBy { it.first }
+                    val verticalEvidence = fits.filter { it.third >= 20 }
+                    val alignedYs = if (verticalEvidence.size >= 2) {
+                        alignRows(ys, h, radius,
+                            verticalEvidence.map { it.first to it.second.second })
+                    } else previous.allySlotYRatios
+                    // Preserve the observed X for each row: selected rows use
+                    // the global avatar column while empty rows keep their
+                    // lane placeholder. Unseen rows retain their last state.
+                    return ColumnFit(
+                        List(5) { slot -> measured[slot]?.second?.first?.toFloat()?.div(w)
+                            ?: previous.getAllySlotX(slot) },
+                        List(5) { slot -> if (slot in measured) alignedYs[slot]
+                            else previous.allySlotYRatios[slot] },
+                        diameterScale, measured.keys, fits.sumOf { it.third })
+                }
                 // A coherent subset can stabilize weak partial rims, but it is
                 // not evidence that every allied row belongs to that column.
                 // Preserve independently observed, well-covered rings even when
@@ -339,7 +363,8 @@ internal object DraftRingAlignment {
         val ally = fitColumn(true); val enemy = fitColumn(false)
         if (enemy != null) onEnemyMeasured?.invoke()
         return base.copy(
-            allyAvatarCenterX = ally?.xs?.first() ?: previous.allyAvatarCenterX,
+            allyAvatarCenterX = if (splitAllyGeometry) base.allyAvatarCenterX
+                else ally?.xs?.first() ?: previous.allyAvatarCenterX,
             allySlotXRatios = ally?.xs ?: previous.allySlotXRatios,
             allySlotYRatios = ally?.ys ?: previous.allySlotYRatios,
             allySlotDiameterRatios = ally?.let { fit -> base.allySlotDiameterRatios.mapIndexed { slot, diameter ->

@@ -825,7 +825,7 @@ fun MainDraftingScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = com.example.util.tr("Alfa v${com.example.BuildConfig.VERSION_NAME} (${com.example.BuildConfig.VERSION_CODE})"),
+                            text = com.example.util.tr("Beta ${com.example.BuildConfig.VERSION_NAME}"),
                             color = TextMuted.copy(alpha = 0.9f),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
