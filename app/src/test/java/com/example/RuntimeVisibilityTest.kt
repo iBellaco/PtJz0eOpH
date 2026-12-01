@@ -765,7 +765,8 @@ class RuntimeVisibilityTest(private val screen: String) {
                 Assert.assertTrue(renewed)
             }
             "premium-editor-grant" -> {
-                compose.onNodeWithTag("premium_duration_+1 Día").performScrollTo().performClick()
+                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_duration_+1 Día"))
+                compose.onNodeWithTag("premium_duration_+1 Día").performClick()
                 compose.onNodeWithText(appTr("¿Otorgar Premium?")).assertDoesNotExist()
                 compose.onNodeWithTag("premium_duration_+1 Día").assertIsNotEnabled()
                 compose.runOnIdle {
@@ -773,20 +774,24 @@ class RuntimeVisibilityTest(private val screen: String) {
                     grantResult!!(Result.success(update))
                 }
                 compose.onNodeWithTag("premium_duration_+1 Día").assertIsEnabled()
-                compose.onNodeWithTag("premium_remaining_time").performScrollTo().assertExists()
+                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_remaining_time"))
+                compose.onNodeWithTag("premium_remaining_time").assertExists()
                 Assert.assertEquals("premium", grantedAccount!!["role"])
                 Assert.assertEquals(1, (grantedAccount!!["subscriptionHistory"] as List<*>).size)
             }
             "premium-editor-remove" -> {
-                compose.onNodeWithTag("remove_premium_button").performScrollTo().performClick()
+                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("remove_premium_button"))
+                compose.onNodeWithTag("remove_premium_button").performClick()
                 compose.onNodeWithText(appTr("¿Quitar Premium?")).assertDoesNotExist()
                 compose.onNodeWithTag("remove_premium_button").assertIsEnabled()
             }
             "premium-editor-occupied" -> {
-                compose.onNodeWithTag("premium_remaining_time").performScrollTo().assertExists()
+                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_remaining_time"))
+                compose.onNodeWithTag("premium_remaining_time").assertExists()
                 for ((label, days) in listOf("+1 Día" to 1, "+7 Días" to 7, "+30 Días" to 30, "+90 Días (3m)" to 90, "+1 Año (365d)" to 365)) {
                     val before = occupiedAccount["premiumUntil"] as Long
-                    compose.onNodeWithTag("premium_duration_$label").performScrollTo().performClick()
+                    compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_duration_$label"))
+                    compose.onNodeWithTag("premium_duration_$label").performClick()
                     compose.onNodeWithText(appTr("¿Otorgar Premium?")).assertDoesNotExist()
                     compose.onNodeWithTag("premium_duration_$label").assertIsNotEnabled()
                     Assert.assertEquals(days, requestedDays)
