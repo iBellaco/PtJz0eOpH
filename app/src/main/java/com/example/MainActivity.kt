@@ -34,6 +34,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -301,6 +302,8 @@ enum class AppScreen {
     META
 }
 
+private data class DashboardNavEntry(val page: Int, val item: CoachNavItem)
+
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(com.example.util.AppLanguage.localizedContext(newBase))
@@ -460,6 +463,15 @@ fun DashboardScreen(
     var showExitDialog by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val isPremium by com.example.util.SubscriptionManager.isPremium.collectAsStateWithLifecycle()
+    val userRole by com.example.util.SubscriptionManager.userRole.collectAsStateWithLifecycle()
+    val adminClaim by com.example.util.AuthManager.isAdminClaim.collectAsStateWithLifecycle()
+    var hubAccess by remember { mutableStateOf(com.example.data.OverlayAccessSnapshot()) }
+    DisposableEffect(Unit) {
+        val registration = com.example.data.OverlayAccessPolicy.observeHubAccess { access -> hubAccess = access }
+        onDispose { registration.remove() }
+    }
+    val adminBypass = com.example.model.RolePanelAccess.isAdministrator(userRole, adminClaim)
+    fun featureEnabled(feature: com.example.data.HubFeature): Boolean = hubAccess.featureEnabled(feature, adminBypass)
 
     if (showExitDialog) {
         com.example.ui.components.ExitConfirmationDialog(
@@ -497,13 +509,23 @@ fun DashboardScreen(
     val navSelectedText = AppThemeManager.getNavBarSelectedTextColor()
     val navUnselected = AppThemeManager.getNavBarUnselectedColor()
     val userNotifications = com.example.ui.components.userPanelNotificationCount()
-    val navDestinations = listOf(
-        CoachNavItem(tr("Inicio"), Icons.Default.Home, navAccent),
-        CoachNavItem(tr("Selección"), Icons.Default.Groups, navSelectedText),
-        CoachNavItem(tr("Tier List"), Icons.Default.TrendingUp, navAccent),
-        CoachNavItem(tr("Catálogo"), Icons.AutoMirrored.Filled.MenuBook, navSelectedText),
-        CoachNavItem(tr("Usuario"), Icons.Default.Person, navAccent, userNotifications)
-    )
+    val navEntries = buildList {
+        add(DashboardNavEntry(0, CoachNavItem(tr("Inicio"), Icons.Default.Home, navAccent)))
+        if (featureEnabled(com.example.data.HubFeature.SELECTION)) {
+            add(DashboardNavEntry(1, CoachNavItem(tr("Selección"), Icons.Default.Groups, navSelectedText)))
+        }
+        if (featureEnabled(com.example.data.HubFeature.TIER_LIST)) {
+            add(DashboardNavEntry(2, CoachNavItem(tr("Tier List"), Icons.Default.TrendingUp, navAccent)))
+        }
+        if (featureEnabled(com.example.data.HubFeature.CATALOG)) {
+            add(DashboardNavEntry(3, CoachNavItem(tr("Catálogo"), Icons.AutoMirrored.Filled.MenuBook, navSelectedText)))
+        }
+        if (featureEnabled(com.example.data.HubFeature.USER)) {
+            add(DashboardNavEntry(4, CoachNavItem(tr("Usuario"), Icons.Default.Person, navAccent, userNotifications)))
+        }
+    }
+    val navDestinations = navEntries.map { it.item }
+    val selectedNavIndex = navEntries.indexOfFirst { it.page == pagerState.currentPage }.let { if (it >= 0) it else 0 }
 
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -537,10 +559,14 @@ fun DashboardScreen(
                     CoachNavStyleRenderer(
                         style = if (isPremium) AppThemeManager.currentNavStyle else CoachNavStyle.ORIGINAL,
                         items = navDestinations,
-                        selectedIndex = pagerState.currentPage,
+                        selectedIndex = selectedNavIndex,
                         particlesEnabled = AppThemeManager.isParticlesEnabled && isPremium,
                         respectNavigationInsets = true,
-                        onSelected = { page -> coroutineScope.launch { pagerState.scrollToPage(page) } }
+                        onSelected = { position ->
+                            navEntries.getOrNull(position)?.page?.let { page ->
+                                coroutineScope.launch { pagerState.scrollToPage(page) }
+                            }
+                        }
                     )
                 }
 
@@ -558,7 +584,7 @@ fun DashboardScreen(
                 when (page) {
                 0 -> {
                     MainDraftingScreen(
-                        onNavigateToInfo = onNavigateToInfo,
+                        onNavigateToInfo = if (featureEnabled(com.example.data.HubFeature.INFORMATION)) onNavigateToInfo else ({}),
                         onNavigateToFAQ = onNavigateToFAQ,
                         onNavigateToMeta = { coroutineScope.launch { pagerState.animateScrollToPage(2) } },
                         onNavigateToLogin = {
@@ -572,56 +598,79 @@ fun DashboardScreen(
                         autofillRole = autofillRole,
                         onAutofillRoleChange = onAutofillRoleChange,
                         currentLanguage = currentLanguage,
-                        onLanguageChange = onLanguageChange
-                    )
-                }
-                1 -> {
-                    MetaAndDraftScreen(
-                        mode = MetaScreenMode.DRAFTING,
-                        userMainRole = mainRole,
+                        onLanguageChange = onLanguageChange,
+                        themeCustomizationEnabled = featureEnabled(com.example.data.HubFeature.THEME_CUSTOMIZATION),
+                        infoEnabled = featureEnabled(com.example.data.HubFeature.INFORMATION),
+                        userNavigationEnabled = featureEnabled(com.example.data.HubFeature.USER),
                         onNavigateToRegister = {
                             authLanding = com.example.ui.auth.AuthScreenType.REGISTER
                             coroutineScope.launch { pagerState.animateScrollToPage(4) }
-                        },
-                        onNavigateBack = { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
-                    )
-                }
-                2 -> {
-                    MetaAndDraftScreen(
-                        mode = MetaScreenMode.TIER_LIST,
-                        userMainRole = mainRole,
-                        initialChampionId = targetChampId,
-                        onNavigateToRegister = {
-                            authLanding = com.example.ui.auth.AuthScreenType.REGISTER
-                            coroutineScope.launch { pagerState.animateScrollToPage(4) }
-                        },
-                        onNavigateBack = { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
-                    )
-                }
-                3 -> {
-                    MetaAndDraftScreen(
-                        mode = MetaScreenMode.CATALOG,
-                        userMainRole = mainRole,
-                        onNavigateToRegister = {
-                            authLanding = com.example.ui.auth.AuthScreenType.REGISTER
-                            coroutineScope.launch { pagerState.animateScrollToPage(4) }
-                        },
-                        onNavigateBack = { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
-                    )
-                }
-                4 -> {
-                    com.example.ui.auth.AuthFlowContainer(
-                        initialScreen = authLanding,
-                        onLoginSuccess = {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(0)
-                            }
                         }
                     )
                 }
+                1 -> {
+                    if (featureEnabled(com.example.data.HubFeature.SELECTION)) {
+                        MetaAndDraftScreen(
+                            mode = MetaScreenMode.DRAFTING,
+                            userMainRole = mainRole,
+                            onNavigateToRegister = {
+                                authLanding = com.example.ui.auth.AuthScreenType.REGISTER
+                                coroutineScope.launch { pagerState.animateScrollToPage(4) }
+                            },
+                            onNavigateBack = { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                        )
+                    } else {
+                        HubFeatureDisabledPage(tr("Selección")) { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                    }
+                }
+                2 -> {
+                    if (featureEnabled(com.example.data.HubFeature.TIER_LIST)) {
+                        MetaAndDraftScreen(
+                            mode = MetaScreenMode.TIER_LIST,
+                            userMainRole = mainRole,
+                            initialChampionId = targetChampId,
+                            onNavigateToRegister = {
+                                authLanding = com.example.ui.auth.AuthScreenType.REGISTER
+                                coroutineScope.launch { pagerState.animateScrollToPage(4) }
+                            },
+                            onNavigateBack = { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                        )
+                    } else {
+                        HubFeatureDisabledPage(tr("Clasificación")) { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                    }
+                }
+                3 -> {
+                    if (featureEnabled(com.example.data.HubFeature.CATALOG)) {
+                        MetaAndDraftScreen(
+                            mode = MetaScreenMode.CATALOG,
+                            userMainRole = mainRole,
+                            onNavigateToRegister = {
+                                authLanding = com.example.ui.auth.AuthScreenType.REGISTER
+                                coroutineScope.launch { pagerState.animateScrollToPage(4) }
+                            },
+                            onNavigateBack = { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                        )
+                    } else {
+                        HubFeatureDisabledPage(tr("Catálogo")) { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                    }
+                }
+                4 -> {
+                    if (featureEnabled(com.example.data.HubFeature.USER) || authLanding == com.example.ui.auth.AuthScreenType.REGISTER) {
+                        com.example.ui.auth.AuthFlowContainer(
+                            initialScreen = authLanding,
+                            onLoginSuccess = {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(0)
+                                }
+                            }
+                        )
+                    } else {
+                        HubFeatureDisabledPage(tr("Usuario")) { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                    }
+                }
                 else -> {
                     MainDraftingScreen(
-                        onNavigateToInfo = onNavigateToInfo,
+                        onNavigateToInfo = if (featureEnabled(com.example.data.HubFeature.INFORMATION)) onNavigateToInfo else ({}),
                         onNavigateToFAQ = onNavigateToFAQ,
                         onNavigateToMeta = { coroutineScope.launch { pagerState.animateScrollToPage(2) } },
                         onNavigateToLogin = {
@@ -635,11 +684,34 @@ fun DashboardScreen(
                         autofillRole = autofillRole,
                         onAutofillRoleChange = onAutofillRoleChange,
                         currentLanguage = currentLanguage,
-                        onLanguageChange = onLanguageChange
+                        onLanguageChange = onLanguageChange,
+                        themeCustomizationEnabled = featureEnabled(com.example.data.HubFeature.THEME_CUSTOMIZATION),
+                        infoEnabled = featureEnabled(com.example.data.HubFeature.INFORMATION),
+                        userNavigationEnabled = featureEnabled(com.example.data.HubFeature.USER),
+                        onNavigateToRegister = {
+                            authLanding = com.example.ui.auth.AuthScreenType.REGISTER
+                            coroutineScope.launch { pagerState.animateScrollToPage(4) }
+                        }
                     )
                 }
             }
             } // HorizontalPager
+        }
+    }
+}
+
+@Composable
+private fun HubFeatureDisabledPage(featureName: String, onBack: () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier.padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(Icons.Default.Block, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(40.dp))
+            Text(tr("Esta sección está temporalmente desactivada"), color = TextPrimary, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(featureName, color = TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Button(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("Volver")) }
         }
     }
 }

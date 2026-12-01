@@ -1,21 +1,28 @@
-# Auditoría de Coach Beta 0.0.1
+# Auditoría local de Coach Beta 0.0.1
 
 Fecha: 2026-12-01
 
-## Versión y comunicación
+## Cambios implementados
 
-- `app/build.gradle.kts` usa `versionName = "0.0.1"` y `versionCode = 1362`.
-- La interfaz, los reportes y el diagnóstico identifican la aplicación como `Beta 0.0.1`; no se muestra la versión entre paréntesis.
-- La información legal en español, portugués y el sitio público explica que la captura visual se limita a la pantalla autorizada del juego y sirve para recalibrar y mejorar el reconocimiento del draft. No se capturan credenciales, audio, otras aplicaciones ni datos personales del juego; los metadatos técnicos o de cuenta se envían por separado solo cuando una función autorizada de soporte los necesita.
+- Se separó la activación del overlay de la autenticación real. Una persona sin cuenta es enviada al registro antes de iniciar la captura; no se convierte una sesión invitada en una cuenta iniciada.
+- Se amplió la configuración de acceso del Hub para controlar de forma independiente la personalización de tema, información, selección, clasificación, catálogo, usuario, paneles de streamer/creador/patrocinador/soporte y moderación, eliminación de cuenta, planes y cierre de sesión.
+- Los administradores conservan acceso a los controles para poder restaurar una opción desactivada.
+- La navegación oculta las secciones desactivadas y las páginas bloqueadas muestran un estado explícito en lugar de abrir su contenido.
+- Se añadieron las etiquetas y traducciones necesarias para español y portugués.
 
-## Calibración del Motorola moto g56 5G
+## Archivos principales
 
-Se añadió un perfil físico exclusivo para `motorola / moto g56 5G`, con alias de captura `2400x1080`, `1920x864` y `1280x576`. Conserva las coordenadas medidas del reporte para ambas filas de baneos, los cinco slots rivales y la cabecera.
+- `app/src/main/java/com/example/data/OverlayAccessPolicy.kt`
+- `app/src/main/java/com/example/ui/components/AdminOverlayAccessDialog.kt`
+- `app/src/main/java/com/example/ui/components/AdminDashboardDialog.kt`
+- `app/src/main/java/com/example/MainActivity.kt`
+- `app/src/main/java/com/example/ui/screens/MainDraftingScreen.kt`
+- `app/src/main/java/com/example/ui/auth/AuthScreen.kt`
+- `app/src/main/assets/translations_ui_pt.json`
+- `app/src/test/java/com/example/data/OverlayAccessSnapshotTest.kt`
 
-Las filas aliadas mantienen dos estados: una fila sin selección usa su `Slot X` medido; una fila seleccionada usa la columna de avatar global, donde aparecen el campeón, los hechizos y el nombre. El lector OCR y el alineador de anillos leen la unión de ambos estados y conservan el X de cada fila, evitando que un aliado seleccionado se mueva a otro slot o al lado rival.
+## Verificaciones locales
 
-## Verificación prevista
-
-- `DeviceDraftProfileTest.motorolaMotoG56ReferenceKeepsEmptyAndSelectedAllyColumnsSeparate`
-- `git diff --check`
-- Suite de pruebas de Android y workflow `Build and Release APK` en GitHub Actions.
+- JSON de traducciones válido.
+- `git diff --check` sin errores.
+- La prueba Gradle local queda pendiente porque este entorno no tiene descargada la distribución Gradle configurada.
