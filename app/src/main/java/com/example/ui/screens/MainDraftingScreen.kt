@@ -355,6 +355,13 @@ fun MainDraftingScreen(
         if (showPermissionDialog) showPermissionDialog = false
     }
 
+    // The theme sheet lives in a modal composition. Keep a screen-level
+    // fallback so Android Back closes it before the dashboard can open its
+    // exit confirmation dialog.
+    BackHandler(enabled = showThemeDialog) {
+        showThemeDialog = false
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,

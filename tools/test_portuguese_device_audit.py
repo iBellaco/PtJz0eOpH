@@ -103,6 +103,19 @@ class DeviceTextAuditTest(unittest.TestCase):
             namespace.clear()
             namespace.update(state)
 
+    def test_theme_sheet_has_a_dashboard_level_back_fallback(self):
+        screen = Path('app/src/main/java/com/example/ui/screens/MainDraftingScreen.kt').read_text()
+        fallback = screen.split('BackHandler(enabled = showThemeDialog)', 1)[1].split(
+            'Box(modifier = Modifier.fillMaxSize())', 1)[0]
+        self.assertIn('showThemeDialog = false', fallback)
+
+    def test_faq_answer_returns_to_dashboard_without_a_second_back(self):
+        audit = Path(__file__).with_name('audit-portuguese-device.py').read_text()
+        section = audit.split('tap("Perguntas Frequentes (FAQ)", scrolling=6)', 1)[1]
+        section = section.split('for tab in ["Seleção", "Classificação", "Catálogo", "Usuário"]:', 1)[0]
+        self.assertIn('tap("Entendido")', section)
+        self.assertNotIn('back()', section)
+
     def test_last_onboarding_page_requires_dashboard_and_retries(self):
         state = dict(namespace)
         try:
