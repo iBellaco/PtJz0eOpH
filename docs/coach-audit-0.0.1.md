@@ -10,7 +10,6 @@ Fecha: 2026-12-01
 - La navegación oculta las secciones desactivadas y las páginas bloqueadas muestran un estado explícito en lugar de abrir su contenido.
 - Se añadieron las etiquetas y traducciones necesarias para español y portugués.
 - El identificador de publicación queda en `com.wrcoach`; `versionName` se mantiene en `0.0.1` y el `versionCode` pasa a `1363`.
-- Se separaron las condiciones públicas en `/terminos` y `/pt/termos`, manteniendo el mismo sitio legal que privacidad y eliminación de cuenta.
 
 ## Archivos principales
 
@@ -24,10 +23,6 @@ Fecha: 2026-12-01
 - `app/src/test/java/com/example/data/OverlayAccessSnapshotTest.kt`
 - `app/build.gradle.kts`
 - `app/src/main/AndroidManifest.xml`
-- `legal-site/index.html`
-- `legal-site/pt/index.html`
-- `legal-site/terminos.html`
-- `legal-site/pt/termos.html`
 
 ## Verificaciones locales
 

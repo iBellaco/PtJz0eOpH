@@ -28,7 +28,7 @@ También existe una solicitud externa por correo, sin reinstalar la aplicación:
 
 ## Privacidad y situación legal
 
-[Privacidad en español](https://coach-legal-wild-rift-drafting.web.app/) · [Términos y condiciones](https://coach-legal-wild-rift-drafting.web.app/terminos) · [Privacidade em português](https://coach-legal-wild-rift-drafting.web.app/pt/) · [Termos e condições](https://coach-legal-wild-rift-drafting.web.app/pt/termos)
+[Privacidad y términos en español](https://coach-legal-wild-rift-drafting.web.app/) · [Português](https://coach-legal-wild-rift-drafting.web.app/pt/)
 
 Contacto público: **DevWildRiftCoach@gmail.com**. Nunca enviar contraseñas, códigos de acceso ni credenciales de Riot.
 
