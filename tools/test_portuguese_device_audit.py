@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 source = ast.parse(Path(__file__).with_name('audit-portuguese-device.py').read_text())
 functions = ast.Module(body=[n for n in source.body if isinstance(n, ast.FunctionDef) and n.name in
     ('app_nodes', 'app_has_rendered_content', 'is_channel_name', 'is_announcement_body', 'ui_text_candidates', 'node_bounds',
-     'onboarding_fallback_point', 'finish_onboarding', 'extract_kotlin_regex_pattern', 'tap', 'dismiss_theme_sheet')], type_ignores=[])
+     'onboarding_fallback_point', 'finish_onboarding', 'extract_kotlin_regex_pattern', 'tap', 'back', 'dismiss_theme_sheet')], type_ignores=[])
 namespace = {'ET': ET, 'APP': 'com.wrcoach', 're': __import__('re'), 'json': json}
 exec(compile(functions, 'audit-portuguese-device.py', 'exec'), namespace)
 candidates = namespace['ui_text_candidates']
@@ -93,18 +93,12 @@ class DeviceTextAuditTest(unittest.TestCase):
             namespace.clear()
             namespace.update(state)
 
-    def test_theme_sheet_dismissal_uses_the_localized_header_control(self):
+    def test_theme_sheet_dismissal_uses_the_sheet_owned_back_handler(self):
         state = dict(namespace)
         try:
-            namespace['tap'] = Mock()
-            namespace['CURRENT_LANGUAGE'] = 'pt'
+            namespace['back'] = Mock()
             namespace['dismiss_theme_sheet']()
-            namespace['tap'].assert_called_once_with('Fechar', scrolling=6, scroll_direction='up')
-
-            namespace['tap'].reset_mock()
-            namespace['CURRENT_LANGUAGE'] = 'es'
-            namespace['dismiss_theme_sheet']()
-            namespace['tap'].assert_called_once_with('Cerrar', scrolling=6, scroll_direction='up')
+            namespace['back'].assert_called_once_with()
         finally:
             namespace.clear()
             namespace.update(state)
