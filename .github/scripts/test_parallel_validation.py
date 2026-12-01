@@ -84,7 +84,7 @@ class ParallelValidationTest(unittest.TestCase):
         self.assertEqual(core, self.jobs['rendered-audit']['steps'][:5])
         self.assertEqual([
             'Checkout repository', 'Set up Java 21', 'Prepare environment files',
-            'Set up Gradle 9.3.1', 'Restore Android client configuration from Actions Secrets',
+            'Set up Gradle 9.3.1', 'Restore Android client configuration for validation or release',
         ], [step['name'] for step in core])
 
     def test_lint_and_unfiltered_unit_suite_remain_in_core(self):
