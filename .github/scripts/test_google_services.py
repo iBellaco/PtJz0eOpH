@@ -41,11 +41,31 @@ class GoogleServicesTests(unittest.TestCase):
             target = config.restore(Path(root), {
                 'GITHUB_ACTIONS': 'true',
                 'COACH_ALLOW_LOCAL_VALIDATION_CONFIG': 'true',
-                'COACH_GOOGLE_SERVICES_JSON': json.dumps(self.document('com.Coach')),
             })
             restored = json.loads(target.read_text())
             self.assertEqual('coach-validation-local', restored['project_info']['project_id'])
             self.assertEqual('com.wrcoach', restored['client'][0]['client_info']['android_client_info']['package_name'])
+
+    def test_validation_job_prefers_valid_secret_over_local_fixture(self):
+        document = self.document('com.wrcoach')
+        document['project_info']['project_id'] = 'wild-rift-drafting'
+        with tempfile.TemporaryDirectory() as root:
+            target = config.restore(Path(root), {
+                'GITHUB_ACTIONS': 'true',
+                'COACH_ALLOW_LOCAL_VALIDATION_CONFIG': 'true',
+                'COACH_GOOGLE_SERVICES_JSON': json.dumps(document),
+            })
+            restored = json.loads(target.read_text())
+            self.assertEqual('wild-rift-drafting', restored['project_info']['project_id'])
+
+    def test_validation_job_rejects_invalid_supplied_secret(self):
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaisesRegex(ValueError, 'com.wrcoach'):
+                config.restore(Path(root), {
+                    'GITHUB_ACTIONS': 'true',
+                    'COACH_ALLOW_LOCAL_VALIDATION_CONFIG': 'true',
+                    'COACH_GOOGLE_SERVICES_JSON': json.dumps(self.document('com.Coach')),
+                })
 
     @staticmethod
     def document(package):
