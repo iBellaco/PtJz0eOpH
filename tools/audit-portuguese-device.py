@@ -13,7 +13,7 @@ if MODE not in ("both", "pt", "es"):
 CURRENT_LANGUAGE = "pt"
 OUT = Path("app/build/reports/spanish-device" if MODE == "es" else "app/build/reports/portuguese-device")
 OUT.mkdir(parents=True, exist_ok=True)
-APP = "com.Coach"
+APP = "com.wrcoach"
 source = Path("app/src/test/java/com/example/SpanishUiResidue.kt").read_text()
 
 

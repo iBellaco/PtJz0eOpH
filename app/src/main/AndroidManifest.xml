@@ -24,7 +24,7 @@
     </queries>
 
     <application android:name="com.Coach"
-        android:process="com.Coach"
+        android:process="com.wrcoach"
         android:usesCleartextTraffic="false"
         android:allowBackup="true"
         android:hardwareAccelerated="true"

@@ -14,14 +14,14 @@ def restore(root, environment):
         clients = document['client']
         project = document['project_info']
         valid = isinstance(project['project_id'], str) and bool(project['project_id'].strip()) and any(
-            client['client_info']['android_client_info']['package_name'] == 'com.Coach'
+            client['client_info']['android_client_info']['package_name'] == 'com.wrcoach'
             and any(isinstance(key.get('current_key'), str) and key['current_key'].strip()
                     for key in client.get('api_key', []))
             for client in clients)
         if not valid:
             raise ValueError()
     except (ValueError, TypeError, KeyError, AttributeError):
-        raise ValueError('El Secret debe contener un google-services.json válido para com.Coach.') from None
+        raise ValueError('El Secret debe contener un google-services.json válido para com.wrcoach.') from None
     target = root / 'app' / 'google-services.json'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(document, indent=2) + '\n')
