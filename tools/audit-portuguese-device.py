@@ -314,8 +314,8 @@ def back():
 
 
 def dismiss_theme_sheet():
-    """Close the sheet without sending Back to the dashboard navigation."""
-    tap('Fechar' if CURRENT_LANGUAGE == 'pt' else 'Cerrar', scrolling=6, scroll_direction='up')
+    """Use the sheet-owned Back handler, never an inaccessible icon label."""
+    back()
 
 
 def enter_search_text(value):
