@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -58,6 +59,16 @@ fun ThemeCustomizationBottomSheet(
 
     LaunchedEffect(currentTheme) {
         previewTheme = currentTheme
+    }
+
+    // Consume Back before the dashboard navigation handler. Otherwise, after a
+    // Premium alert, Back can navigate away while this sheet remains visible.
+    BackHandler(enabled = true) {
+        if (showPremiumRequiredDialog) {
+            showPremiumRequiredDialog = false
+        } else {
+            onDismiss()
+        }
     }
 
     ModalBottomSheet(

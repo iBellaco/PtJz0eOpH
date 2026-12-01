@@ -313,6 +313,11 @@ def back():
     time.sleep(0.8)
 
 
+def dismiss_theme_sheet():
+    """Close the sheet without sending Back to the dashboard navigation."""
+    tap('Fechar' if CURRENT_LANGUAGE == 'pt' else 'Cerrar', scrolling=6, scroll_direction='up')
+
+
 def enter_search_text(value):
     # Android key injection can outrun Compose/IME commits. Pace it and verify the actual value.
     for attempt in range(3):
@@ -362,7 +367,7 @@ if MODE in ("pt", "both"):
     tap("Aplicar", scrolling=6, scroll_direction="up")
     snapshot("theme-premium-portuguese")
     tap("Entendido")
-    back()
+    dismiss_theme_sheet()
     tap("Informação")
     snapshot("information")
     for page in range(3):
@@ -465,7 +470,7 @@ if MODE in ("es", "both"):
     tap('Aplicar', scrolling=6, scroll_direction='up')
     snapshot('theme-premium-spanish')
     tap('Entendido')
-    back()
+    dismiss_theme_sheet()
     for tab in ['Selección', 'Clasificación', 'Catálogo', 'Usuario']:
         tap(tab)
         snapshot('dashboard-' + tab)
