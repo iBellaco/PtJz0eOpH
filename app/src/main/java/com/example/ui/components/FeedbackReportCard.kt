@@ -123,7 +123,9 @@ internal fun ComprehensiveFeedbackCard(
     onDelete: (() -> Unit)?,
     onCopy: () -> Unit,
     onOpenImage: (Bitmap) -> Unit,
-    onItemClick: (WildRiftItem) -> Unit
+    onItemClick: (WildRiftItem) -> Unit,
+    reporter: Map<String, Any>? = null,
+    onManageUser: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val itemCategory = remember(report) { getFeedbackCategory(report) }
@@ -335,13 +337,20 @@ internal fun ComprehensiveFeedbackCard(
                 shape = RoundedCornerShape(8.dp),
                 border = BorderStroke(0.8.dp, HextechCardBorder.copy(alpha = 0.85f))
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(Icons.Default.Event, contentDescription = null, tint = HextechCyan, modifier = Modifier.size(14.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                    // Keep the calendar inside the same badge, anchored in its
+                    // upper-left corner so it no longer competes with both
+                    // lines of date text in a single horizontal row.
+                    Icon(
+                        Icons.Default.Event,
+                        contentDescription = null,
+                        tint = HextechCyan,
+                        modifier = Modifier.size(12.dp).align(Alignment.TopStart)
+                    )
+                    Column(
+                        modifier = Modifier.padding(start = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
                         Text(tr("Fecha y hora del reporte"), color = TextMuted, fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
                         Text(com.example.util.tr(formattedDate), color = TextPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Medium)
                     }
@@ -353,25 +362,67 @@ internal fun ComprehensiveFeedbackCard(
             val sender = report.parsedUserName?.takeIf { it.isNotBlank() }
                 ?: report.userName.takeIf { it.isNotBlank() }
                 ?: report.parsedEmail?.takeIf { it.isNotBlank() }
+                ?: reporter?.get("name")?.toString()?.takeIf { it.isNotBlank() }
+                ?: reporter?.get("username")?.toString()?.takeIf { it.isNotBlank() }
+                ?: reporter?.get("displayName")?.toString()?.takeIf { it.isNotBlank() }
+                ?: reporter?.get("email")?.toString()?.takeIf { it.isNotBlank() }
+                ?: report.userId.takeIf { it.isNotBlank() }
+            val primaryRole = report.primaryRole.ifBlank { reporter?.get("role")?.toString().orEmpty() }
+            val secondaryRole = report.secondaryRole.ifBlank { reporter?.get("secondaryRole")?.toString().orEmpty() }
+            val primaryRoleLabel = com.example.model.AppUserRole.fromId(primaryRole).displayName
+            val secondaryRoleLabel = com.example.model.AppUserRole.fromId(secondaryRole).displayName
             if (sender != null) {
+                val userClick = if (reporter != null && onManageUser != null) {
+                    Modifier.coachClickable { onManageUser?.invoke() }
+                } else {
+                    Modifier
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
                         .background(HextechDarkBg.copy(alpha = 0.35f))
+                        .then(userClick)
+                        .heightIn(min = 48.dp)
+                        .testTag("feedback_reporter")
                         .padding(horizontal = 8.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Default.Person, contentDescription = null, tint = HextechCyan, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text(
-                        text = com.example.util.tr("Enviado por: $sender"),
-                        color = HextechCyan,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = tr("Enviado por:") + " " + sender,
+                            color = HextechCyan,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (primaryRole.isNotBlank()) {
+                            val roleText = buildString {
+                                append(tr("Rol Principal:"))
+                                append(" ")
+                                append(tr(primaryRoleLabel))
+                                if (secondaryRole.isNotBlank()) {
+                                    append(" • ")
+                                    append(tr("Rol Secundario:"))
+                                    append(" ")
+                                    append(tr(secondaryRoleLabel))
+                                }
+                            }
+                            Text(
+                                text = com.example.util.tr(roleText),
+                                color = TextMuted,
+                                fontSize = 9.5.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    if (reporter != null && onManageUser != null) {
+                        Icon(Icons.Default.Tune, contentDescription = tr("Gestionar usuario"), tint = HextechCyan, modifier = Modifier.size(14.dp))
+                    }
                 }
                 Spacer(modifier = Modifier.height(5.dp))
             }

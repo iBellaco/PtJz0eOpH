@@ -39,15 +39,17 @@ internal suspend fun submitDeviceDiagnostic(
     draftDetails: String = "",
     automatic: Boolean = false
 ): Result<Unit> {
-    val reservation = DeviceDiagnosticQuota.tryReserve(context)
-        ?: return Result.failure(DeviceDiagnosticSubmissionException(DiagnosticSendError.DAILY_LIMIT))
+    var reservation: EvidenceSubmissionQuota.Reservation? = null
 
     try {
         DeviceDiagnosticTelemetry.start(context)
         val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
         if (user == null || !user.isEmailVerified) {
-            throw DeviceDiagnosticSubmissionException(DiagnosticSendError.VERIFIED_EMAIL_REQUIRED)
+            return Result.failure(DeviceDiagnosticSubmissionException(DiagnosticSendError.VERIFIED_EMAIL_REQUIRED))
         }
+        val evidenceReservation = EvidenceSubmissionQuota.reserve(EvidenceSubmissionQuota.Channel.DIAGNOSTIC)
+            ?: return Result.failure(DeviceDiagnosticSubmissionException(DiagnosticSendError.DAILY_LIMIT))
+        reservation = evidenceReservation
         val name = CalibrationUserName.resolve(user)
         val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val memory = ActivityManager.MemoryInfo()
@@ -61,10 +63,10 @@ internal suspend fun submitDeviceDiagnostic(
         val language = com.example.util.AppLanguage.current.value
         val attachment = captureCalibrationAttachment(screenCaptureManager, language)
         val snapshot = attachment.snapshot
-        val usage = DeviceDiagnosticQuota.usage(context)
+        val usage = evidenceReservation.usage
         val report = buildString {
             appendLine("Usuario: $name")
-            appendLine("Coach: ${com.example.BuildConfig.VERSION_NAME}")
+            appendLine("Coach Beta: ${com.example.BuildConfig.VERSION_NAME}")
             appendLine("Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Pantalla: ${metrics.widthPixels}x${metrics.heightPixels}; density=${metrics.density}; font=${context.resources.configuration.fontScale}; orientación=${context.resources.configuration.orientation}")
@@ -74,7 +76,7 @@ internal suspend fun submitDeviceDiagnostic(
             appendLine("Procesamiento último/promedio/mín-máx: ${DraftVisionScanner.lastProcessingDurationMs.value}/${DraftVisionScanner.processingAverageDurationMs.value}/${DraftVisionScanner.processingMinDurationMs.value}-${DraftVisionScanner.processingMaxDurationMs.value} ms")
             appendLine("Fotogramas omitidos: ${DraftVisionScanner.framesSkippedCount.value}; procesando: ${DraftVisionScanner.isVisionEngineBusy.value}")
             appendLine("Calibración: ${snapshot.source}; visor de geometría: ${if (DraftVisionScanner.showCalibrationBoxes.value) "activo" else "inactivo"}; FPS del juego / latencia de red: no medidos")
-            appendLine("Diagnósticos enviados hoy: ${usage.used}/${DeviceDiagnosticQuota.MAX_PER_DAY}")
+            appendLine("Diagnósticos enviados hoy: ${usage.used}/${usage.limit}")
             val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
             val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
             appendLine("Batería: ${if (level >= 0 && scale > 0) "${level * 100 / scale}%" else "N/D"}; carga conectada: ${(battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0}")
@@ -122,10 +124,14 @@ internal suspend fun submitDeviceDiagnostic(
         ).getOrThrow()
         return Result.success(Unit)
     } catch (cancelled: kotlinx.coroutines.CancellationException) {
-        DeviceDiagnosticQuota.rollback(context, reservation)
+        reservation?.let { reserved ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                runCatching { EvidenceSubmissionQuota.rollback(reserved) }
+            }
+        }
         throw cancelled
     } catch (error: Exception) {
-        DeviceDiagnosticQuota.rollback(context, reservation)
+        reservation?.let { reserved -> runCatching { EvidenceSubmissionQuota.rollback(reserved) } }
         return Result.failure(error)
     }
 }
@@ -142,15 +148,16 @@ fun DeviceDiagnosticButton(
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }
     var lastSent by remember { mutableLongStateOf(0L) }
-    var quota by remember(context) { mutableStateOf(DeviceDiagnosticQuota.usage(context)) }
+    var sentInThisComposition by remember { mutableIntStateOf(0) }
+    val configuredLimit by com.example.util.SubscriptionManager.diagnosticEvidenceDailyLimit.collectAsState()
     LaunchedEffect(Unit) {
         DeviceDiagnosticTelemetry.start(context)
-        quota = DeviceDiagnosticQuota.usage(context)
     }
+    val remaining = (configuredLimit - sentInThisComposition).coerceAtLeast(0)
     val buttonDescription = context.getString(
         com.example.R.string.diagnostic_button_description,
-        quota.remaining,
-        DeviceDiagnosticQuota.MAX_PER_DAY
+        remaining,
+        configuredLimit
     )
     IconButton(enabled = !sending, modifier = Modifier.size(48.dp).testTag("send_device_diagnostic"), onClick = {
         if (android.os.SystemClock.elapsedRealtime() - lastSent < 60_000 && lastSent != 0L) return@IconButton
@@ -158,11 +165,12 @@ fun DeviceDiagnosticButton(
         scope.launch {
             try {
                 val result = submitDeviceDiagnostic(context, screenCaptureManager, draftDetails)
-                quota = DeviceDiagnosticQuota.usage(context)
                 if (result.isSuccess) {
+                    sentInThisComposition++
                     lastSent = android.os.SystemClock.elapsedRealtime()
-                    Toast.makeText(context, context.getString(com.example.R.string.diagnostic_sent_with_remaining, quota.remaining), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(com.example.R.string.diagnostic_sent_with_remaining, (configuredLimit - sentInThisComposition).coerceAtLeast(0)), Toast.LENGTH_LONG).show()
                 } else if ((result.exceptionOrNull() as? DeviceDiagnosticSubmissionException)?.reason == DiagnosticSendError.DAILY_LIMIT) {
+                    sentInThisComposition = configuredLimit
                     Toast.makeText(context, context.getString(com.example.R.string.diagnostic_limit_reached), Toast.LENGTH_LONG).show()
                 } else {
                     Toast.makeText(context, context.getString(com.example.R.string.calibration_send_failed), Toast.LENGTH_LONG).show()

@@ -44,6 +44,14 @@ try {
     const fresh=db('fresh-identity');
     await assertFails(setDoc(doc(fresh,'users/fresh-identity'),{role:'free',authAccountExists:true}));
   });
+  await test('only administrators configure evidence limits while an account can reserve its daily send',async()=>{
+    await assertFails(updateDoc(doc(user,'users/user'),{coordinateEvidenceDailyLimit:5}));
+    await assertFails(updateDoc(doc(user,'users/user'),{diagnosticEvidenceDailyLimit:5}));
+    await assertSucceeds(updateDoc(doc(admin,'users/user'),{coordinateEvidenceDailyLimit:3,diagnosticEvidenceDailyLimit:2,lastModifiedByAdmin:Date.now()}));
+    await assertSucceeds(updateDoc(doc(user,'users/user'),{
+      coordinateEvidenceQuotaDate:'2026-11-30',coordinateEvidenceQuotaTokens:['reservation-one']
+    }));
+  });
   const recovery=db('user',{auth_time:Math.floor(Date.now()/1000),firebase:{sign_in_provider:'password'}});
   const recoveryRef=doc(recovery,'account_deletions/user');
   const requestData=()=>({userId:'user',requestId:'12345678-1234-1234-1234-123456789012',status:'PENDING',graceDays:60,requestedAt:serverTimestamp()});

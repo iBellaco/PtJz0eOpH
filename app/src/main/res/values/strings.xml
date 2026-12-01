@@ -3,7 +3,7 @@
     <string name="diagnostic_button_description">Enviar diagnóstico (%1$d de %2$d usos restantes hoy)</string>
     <string name="diagnostic_sent">Diagnóstico enviado</string>
     <string name="diagnostic_sent_with_remaining">Diagnóstico enviado. Te quedan %1$d envíos hoy.</string>
-    <string name="diagnostic_limit_reached">Alcanzaste el límite de 5 diagnósticos por día. Intenta mañana.</string>
+    <string name="diagnostic_limit_reached">Alcanzaste tu límite diario de diagnósticos. Intenta mañana.</string>
     <string name="viewer_exceptions">Excepciones: los usuarios seleccionados tienen acceso aunque los botones estén desactivados.</string>
     <string name="delete_data_confirm">¿Eliminar este registro permanentemente?</string>
     <string name="data_records">Ver registros</string>
@@ -43,6 +43,7 @@
     <string name="calibration_save_and_send">Guardar y enviar coordenadas</string>
     <string name="calibration_sending">Enviando a soporte…</string>
     <string name="calibration_sent">Coordenadas enviadas a soporte.</string>
+    <string name="calibration_daily_limit">Límite de coordenadas: %1$d envío(s) al día.</string>
     <string name="calibration_send_failed">No se pudo confirmar el envío. Conserva tus ajustes e intenta de nuevo.</string>
     <string name="calibration_verified_required">Inicia sesión con tu correo verificado para enviar las coordenadas.</string>
     <string name="calibration_copy">Copiar coordenadas</string>

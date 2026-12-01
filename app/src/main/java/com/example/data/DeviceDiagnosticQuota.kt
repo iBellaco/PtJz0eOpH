@@ -6,12 +6,12 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Limits explicit diagnostic submissions on this device to avoid accidental
- * support spam. The counter is local, resets at the device's local midnight,
- * and only a successful reservation consumes a slot.
+ * Legacy local fallback used by older clients. New submissions use
+ * [EvidenceSubmissionQuota] so the allowance is enforced per account across
+ * devices; the compatibility value remains one send per local calendar day.
  */
 object DeviceDiagnosticQuota {
-    const val MAX_PER_DAY = 5
+    const val MAX_PER_DAY = EvidenceSubmissionQuota.DEFAULT_DAILY_LIMIT
 
     data class Usage(val used: Int, val remaining: Int)
 

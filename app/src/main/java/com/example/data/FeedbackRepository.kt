@@ -69,7 +69,7 @@ object FeedbackRepository {
                     deviceInfo += "\n\n[IMAGE_BASE64]\n$img"
                 }
             }
-            val appVersion = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) [${WildRiftRepository.CURRENT_PATCH_VERSION}]"
+            val appVersion = "Beta ${BuildConfig.VERSION_NAME} [${WildRiftRepository.CURRENT_PATCH_VERSION}]"
 
             val finalDescription = description.trim()
 
@@ -98,6 +98,8 @@ object FeedbackRepository {
                 "userName" to (userName ?: "Usuario"),
                 "userEmail" to account.email.orEmpty(),
                 "contactEmail" to email.orEmpty(), "userId" to account.uid,
+                "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
+                "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
                 "staffVisible" to (!SupportConversationPolicy.isAdministratorOnly(type) && !adminOnly),
                 "adminOnly" to adminOnly, "userCanReply" to false,
                 "conversation" to history.map { SupportConversationPolicy.encode(it, if (it.senderRole == "USER") account.uid else "") },

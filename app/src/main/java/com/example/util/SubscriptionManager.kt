@@ -62,6 +62,10 @@ object SubscriptionManager {
     val unreadMessagesCount: StateFlow<Int> = _unreadMessagesCount.asStateFlow()
     private val _currentUserUid = MutableStateFlow("")
     val currentUserUid: StateFlow<String> = _currentUserUid.asStateFlow()
+    private val _coordinateEvidenceDailyLimit = MutableStateFlow(com.example.data.EvidenceSubmissionQuota.DEFAULT_DAILY_LIMIT)
+    val coordinateEvidenceDailyLimit: StateFlow<Int> = _coordinateEvidenceDailyLimit.asStateFlow()
+    private val _diagnosticEvidenceDailyLimit = MutableStateFlow(com.example.data.EvidenceSubmissionQuota.DEFAULT_DAILY_LIMIT)
+    val diagnosticEvidenceDailyLimit: StateFlow<Int> = _diagnosticEvidenceDailyLimit.asStateFlow()
     private val _unreadMessageRoutes = MutableStateFlow<Map<String, Set<com.example.data.NotificationPanel>>>(emptyMap())
     val unreadMessageRoutes: StateFlow<Map<String, Set<com.example.data.NotificationPanel>>> = _unreadMessageRoutes.asStateFlow()
     private var inboxDocuments = emptyList<Map<String, Any>>()
@@ -197,6 +201,8 @@ object SubscriptionManager {
                 _unlockedAvatars.value = emptyList()
                 _blueEssence.value = 0L
                 _orangeEssence.value = 0L
+                _coordinateEvidenceDailyLimit.value = com.example.data.EvidenceSubmissionQuota.DEFAULT_DAILY_LIMIT
+                _diagnosticEvidenceDailyLimit.value = com.example.data.EvidenceSubmissionQuota.DEFAULT_DAILY_LIMIT
                 _unreadMessagesCount.value = 0
                 _unreadMessageIds.value = emptySet()
                 _unreadMessageRoutes.value = emptyMap()
@@ -458,6 +464,12 @@ object SubscriptionManager {
                     _premiumUntil.value = until
                     _blueEssence.value = blueEs
                     _orangeEssence.value = listenSnapshot.getLong("orangeEssence") ?: 0L
+                    _coordinateEvidenceDailyLimit.value = com.example.data.EvidenceSubmissionQuota.normalizeLimit(
+                        listenSnapshot.get("coordinateEvidenceDailyLimit")
+                    )
+                    _diagnosticEvidenceDailyLimit.value = com.example.data.EvidenceSubmissionQuota.normalizeLimit(
+                        listenSnapshot.get("diagnosticEvidenceDailyLimit")
+                    )
                     
                     val isVerifiedDoc = listenSnapshot.getBoolean("isVerified") ?: listenSnapshot.getBoolean("verified") ?: false
                     _isVerified.value = isVerifiedDoc || isAdminClaim || role == "admin" || role == "moderador"
@@ -506,6 +518,8 @@ object SubscriptionManager {
                     _isPremium.value = isClaimAdmin
                     _isVerified.value = isClaimAdmin
                     _premiumUntil.value = null
+                    _coordinateEvidenceDailyLimit.value = com.example.data.EvidenceSubmissionQuota.DEFAULT_DAILY_LIMIT
+                    _diagnosticEvidenceDailyLimit.value = com.example.data.EvidenceSubmissionQuota.DEFAULT_DAILY_LIMIT
                     _currentAvatarId.value = "default_poro"
                     _unlockedAvatars.value = emptyList()
                     updateModeratorSupportListener(db, fallbackRole)

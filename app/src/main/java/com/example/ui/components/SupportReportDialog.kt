@@ -664,6 +664,8 @@ fun SupportReportDialog(
                                         "userId" to userId,
                                         "userEmail" to userEmail,
                                         "userName" to userName,
+                                        "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
+                                        "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
                                         "photos" to base64Photos.toList(),
                                         "createdAt" to Timestamp.now(),
                                         "status" to "PENDIENTE",
@@ -673,7 +675,7 @@ fun SupportReportDialog(
                                         "hasNewReply" to false,
                                         "hasNewUserReply" to true,
                                         "conversation" to initialConversation,
-                                        "appVersion" to "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                                        "appVersion" to "Beta ${BuildConfig.VERSION_NAME}",
                                         "device" to "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
                                     )
 
@@ -703,6 +705,8 @@ fun SupportReportDialog(
                                             "userId" to targetUserId,
                                             "userName" to userName,
                                             "userEmail" to userEmail,
+                                            "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
+                                            "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
                                             "photos" to base64Photos.toList(),
                                             "timestamp" to System.currentTimeMillis(),
                                             "createdAt" to Timestamp.now(),

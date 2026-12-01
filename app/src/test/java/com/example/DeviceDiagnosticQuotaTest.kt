@@ -23,7 +23,7 @@ class DeviceDiagnosticQuotaTest {
     }
 
     @Test
-    fun allowsFiveSuccessfulReservationsAndBlocksTheSixth() {
+    fun allowsTheConfiguredDailyReservationAndBlocksTheNextOne() {
         repeat(DeviceDiagnosticQuota.MAX_PER_DAY) {
             assertNotNull(DeviceDiagnosticQuota.tryReserve(context))
         }
@@ -35,7 +35,7 @@ class DeviceDiagnosticQuotaTest {
     fun failedSubmissionCanReturnItsReservedSlot() {
         val reservation = DeviceDiagnosticQuota.tryReserve(context)
         assertNotNull(reservation)
-        assertEquals(4, DeviceDiagnosticQuota.usage(context).remaining)
+        assertEquals(0, DeviceDiagnosticQuota.usage(context).remaining)
         DeviceDiagnosticQuota.rollback(context, reservation!!)
         assertEquals(DeviceDiagnosticQuota.MAX_PER_DAY, DeviceDiagnosticQuota.usage(context).remaining)
     }

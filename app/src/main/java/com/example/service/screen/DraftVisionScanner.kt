@@ -389,7 +389,8 @@ object DraftVisionScanner {
                 height = h,
                 isAlly = turn.isAlly,
                 slotIndex = turn.slotIndex,
-                config = calib
+                config = calib,
+                preferSelectedAlly = turn.isAlly
             ) ?: return null
 
             val otherPicks = getConfirmedPicksExcept(turn, confirmedHudPicks)
@@ -797,6 +798,9 @@ object DraftVisionScanner {
     private var isLegendaryRankedCache = false
     private val allySlotFilters = Array(5) { SlotTemporalFilter() }
     private val enemySlotFilters = Array(5) { SlotTemporalFilter() }
+    // A lane title after a confirmed ally pick must repeat in complete OCR
+    // passes before it can undo that selection. This is independent per row.
+    private val allyUnpickedTitleEvidence = IntArray(5)
 
     fun resetSlotMemory(preserveBans: Boolean = false) {
         titleConfirmation.reset()
@@ -822,6 +826,7 @@ object DraftVisionScanner {
         if (!preserveBans) clearDetectedBans()
         allySlotFilters.forEach { it.reset() }
         enemySlotFilters.forEach { it.reset() }
+        allyUnpickedTitleEvidence.fill(0)
         LiteRTVisionClassifier.reset()
         debugVisualMatches.value = emptyMap()
         AppLogger.d(TAG, "Memoria de roles, invocadores y motor LiteRT reiniciada por completo")
@@ -1616,28 +1621,51 @@ object DraftVisionScanner {
                 // Si el OCR detecta un campeón en este slot, se confirma al 100%.
                 // Si en frames subsiguientes no se detecta nuevo texto, se MANTIENE intacto el campeón ya confirmado.
                 if (detectedChampInSlot != null) {
+                    allyUnpickedTitleEvidence[i] = 0
                     allySlotConfirmedChampions[i] = detectedChampInSlot
                     allySlotNameConfirmed[i] = true
                     allyOcrChampions[i] = detectedChampInSlot
                     slot.champion = detectedChampInSlot
                     slot.confidencePercent = 100
                     slot.isLikelyUnpicked = false
+                } else if (allySlotConfirmedChampions[i] != null) {
+                    val existingChamp = allySlotConfirmedChampions[i]
+                    val unpickedEvidence = AllyDraftReconciler.nextConfirmedUnpickedEvidence(
+                        alreadyConfirmed = true,
+                        freshChampionObserved = reading.champion != null,
+                        stableLaneObserved = detectedRoleInSlot != null && stableTitle,
+                        exhaustiveRead = !quickTitlePass,
+                        previousEvidence = allyUnpickedTitleEvidence[i]
+                    )
+                    allyUnpickedTitleEvidence[i] = unpickedEvidence
+                    if (AllyDraftReconciler.shouldClearConfirmedChampion(unpickedEvidence)) {
+                        // A deliberate unpick is the only per-slot transition
+                        // that can erase a confirmed ally before the session
+                        // reset. One mismatched lane title must never do it.
+                        allySlotConfirmedChampions[i] = null
+                        allySlotNameConfirmed[i] = false
+                        allyOcrChampions[i] = null
+                        slot.champion = null
+                        slot.confidencePercent = 0
+                        slot.isLikelyUnpicked = true
+                        allySlotFilters[i].reset()
+                        allyUnpickedTitleEvidence[i] = 0
+                    } else {
+                        // Mantener el campeón ya confirmado previamente.
+                        allyOcrChampions[i] = existingChamp
+                        slot.champion = existingChamp
+                        slot.confidencePercent = 100
+                        slot.isLikelyUnpicked = false
+                    }
                 } else if (detectedRoleInSlot != null && stableTitle) {
                     // El slot está mostrando el nombre de la línea asignada (ej. "CALLE CENTRAL", "APOYO", "JUNGLA").
-                    // Esto indica de forma concluyente que el jugador AÚN NO ha seleccionado ningún campeón.
+                    // Sin un campeón confirmado, esto indica que sigue vacío.
                     allySlotConfirmedChampions[i] = null
                     allySlotNameConfirmed[i] = false
                     allyOcrChampions[i] = null
                     slot.champion = null
                     slot.confidencePercent = 0
                     slot.isLikelyUnpicked = true
-                } else if (allySlotConfirmedChampions[i] != null && allySlotNameConfirmed[i]) {
-                    // Mantener el campeón ya confirmado previamente
-                    val existingChamp = allySlotConfirmedChampions[i]
-                    allyOcrChampions[i] = existingChamp
-                    slot.champion = existingChamp
-                    slot.confidencePercent = 100
-                    slot.isLikelyUnpicked = false
                 } else {
                     // El slot aún no ha seleccionado ningún campeón
                     allySlotConfirmedChampions[i] = null
@@ -1647,6 +1675,7 @@ object DraftVisionScanner {
                     slot.confidencePercent = 0
                     slot.isLikelyUnpicked = true
                     allySlotFilters[i].reset()
+                    allyUnpickedTitleEvidence[i] = 0
                 }
             }
 
@@ -1683,10 +1712,18 @@ object DraftVisionScanner {
                         allySlotConfirmedChampions[other] = null
                         allyOcrChampions[other] = null
                         allySlotFilters[other].reset()
+                        allyUnpickedTitleEvidence[other] = 0
                     }
                 }
             }
-            var resolvedRoles = AllyDraftReconciler.observedRoles(currentScanFrameOcrLanes, previousLanes)
+            // Once a champion is locked, its lane belongs to that physical
+            // screen row. A partial OCR read of a neighbouring title must not
+            // move an ADC (or any selected ally) into Jungle or another role.
+            var resolvedRoles = AllyDraftReconciler.observedRolesKeepingConfirmedSlots(
+                currentScanFrameOcrLanes,
+                previousLanes,
+                allySlotConfirmedChampions.indices.filter { allySlotConfirmedChampions[it] != null }.toSet()
+            )
 
             // Solo identidad observada y línea del mismo puesto pueden confirmar tu línea.
             if (userSlotIndex != null) {
@@ -1713,9 +1750,11 @@ object DraftVisionScanner {
             // If the current frame has a reliable local-player marker but the
             // lane title was already replaced, the active lane is still tied
             // to that same slot. Remove a stale duplicate before publishing.
-            val roleToPin = if (uIdx != null && userExplicitlyConfirmed) {
-                resolvedRoles[uIdx] ?: currentActiveRole
-            } else null
+            // The configured active role is a recommendation preference, not
+            // evidence for the physical highlighted player row. Using it as a
+            // fallback here used to reassign a detected ADC to Jungle whenever
+            // its lane title had already changed to the champion name.
+            val roleToPin = if (uIdx != null && userExplicitlyConfirmed) resolvedRoles[uIdx] else null
             resolvedRoles = AllyDraftReconciler.pinUserSlotRole(resolvedRoles, uIdx, roleToPin)
             allySlotOcrLaneCache.clear()
             allySlotOcrLaneCache.putAll(resolvedRoles)
