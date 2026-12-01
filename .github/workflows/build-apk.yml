@@ -199,9 +199,10 @@ jobs:
         }
         ls -l "$GITHUB_WORKSPACE/github.keystore"
     - &id005
-      name: Restore Android client configuration from Actions Secrets
+      name: Restore Android client configuration for validation or release
       env:
         COACH_GOOGLE_SERVICES_JSON: ${{ secrets.COACH_GOOGLE_SERVICES_JSON }}
+        COACH_ALLOW_LOCAL_VALIDATION_CONFIG: ${{ github.ref == 'refs/heads/coach-validacion' || github.base_ref == 'coach-validacion' }}
       run: |
         python3 -m unittest discover -s .github/scripts -p test_google_services.py
         python3 .github/scripts/restore-google-services.py
