@@ -26,11 +26,11 @@ class GoogleServicesTests(unittest.TestCase):
     def test_wrong_android_package_is_rejected(self):
         document = self.document('other.app')
         with tempfile.TemporaryDirectory() as root:
-            with self.assertRaisesRegex(ValueError, 'com.Coach'):
+            with self.assertRaisesRegex(ValueError, 'com.wrcoach'):
                 config.restore(Path(root), {'COACH_GOOGLE_SERVICES_JSON': json.dumps(document)})
 
     def test_valid_secret_restores_private_local_file(self):
-        document = self.document('com.Coach')
+        document = self.document('com.wrcoach')
         with tempfile.TemporaryDirectory() as root:
             target = config.restore(Path(root), {'COACH_GOOGLE_SERVICES_JSON': json.dumps(document)})
             self.assertEqual(document, json.loads(target.read_text()))

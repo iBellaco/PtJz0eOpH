@@ -11,7 +11,7 @@ report.mkdir(parents=True, exist_ok=True)
 
 def identity(label):
     result = subprocess.run(['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
-        'com.example.DeviceIdentityInstalledTest', 'com.Coach.test/androidx.test.runner.AndroidJUnitRunner'],
+        'com.example.DeviceIdentityInstalledTest', 'com.wrcoach.test/androidx.test.runner.AndroidJUnitRunner'],
         capture_output=True, text=True, timeout=60)
     (report / f'device-identity-{label}.txt').write_text(result.stdout + result.stderr)
     assert result.returncode == 0 and 'OK (1 test)' in result.stdout, result.stdout[-3000:]
@@ -20,7 +20,7 @@ def identity(label):
     return values[-1]
 
 before = identity('before')
-subprocess.run(['adb', 'uninstall', 'com.Coach'], check=True, timeout=60)
+subprocess.run(['adb', 'uninstall', 'com.wrcoach'], check=True, timeout=60)
 subprocess.run(['adb', 'install', str(apk)], check=True, timeout=60)
 subprocess.run(['adb', 'install', '-r', str(test_apk)], check=True, timeout=60)
 after = identity('after')

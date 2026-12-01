@@ -20,7 +20,7 @@ subprocess.run(['adb', 'install', '-r', str(apk)], check=True, timeout=60)
 subprocess.run(['adb', 'install', '-r', 'app/build/outputs/apk/androidTest/release/app-release-androidTest.apk'], check=True, timeout=60)
 result = subprocess.run(['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
                          'com.example.NativeOcrPackagingTest',
-                         'com.Coach.test/androidx.test.runner.AndroidJUnitRunner'],
+                         'com.wrcoach.test/androidx.test.runner.AndroidJUnitRunner'],
                         text=True, capture_output=True, timeout=90)
 (report / 'native-ocr-instrumentation.txt').write_text(result.stdout + result.stderr)
 (report / 'native-ocr-crash-logcat.txt').write_text(subprocess.check_output(['adb', 'logcat', '-d', '-b', 'crash'], text=True, timeout=30))

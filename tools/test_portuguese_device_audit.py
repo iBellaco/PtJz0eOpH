@@ -10,7 +10,7 @@ source = ast.parse(Path(__file__).with_name('audit-portuguese-device.py').read_t
 functions = ast.Module(body=[n for n in source.body if isinstance(n, ast.FunctionDef) and n.name in
     ('app_nodes', 'app_has_rendered_content', 'is_channel_name', 'is_announcement_body', 'ui_text_candidates', 'node_bounds',
      'onboarding_fallback_point', 'finish_onboarding', 'extract_kotlin_regex_pattern')], type_ignores=[])
-namespace = {'ET': ET, 'APP': 'com.Coach', 're': __import__('re'), 'json': json}
+namespace = {'ET': ET, 'APP': 'com.wrcoach', 're': __import__('re'), 'json': json}
 exec(compile(functions, 'audit-portuguese-device.py', 'exec'), namespace)
 candidates = namespace['ui_text_candidates']
 
@@ -30,7 +30,7 @@ class DeviceTextAuditTest(unittest.TestCase):
 
     def test_identical_spanish_word_elsewhere_is_still_checked(self):
         self.assertEqual(['hola'], candidates([
-            {'resource-id': 'com.Coach:id/streamer_channel_name', 'text': 'hola'},
+            {'resource-id': 'com.wrcoach:id/streamer_channel_name', 'text': 'hola'},
             {'resource-id': 'other_label', 'text': 'hola'}]))
 
     def test_an_untagged_or_similarly_named_label_is_not_exempt(self):
@@ -52,7 +52,7 @@ class DeviceTextAuditTest(unittest.TestCase):
         self.assertEqual(['mensaje en español', 'etiqueta en español'], candidates(nodes[2:]))
 
     def test_only_application_nodes_enter_the_audit(self):
-        xml = '<hierarchy><node package="com.Coach" text="Início"/><node package="android" text="Español"/></hierarchy>'
+        xml = '<hierarchy><node package="com.wrcoach" text="Início"/><node package="android" text="Español"/></hierarchy>'
         self.assertEqual(['Início'], candidates(namespace['app_nodes'](xml)))
 
     def test_launcher_hierarchy_is_not_treated_as_rendered_coach(self):
@@ -60,8 +60,8 @@ class DeviceTextAuditTest(unittest.TestCase):
         self.assertFalse(namespace['app_has_rendered_content'](xml))
 
     def test_coach_root_without_text_waits_for_the_first_rendered_surface(self):
-        empty = '<hierarchy><node package="com.Coach" text="" content-desc=""/></hierarchy>'
-        ready = '<hierarchy><node package="com.Coach" text="Escolha seu idioma"/></hierarchy>'
+        empty = '<hierarchy><node package="com.wrcoach" text="" content-desc=""/></hierarchy>'
+        ready = '<hierarchy><node package="com.wrcoach" text="Escolha seu idioma"/></hierarchy>'
         self.assertFalse(namespace['app_has_rendered_content'](empty))
         self.assertTrue(namespace['app_has_rendered_content'](ready))
 

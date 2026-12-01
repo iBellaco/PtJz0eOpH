@@ -65,9 +65,9 @@ def prepare_installed_runner(run=subprocess.run, pause=time.sleep):
     """Start every installed suite from the APKs being audited, not stale state."""
     for apk in APKS:
         run(['adb', 'install', '-r', apk], check=True, timeout=60)
-    for package in ('com.Coach', 'com.Coach.test'):
+    for package in ('com.wrcoach', 'com.wrcoach.test'):
         run(['adb', 'shell', 'am', 'force-stop', package], check=False, timeout=20)
-    run(['adb', 'shell', 'pm', 'grant', 'com.Coach',
+    run(['adb', 'shell', 'pm', 'grant', 'com.wrcoach',
          'android.permission.POST_NOTIFICATIONS'], check=True, timeout=20)
     pause(1)
 
@@ -81,7 +81,7 @@ def main():
     report.mkdir(parents=True, exist_ok=True)
     prepare_installed_runner()
     command = ['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
-        selector, 'com.Coach.test/androidx.test.runner.AndroidJUnitRunner']
+        selector, 'com.wrcoach.test/androidx.test.runner.AndroidJUnitRunner']
     output_name = 'draft-vi-instrumentation.txt' if args.vi_only else 'draft-rival-name-instrumentation.txt'
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=1200)
