@@ -13,7 +13,7 @@ if MODE not in ("both", "pt", "es"):
 CURRENT_LANGUAGE = "pt"
 OUT = Path("app/build/reports/spanish-device" if MODE == "es" else "app/build/reports/portuguese-device")
 OUT.mkdir(parents=True, exist_ok=True)
-APP = "com.Coach"
+APP = "com.wrcoach"
 source = Path("app/src/test/java/com/example/SpanishUiResidue.kt").read_text()
 
 
@@ -209,7 +209,15 @@ def onboarding_fallback_point(nodes, width, height):
 
 
 def tap(label, scrolling=0, scroll_direction="down", attempts=20, fallback=None):
-    labels = (label,) if isinstance(label, str) else tuple(label)
+    requested_labels = (label,) if isinstance(label, str) else tuple(label)
+    # Android's Portuguese accessibility label is plural in the installed APK,
+    # while older builds exposed the singular translation. Accept both forms
+    # so this audit validates the information control instead of a stale label.
+    labels = tuple(dict.fromkeys(
+        candidate
+        for requested in requested_labels
+        for candidate in (("Informação", "Informações") if requested == "Informação" else (requested,))
+    ))
     # Keep looking while the activity is settling after install/launch.
     nodes = []
     for attempt in range(max(attempts, scrolling + 1)):

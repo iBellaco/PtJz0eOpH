@@ -229,6 +229,12 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
     val currentRankBorder by SubscriptionManager.currentRankBorder.collectAsState()
     val hasImageFrame = currentRankBorder.isNotBlank() && currentRankBorder.uppercase(java.util.Locale.ROOT) !in setOf("NONE", "DEFAULT")
     val hasRoleFrame = userRole in listOf("admin", "moderador", "creador", "creador_lvl2", "creador_lvl3", "creador_lvl4", "creador_lvl5", "streamer") || secondaryRole.isNotBlank() || hasImageFrame
+    var hubAccess by remember { mutableStateOf(com.example.data.OverlayAccessSnapshot()) }
+    DisposableEffect(Unit) {
+        val registration = com.example.data.OverlayAccessPolicy.observeHubAccess { access -> hubAccess = access }
+        onDispose { registration.remove() }
+    }
+    val isAdminUser = com.example.model.RolePanelAccess.isAdministrator(userRole, adminClaim)
     var showAvatarDialog by remember { mutableStateOf(false) }
     var showPlansDialog by remember { mutableStateOf(false) }
     var showHistoryDialog by remember { mutableStateOf(false) }
@@ -260,7 +266,9 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
             onDismiss = { showAvatarDialog = false },
             onOpenPremiumPlans = {
                 showAvatarDialog = false
-                showPlansDialog = true
+                if (hubAccess.featureEnabled(com.example.data.HubFeature.PLANS, isAdminUser)) {
+                    showPlansDialog = true
+                }
             }
         )
     }
@@ -481,7 +489,6 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                 )
             }
 
-            val isAdminUser = com.example.model.RolePanelAccess.isAdministrator(userRole, adminClaim)
             var showPurchaseHistoryDialog by remember { mutableStateOf(false) }
             var showVerifiedInfoDialog by remember { mutableStateOf(false) }
 
@@ -906,78 +913,82 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
             Spacer(modifier = Modifier.height(10.dp))
 
             Column(Modifier.fillMaxWidth().testTag("profile_actions"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Animated button for Plans
-            com.example.ui.components.HextechAnimatedButton(
-                onClick = { showPlansDialog = true },
-                backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(
-                        activeTheme.primary.copy(alpha = 0.22f),
-                        activeTheme.secondary.copy(alpha = 0.22f)
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.PLANS, isAdminUser)) {
+                // Animated button for Plans
+                com.example.ui.components.HextechAnimatedButton(
+                    onClick = { showPlansDialog = true },
+                    backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(
+                            activeTheme.primary.copy(alpha = 0.22f),
+                            activeTheme.secondary.copy(alpha = 0.22f)
+                        )
+                    ),
+                    borderColor = activeTheme.primary,
+                    glowColor = activeTheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    enableShimmer = true,
+                    enablePulse = true
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocalActivity,
+                        contentDescription = null,
+                        tint = activeTheme.primary,
+                        modifier = Modifier.size(18.dp)
                     )
-                ),
-                borderColor = activeTheme.primary,
-                glowColor = activeTheme.primary,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(10.dp),
-                enableShimmer = true,
-                enablePulse = true
-            ) {
-                Icon(
-                    imageVector = Icons.Default.LocalActivity,
-                    contentDescription = null,
-                    tint = activeTheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = com.example.util.tr(if (isPremium) tr("Planes / Pase") else tr("Ver Planes Pro")),
-                    modifier = Modifier.weight(1f, fill = false),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    color = activeTheme.primary,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
-                    fontSize = 13.sp,
-                    maxLines = 1
-                )
-                Spacer(Modifier.width(8.dp))
-                com.example.ui.components.PanelNotificationBadge(notifications.count(com.example.data.NotificationPanel.PLANS), com.example.data.NotificationPanel.PLANS)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = com.example.util.tr(if (isPremium) tr("Planes / Pase") else tr("Ver Planes Pro")),
+                        modifier = Modifier.weight(1f, fill = false),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        color = activeTheme.primary,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                        fontSize = 13.sp,
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    com.example.ui.components.PanelNotificationBadge(notifications.count(com.example.data.NotificationPanel.PLANS), com.example.data.NotificationPanel.PLANS)
+                }
             }
 
             // Botón Creador (Panel de Usuario)
-            com.example.ui.components.HextechAnimatedButton(
-                onClick = {
-                    showAdminCreatorDialog = true
-                },
-                backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(HextechGold, Color(0xFFD4AF37))
-                ),
-                borderColor = HextechCyan,
-                glowColor = HextechGold,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(10.dp),
-                enableShimmer = true,
-                enablePulse = true
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Build,
-                    contentDescription = null,
-                    tint = HextechDarkBg,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = tr("Creador"),
-                    modifier = Modifier.weight(1f, fill = false),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    color = HextechDarkBg,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-                Spacer(Modifier.width(8.dp))
-                com.example.ui.components.PanelNotificationBadge(notifications.count(com.example.data.NotificationPanel.CREATOR), com.example.data.NotificationPanel.CREATOR)
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.CREATOR_PANEL, isAdminUser)) {
+                com.example.ui.components.HextechAnimatedButton(
+                    onClick = {
+                        showAdminCreatorDialog = true
+                    },
+                    backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(HextechGold, Color(0xFFD4AF37))
+                    ),
+                    borderColor = HextechCyan,
+                    glowColor = HextechGold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    enableShimmer = true,
+                    enablePulse = true
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Build,
+                        contentDescription = null,
+                        tint = HextechDarkBg,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = tr("Creador"),
+                        modifier = Modifier.weight(1f, fill = false),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        color = HextechDarkBg,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    com.example.ui.components.PanelNotificationBadge(notifications.count(com.example.data.NotificationPanel.CREATOR), com.example.data.NotificationPanel.CREATOR)
+                }
             }
 
             if (showHistoryDialog) {
@@ -988,7 +999,8 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                 )
             }
 
-            if (com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.STREAMER, userRole, secondaryRole, adminClaim)) {
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.STREAMER_PANEL, isAdminUser) &&
+                com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.STREAMER, userRole, secondaryRole, adminClaim)) {
                 com.example.ui.components.HextechAnimatedButton(
                     onClick = { showStreamerPanel = true },
                     backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF7C3AED), Color(0xFF4C1D95))),
@@ -1038,7 +1050,8 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                 }
 
             }
-            if (com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.MODERATION, userRole, secondaryRole, adminClaim)) {
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.SUPPORT_MODERATION, isAdminUser) &&
+                com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.MODERATION, userRole, secondaryRole, adminClaim)) {
                 // Panel de Soporte y Moderación Exclusivo de Moderadores
                 com.example.ui.components.HextechAnimatedButton(
                     onClick = { showModeratorDashboard = true },
@@ -1072,7 +1085,8 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                 }
             }
 
-            if (com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.SPONSOR, userRole, secondaryRole, adminClaim)) {
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.SPONSOR_PANEL, isAdminUser) &&
+                com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.SPONSOR, userRole, secondaryRole, adminClaim)) {
                 com.example.ui.components.HextechAnimatedButton(
                     onClick = { showSponsorPanel = true },
                     backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(
@@ -1095,7 +1109,8 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                 }
             }
 
-            com.example.ui.components.AccountDeletionCard(
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.ACCOUNT_DELETION, isAdminUser)) {
+                com.example.ui.components.AccountDeletionCard(
                 email = effectiveEmail,
                 submit = { com.example.data.AccountDeletionRepository.request(it) },
                 onScheduled = { deadline ->
@@ -1107,16 +1122,19 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     Toast.makeText(context, resources.getString(com.example.R.string.account_delete_scheduled, date), Toast.LENGTH_LONG).show()
                     onSignOut()
                 }
-            )
+                )
+            }
 
-            Button(
-                onClick = { showSignOutConfirm = true },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DangerRed.copy(alpha = 0.9f))
-            ) {
-                Icon(Icons.Default.ExitToApp, contentDescription = null, tint = Color.White)
-                Spacer(Modifier.width(8.dp))
-                Text(tr("Cerrar Sesión"), color = Color.White, fontWeight = FontWeight.Bold)
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.SIGN_OUT, isAdminUser)) {
+                Button(
+                    onClick = { showSignOutConfirm = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = DangerRed.copy(alpha = 0.9f))
+                ) {
+                    Icon(Icons.Default.ExitToApp, contentDescription = null, tint = Color.White)
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Cerrar Sesión"), color = Color.White, fontWeight = FontWeight.Bold)
+                }
             }
             }
         }

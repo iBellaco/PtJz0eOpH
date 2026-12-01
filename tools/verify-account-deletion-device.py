@@ -13,17 +13,17 @@ if attempt:
 report.mkdir(parents=True, exist_ok=True)
 for apk in ('app/build/outputs/apk/release/app-release.apk', 'app/build/outputs/apk/androidTest/release/app-release-androidTest.apk'):
     subprocess.run(['adb', 'install', '-r', apk], check=True, timeout=60)
-subprocess.run(['adb', 'shell', 'pm', 'grant', 'com.Coach', 'android.permission.POST_NOTIFICATIONS'], check=True, timeout=20)
+subprocess.run(['adb', 'shell', 'pm', 'grant', 'com.wrcoach', 'android.permission.POST_NOTIFICATIONS'], check=True, timeout=20)
 subprocess.run(['adb', 'logcat', '-c'], check=True, timeout=20)
 result = subprocess.run(['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
-    'com.example.AccountDeletionInstalledTest', 'com.Coach.test/androidx.test.runner.AndroidJUnitRunner'],
+    'com.example.AccountDeletionInstalledTest', 'com.wrcoach.test/androidx.test.runner.AndroidJUnitRunner'],
     capture_output=True, text=True, timeout=240)
 (report / 'instrumentation.txt').write_text(result.stdout + result.stderr)
 crashes = subprocess.check_output(['adb', 'logcat', '-d', '-b', 'crash'], text=True, timeout=30)
 (report / 'crash-logcat.txt').write_text(crashes)
 # Pull partial screenshots and semantic diagnostics before raising an assertion.
 # A failed test must not discard the evidence needed to identify its control.
-evidence = subprocess.run(['adb', 'pull', '/sdcard/Android/data/com.Coach/files/coach-account-deletion-audit/.',
+evidence = subprocess.run(['adb', 'pull', '/sdcard/Android/data/com.wrcoach/files/coach-account-deletion-audit/.',
     str(report)], capture_output=True, text=True, timeout=30)
 (report / 'evidence-pull.txt').write_text(evidence.stdout + evidence.stderr)
 assert result.returncode == 0 and 'OK (5 tests)' in result.stdout, result.stdout[-7000:]

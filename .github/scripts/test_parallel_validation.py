@@ -84,8 +84,12 @@ class ParallelValidationTest(unittest.TestCase):
         self.assertEqual(core, self.jobs['rendered-audit']['steps'][:5])
         self.assertEqual([
             'Checkout repository', 'Set up Java 21', 'Prepare environment files',
-            'Set up Gradle 9.3.1', 'Restore Android client configuration from Actions Secrets',
+            'Set up Gradle 9.3.1', 'Restore Android client configuration for validation or release',
         ], [step['name'] for step in core])
+
+    def test_native_sequence_keeps_all_measured_shards_visible_to_the_matrix(self):
+        self.assertNotIn('outputs', self.jobs['build-apk'])
+        self.assertEqual(list(range(10)), self.jobs['native-name-sequence']['strategy']['matrix']['shard'])
 
     def test_lint_and_unfiltered_unit_suite_remain_in_core(self):
         lint = self.step('core-tests', 'Check Android lint')

@@ -37,7 +37,7 @@ class MetaControlsLayoutTest {
         val grid = compose.onNodeWithTag("admin_action_grid").fetchSemanticsNode().boundsInRoot
         val tags = listOf("open_user_directory", "open_admin_support", "open_admin_sponsor_panel",
             "open_admin_moderation", "open_admin_broadcast", "open_admin_notice", "open_admin_cpm",
-            "open_admin_database", "open_moderator_activity")
+            "open_admin_database", "open_moderator_activity", "open_admin_hub_access")
         val positions = tags.map { tag ->
             compose.onNodeWithTag(tag).assertIsDisplayed()
             compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.also {

@@ -158,7 +158,7 @@ jobs:
               'project_info': {'project_number': '1234567890', 'project_id': 'coach-fix-error-local'},
               'client': [{'client_info': {
                   'mobilesdk_app_id': '1:1234567890:android:0000000000000000',
-                  'android_client_info': {'package_name': 'com.Coach'}},
+                  'android_client_info': {'package_name': 'com.wrcoach'}},
                   'api_key': [{'current_key': 'local-targeted-ocr-test-only'}]}],
               'configuration_version': '1'
           }) + '\n')
@@ -326,7 +326,7 @@ jobs:
               'project_info': {'project_number': '1234567890', 'project_id': 'coach-fix-error-local'},
               'client': [{'client_info': {
                   'mobilesdk_app_id': '1:1234567890:android:0000000000000000',
-                  'android_client_info': {'package_name': 'com.Coach'}},
+                  'android_client_info': {'package_name': 'com.wrcoach'}},
                   'api_key': [{'current_key': 'local-targeted-ocr-test-only'}]}],
               'configuration_version': '1'
           }) + '\n')
@@ -530,7 +530,7 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/release/app-release.apk
             adb install -r app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
-            adb shell pm grant com.Coach android.permission.POST_NOTIFICATIONS
+            adb shell pm grant com.wrcoach android.permission.POST_NOTIFICATIONS
             python3 tools/verify-draft-rival-names-device.py --vi-only
             python3 tools/verify-draft-sequence-device.py
       - name: Conservar resultados de Vi en release

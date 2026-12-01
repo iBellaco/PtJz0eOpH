@@ -175,7 +175,11 @@ fun MainDraftingScreen(
     autofillRole: LaneRole,
     onAutofillRoleChange: (LaneRole) -> Unit,
     currentLanguage: String = "es",
-    onLanguageChange: (String) -> Unit = {}
+    onLanguageChange: (String) -> Unit = {},
+    themeCustomizationEnabled: Boolean = true,
+    infoEnabled: Boolean = true,
+    userNavigationEnabled: Boolean = true,
+    onNavigateToRegister: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val infoButtonTransition = rememberInfiniteTransition(label = "infoButtonPulse")
@@ -330,17 +334,19 @@ fun MainDraftingScreen(
 
     val toggleAssistant: () -> Unit = {
         if (activationPolicyLoaded && activationButtonEnabled && !serviceStartPending) {
-        com.example.ui.components.NoticeMediaUtils.pauseAndMuteAll()
-        if (isAssistantActive) {
-            SystemPermissionHelper.stopFloatingService(context)
-            isAssistantActive = false
-        } else {
-            if (!SystemPermissionHelper.hasOverlayPermission(context)) {
-                showPermissionDialog = true
+            com.example.ui.components.NoticeMediaUtils.pauseAndMuteAll()
+            if (isAssistantActive) {
+                SystemPermissionHelper.stopFloatingService(context)
+                isAssistantActive = false
             } else {
-                showCaptureDisclosure = true
+                if (!com.example.util.AuthManager.isUserSignedIn()) {
+                    onNavigateToRegister?.invoke() ?: onNavigateToLogin()
+                } else if (!SystemPermissionHelper.hasOverlayPermission(context)) {
+                    showPermissionDialog = true
+                } else {
+                    showCaptureDisclosure = true
+                }
             }
-        }
         }
     }
 
@@ -392,51 +398,55 @@ fun MainDraftingScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(start = 6.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .drawBehind {
-                                        drawCircle(
-                                            color = HextechGold.copy(alpha = 0.12f + infoButtonGlow * 0.14f),
-                                            radius = size.minDimension * (0.42f + infoButtonGlow * 0.08f)
-                                        )
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                IconButton(
-                                    onClick = onNavigateToInfo,
+                            if (infoEnabled) {
+                                Box(
                                     modifier = Modifier
-                                        .graphicsLayer {
-                                            scaleX = infoButtonScale
-                                            scaleY = infoButtonScale
-                                        }
-                                        .clip(CircleShape)
-                                        .background(HextechSurface)
-                                        .border(1.dp, HextechGold.copy(alpha = infoButtonAlpha), CircleShape)
-                                        .size(38.dp)
-                                        .testTag("nav_info_button")
+                                        .size(48.dp)
+                                        .drawBehind {
+                                            drawCircle(
+                                                color = HextechGold.copy(alpha = 0.12f + infoButtonGlow * 0.14f),
+                                                radius = size.minDimension * (0.42f + infoButtonGlow * 0.08f)
+                                            )
+                                        },
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Info,
-                                        contentDescription = tr("Información"),
-                                        tint = HextechGold,
-                                        modifier = Modifier.size(20.dp)
-                                    )
+                                    IconButton(
+                                        onClick = onNavigateToInfo,
+                                        modifier = Modifier
+                                            .graphicsLayer {
+                                                scaleX = infoButtonScale
+                                                scaleY = infoButtonScale
+                                            }
+                                            .clip(CircleShape)
+                                            .background(HextechSurface)
+                                            .border(1.dp, HextechGold.copy(alpha = infoButtonAlpha), CircleShape)
+                                            .size(38.dp)
+                                            .testTag("nav_info_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Info,
+                                            contentDescription = tr("Información"),
+                                            tint = HextechGold,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
                             }
 
-                            Spacer(modifier = Modifier.width(6.dp))
+                            if (infoEnabled && themeCustomizationEnabled) Spacer(modifier = Modifier.width(6.dp))
 
-                            IconButton(
-                                onClick = { showThemeDialog = true },
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(HextechSurface)
-                                    .border(1.dp, HextechGold.copy(alpha = 0.6f), CircleShape)
-                                    .size(38.dp)
-                                    .testTag("nav_theme_button")
-                            ) {
-                                Text(com.example.util.tr("🎨"), fontSize = 18.sp)
+                            if (themeCustomizationEnabled) {
+                                IconButton(
+                                    onClick = { showThemeDialog = true },
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(HextechSurface)
+                                        .border(1.dp, HextechGold.copy(alpha = 0.6f), CircleShape)
+                                        .size(38.dp)
+                                        .testTag("nav_theme_button")
+                                ) {
+                                    Text(com.example.util.tr("🎨"), fontSize = 18.sp)
+                                }
                             }
                         }
                     },
@@ -456,7 +466,7 @@ fun MainDraftingScreen(
 
                         // User Avatar Profile button
                         val authUser = com.example.util.AuthManager.getAuth()?.currentUser
-                        if (authUser != null && !com.example.util.AuthManager.isGuestOrUnauthenticated(authUser)) {
+                        if (userNavigationEnabled && authUser != null && !com.example.util.AuthManager.isGuestOrUnauthenticated(authUser)) {
                             IconButton(
                                 onClick = onNavigateToLogin,
                                 modifier = Modifier
@@ -896,7 +906,7 @@ fun MainDraftingScreen(
                 confirmButton = {
                     Button(onClick = {
                         showCaptureDisclosure = false
-                        if (activationPolicyLoaded && activationButtonEnabled) {
+                        if (activationPolicyLoaded && activationButtonEnabled && com.example.util.AuthManager.isUserSignedIn()) {
                             try {
                                 val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                                 // Android 14+ permite capturar una aplicación o toda la pantalla.
@@ -905,6 +915,9 @@ fun MainDraftingScreen(
                                 com.example.util.AppLogger.e("MainDraftingScreen", "No se pudo pedir captura", e)
                                 Toast.makeText(context, com.example.R.string.overlay_activation_start_failed, Toast.LENGTH_LONG).show()
                             }
+                        } else if (!com.example.util.AuthManager.isUserSignedIn()) {
+                            showCaptureDisclosure = false
+                            onNavigateToRegister?.invoke() ?: onNavigateToLogin()
                         }
                     }, enabled = activationPolicyLoaded && activationButtonEnabled,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("capture_disclosure_continue")) {

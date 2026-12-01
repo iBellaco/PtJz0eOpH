@@ -21,7 +21,7 @@ def main():
         result = subprocess.run(
             ['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
              'com.example.DraftRivalNameInstalledTest#' + method,
-             'com.Coach.test/androidx.test.runner.AndroidJUnitRunner'],
+             'com.wrcoach.test/androidx.test.runner.AndroidJUnitRunner'],
             capture_output=True, text=True, timeout=900)
         print(result.stdout + result.stderr, flush=True)
         if result.returncode != 0 or 'OK (1 test)' not in result.stdout:

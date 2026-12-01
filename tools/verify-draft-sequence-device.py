@@ -54,7 +54,7 @@ def main():
                '-e', 'sequencePreflight', 'true' if preflight else 'false']
     if targets:
         command += ['-e', 'sequenceTargets', ','.join(sorted(targets))]
-    command += ['com.Coach.test/androidx.test.runner.AndroidJUnitRunner']
+    command += ['com.wrcoach.test/androidx.test.runner.AndroidJUnitRunner']
     # Keep the process budget independent from the workflow timeout. A cold
     # emulator plus ML Kit can make one full shard exceed the old 55-minute
     # limit before it writes its evidence. The workflow supplies 4200 seconds
@@ -68,7 +68,7 @@ def main():
                   instrumentationPassed=code == 0 and 'OK (1 test)' in output and 'FAILURES' not in output)
     (directory / f'sequence-{label}.json').write_text(json.dumps(report, ensure_ascii=False, indent=2))
     remote = 'scanner-sequence-preflight' if preflight else 'scanner-sequence-audit'
-    subprocess.run(['adb', 'pull', f'/sdcard/Android/data/com.Coach/files/{remote}/',
+    subprocess.run(['adb', 'pull', f'/sdcard/Android/data/com.wrcoach/files/{remote}/',
                     str(directory / 'images')], capture_output=True, timeout=120)
     assert {case['id'] for case in cases} == expected and len(cases) == len(expected), 'No se completaron todos los casos'
     assert code == 0 and 'OK (1 test)' in output and 'FAILURES' not in output, output[-12000:]

@@ -31,4 +31,20 @@ class OverlayAccessSnapshotTest {
         assertTrue(snapshot.activationButtonEnabled)
         assertFalse(snapshot.hubButtonsVisibleFor("user-1"))
     }
+
+    @Test fun hubFeatureSwitchesHideOnlyTheSelectedControlsAndAdminsCanRestoreThem() {
+        val snapshot = OverlayAccessSnapshot(
+            themeCustomizationEnabled = false,
+            selectionEnabled = false,
+            creatorPanelEnabled = false,
+            signOutEnabled = false
+        )
+        assertFalse(snapshot.featureEnabled(HubFeature.THEME_CUSTOMIZATION))
+        assertFalse(snapshot.featureEnabled(HubFeature.SELECTION))
+        assertFalse(snapshot.featureEnabled(HubFeature.CREATOR_PANEL))
+        assertFalse(snapshot.featureEnabled(HubFeature.SIGN_OUT))
+        assertTrue(snapshot.featureEnabled(HubFeature.INFORMATION))
+        assertTrue(snapshot.featureEnabled(HubFeature.INFORMATION, isAdministrator = true))
+        assertTrue(snapshot.featureEnabled(HubFeature.SIGN_OUT, isAdministrator = true))
+    }
 }

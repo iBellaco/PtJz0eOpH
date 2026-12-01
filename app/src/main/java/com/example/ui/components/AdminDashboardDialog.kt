@@ -150,6 +150,7 @@ fun AdminDashboardDialog(
     var showDatabaseConsumptionDialog by remember { mutableStateOf(false) }
     var showModeratorActivityDialog by remember { mutableStateOf(false) }
     var showSponsorPanelDialog by remember { mutableStateOf(false) }
+    var showHubAccessDialog by remember { mutableStateOf(false) }
     var showModeratorRequestsDialog by remember { mutableStateOf(false) }
     val adminNotificationSummary = userPanelNotificationSummary()
     val pendingModeratorRequestsCount = adminNotificationSummary.count(com.example.data.NotificationPanel.ADMINISTRATION)
@@ -209,6 +210,10 @@ fun AdminDashboardDialog(
         SponsorCpmPanelDialog(onDismiss = { showSponsorPanelDialog = false })
     }
 
+    if (showHubAccessDialog) {
+        AdminOverlayAccessDialog(onDismiss = { showHubAccessDialog = false })
+    }
+
     Dialog(
         onDismissRequest = {
             when {
@@ -220,6 +225,7 @@ fun AdminDashboardDialog(
                 showDatabaseConsumptionDialog -> showDatabaseConsumptionDialog = false
                 showModeratorActivityDialog -> showModeratorActivityDialog = false
                 showSponsorPanelDialog -> showSponsorPanelDialog = false
+                showHubAccessDialog -> showHubAccessDialog = false
                 showModeratorRequestsDialog -> showModeratorRequestsDialog = false
                 else -> onDismiss()
             }
@@ -237,6 +243,7 @@ fun AdminDashboardDialog(
                 showNoticeConfigDialog -> showNoticeConfigDialog = false
                 showCpmAnalyticsDialog -> showCpmAnalyticsDialog = false
                 showDatabaseConsumptionDialog -> showDatabaseConsumptionDialog = false
+                showHubAccessDialog -> showHubAccessDialog = false
                 showSponsorPanelDialog -> showSponsorPanelDialog = false
                 showModeratorRequestsDialog -> showModeratorRequestsDialog = false
                 else -> onDismiss()
@@ -265,6 +272,7 @@ fun AdminDashboardDialog(
                     onOpenDatabaseConsumption = { showDatabaseConsumptionDialog = true },
                     onOpenModeratorActivity = { showModeratorActivityDialog = true },
                     onOpenSponsorPanel = { showSponsorPanelDialog = true },
+                    onOpenHubAccess = { showHubAccessDialog = true },
                     isFullAdmin = isAdmin
                 )
 
@@ -413,6 +421,7 @@ internal fun AdminDashboardHeader(
     onOpenDatabaseConsumption: () -> Unit = {},
     onOpenModeratorActivity: () -> Unit = {},
     onOpenSponsorPanel: () -> Unit = {},
+    onOpenHubAccess: () -> Unit = {},
     isFullAdmin: Boolean = true
 ) {
     Surface(
@@ -504,6 +513,12 @@ internal fun AdminDashboardHeader(
                     modifier = Modifier.heightIn(min = 48.dp).testTag("open_admin_sponsor_panel"),
                     colors = ButtonDefaults.buttonColors(containerColor = HextechGold.copy(alpha = 0.2f))) {
                     Text(tr("Patrocinio"), color = HextechGold, fontSize = 12.sp)
+                }
+                if (isFullAdmin) AnimatedAdminActionButton(onClick = onOpenHubAccess,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("open_admin_hub_access"),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechCyan.copy(alpha = 0.2f))) {
+                    Icon(Icons.Default.Tune, null, tint = HextechCyan, modifier = Modifier.size(16.dp))
+                    Text(tr("Acceso Hub"), color = HextechCyan, fontSize = 12.sp)
                 }
                 // Botón Moderación (Peticiones de Moderadores con badge de notificación)
                 Box {

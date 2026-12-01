@@ -95,9 +95,9 @@ class DraftRivalDeviceTest(unittest.TestCase):
         self.assertEqual([
             call(['adb', 'install', '-r', device.APKS[0]], check=True, timeout=60),
             call(['adb', 'install', '-r', device.APKS[1]], check=True, timeout=60),
-            call(['adb', 'shell', 'am', 'force-stop', 'com.Coach'], check=False, timeout=20),
-            call(['adb', 'shell', 'am', 'force-stop', 'com.Coach.test'], check=False, timeout=20),
-            call(['adb', 'shell', 'pm', 'grant', 'com.Coach',
+            call(['adb', 'shell', 'am', 'force-stop', 'com.wrcoach'], check=False, timeout=20),
+            call(['adb', 'shell', 'am', 'force-stop', 'com.wrcoach.test'], check=False, timeout=20),
+            call(['adb', 'shell', 'pm', 'grant', 'com.wrcoach',
                   'android.permission.POST_NOTIFICATIONS'], check=True, timeout=20),
         ], run.call_args_list)
         pause.assert_called_once_with(1)
