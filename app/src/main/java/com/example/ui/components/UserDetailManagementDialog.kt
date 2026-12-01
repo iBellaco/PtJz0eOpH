@@ -91,8 +91,20 @@ fun UserDetailManagementDialog(
             ).used.toString()
         )
     }
+    // The selected user map is the panel's authoritative record for section
+    // visibility. The live listener may briefly replay a cached role from a
+    // previous session while the admin dialog is opening; using that transient
+    // value to remove the editor made the Premium controls disappear from the
+    // managed free account. Server-side actions still validate the current role.
+    var premiumManagementVisible by remember(uid) {
+        mutableStateOf(
+            (user["role"] as? String)?.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") &&
+                user["admin"] != true
+        )
+    }
     var savingEvidenceLimits by remember(uid) { mutableStateOf(false) }
     LaunchedEffect(user) {
+        currentRole = user["role"] as? String ?: currentRole
         currentSecondaryRole = (user["secondaryRole"] as? String).orEmpty()
         currentRankBorder = (user["rankBorder"] as? String).orEmpty().ifBlank { "NONE" }
         currentBlueEssence = (user["blueEssence"] as? Number)?.toLong() ?: currentBlueEssence
@@ -109,6 +121,9 @@ fun UserDetailManagementDialog(
             com.example.data.EvidenceSubmissionQuota.Channel.DIAGNOSTIC,
             user
         ).used.toString()
+        premiumManagementVisible =
+            (user["role"] as? String)?.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") &&
+                user["admin"] != true
     }
     DisposableEffect(uid) {
         val listener = if (uid.isNotBlank()) FirebaseFirestore.getInstance().collection("users").document(uid)
@@ -116,7 +131,6 @@ fun UserDetailManagementDialog(
                 if (error == null && snapshot != null && snapshot.exists()) {
                     currentBlueEssence = snapshot.getLong("blueEssence") ?: 0L
                     currentOrangeEssence = snapshot.getLong("orangeEssence") ?: 0L
-                    snapshot.getString("role")?.let { currentRole = it }
                     snapshot.getString("secondaryRole")?.let { currentSecondaryRole = it }
                     snapshot.getString("rankBorder")?.let { currentRankBorder = it }
                     snapshot.getBoolean("banned")?.let { currentBanned = it }
@@ -189,10 +203,12 @@ fun UserDetailManagementDialog(
         currentSecondaryRole = (updated["secondaryRole"] as? String).orEmpty()
         currentPremiumUntil = com.example.model.PremiumAccessPolicy.deadline(updated["premiumUntil"])
         currentPremiumPlan = (updated["subscriptionPlan"] as? String).orEmpty()
+        premiumManagementVisible = currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") &&
+            user["admin"] != true
         onUserUpdated(user + updated)
     }
     fun submitPremiumDays(days: Int, extend: Boolean = true, afterSuccess: () -> Unit = {}) {
-        if (isProcessing || !isAdmin) return
+        if (isProcessing || !isAdmin || currentRole.lowercase(java.util.Locale.ROOT) in setOf("admin", "administrador") || user["admin"] == true) return
         isProcessing = true
         fun complete(result: Result<Map<String, Any>>) {
             isProcessing = false
@@ -643,7 +659,7 @@ fun UserDetailManagementDialog(
                             granted = com.example.model.PremiumAccessPolicy.hasGrant(currentPremiumPlan))
                     }
                     // System lifetime access is not an editable subscription.
-                    if (currentRole !in setOf("admin", "administrador") && user["admin"] != true) item {
+                    if (premiumManagementVisible) item {
 
                         Surface(
                             color = HextechSurfaceBg,
@@ -697,19 +713,19 @@ fun UserDetailManagementDialog(
                                 // Grid de Duraciones Rápidas
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     DurationButton(
-                                        enabled = isAdmin && !isProcessing && !currentBanned,
+                                        enabled = isAdmin && premiumManagementVisible && currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") && !isProcessing && !currentBanned,
                                         label = "+1 Día",
                                         modifier = Modifier.weight(1f),
                                         onClick = { submitPremiumDays(1) }
                                     )
                                     DurationButton(
-                                        enabled = isAdmin && !isProcessing && !currentBanned,
+                                        enabled = isAdmin && premiumManagementVisible && currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") && !isProcessing && !currentBanned,
                                         label = "+7 Días",
                                         modifier = Modifier.weight(1f),
                                         onClick = { submitPremiumDays(7) }
                                     )
                                     DurationButton(
-                                        enabled = isAdmin && !isProcessing && !currentBanned,
+                                        enabled = isAdmin && premiumManagementVisible && currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") && !isProcessing && !currentBanned,
                                         label = "+30 Días",
                                         modifier = Modifier.weight(1f),
                                         onClick = { submitPremiumDays(30) }
@@ -720,13 +736,13 @@ fun UserDetailManagementDialog(
 
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     DurationButton(
-                                        enabled = isAdmin && !isProcessing && !currentBanned,
+                                        enabled = isAdmin && premiumManagementVisible && currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") && !isProcessing && !currentBanned,
                                         label = "+90 Días (3m)",
                                         modifier = Modifier.weight(1f),
                                         onClick = { submitPremiumDays(90) }
                                     )
                                     DurationButton(
-                                        enabled = isAdmin && !isProcessing && !currentBanned,
+                                        enabled = isAdmin && premiumManagementVisible && currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") && !isProcessing && !currentBanned,
                                         label = "+1 Año (365d)",
                                         modifier = Modifier.weight(1f),
                                         onClick = { submitPremiumDays(365) }
@@ -739,7 +755,7 @@ fun UserDetailManagementDialog(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     // Personalizado en días
                                     OutlinedButton(
-                                        enabled = isAdmin && !isProcessing && !currentBanned,
+                                        enabled = isAdmin && premiumManagementVisible && currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") && !isProcessing && !currentBanned,
                                         onClick = { showCustomDaysDialog = true },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(6.dp),
@@ -754,7 +770,7 @@ fun UserDetailManagementDialog(
 
                                     // Quitar Premium
                                     OutlinedButton(
-                                        enabled = isAdmin && !isProcessing && currentRole !in setOf("admin", "administrador"),
+                                        enabled = isAdmin && premiumManagementVisible && currentRole.lowercase(java.util.Locale.ROOT) !in setOf("admin", "administrador") && !isProcessing,
                                         onClick = { removePremiumDirectly() },
                                         modifier = Modifier.weight(1f).testTag("remove_premium_button"),
                                         shape = RoundedCornerShape(6.dp),

@@ -675,7 +675,7 @@ fun SupportReportDialog(
                                         "hasNewReply" to false,
                                         "hasNewUserReply" to true,
                                         "conversation" to initialConversation,
-                                        "appVersion" to "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                                        "appVersion" to "Beta ${BuildConfig.VERSION_NAME}",
                                         "device" to "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
                                     )
 

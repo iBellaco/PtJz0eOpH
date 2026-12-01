@@ -389,7 +389,8 @@ object DraftVisionScanner {
                 height = h,
                 isAlly = turn.isAlly,
                 slotIndex = turn.slotIndex,
-                config = calib
+                config = calib,
+                preferSelectedAlly = turn.isAlly
             ) ?: return null
 
             val otherPicks = getConfirmedPicksExcept(turn, confirmedHudPicks)

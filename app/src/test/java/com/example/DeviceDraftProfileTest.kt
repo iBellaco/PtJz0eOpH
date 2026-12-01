@@ -247,6 +247,40 @@ class DeviceDraftProfileTest {
         assertNull(VisionCalibrationConfig.measuredDefaultForCapture("Samsung", "SM-S938A", 2340, 1080))
     }
 
+    @Test fun motorolaMotoG56ReferenceKeepsEmptyAndSelectedAllyColumnsSeparate() {
+        val physical = requireNotNull(VisionCalibrationConfig.measuredDefaultForCapture(
+            "motorola", "moto g56 5G", 2400, 1080
+        ))
+        val literal = requireNotNull(VisionCalibrationConfig.measuredDefaultForCapture(
+            "MOTOROLA", "MOTO G56 5G", 1280, 576
+        ))
+
+        assertEquals(physical, literal)
+        assertEquals(.1171875f, physical.allyAvatarCenterX, .000001f)
+        assertEquals(.91421247f, physical.enemyAvatarCenterX, .000001f)
+        assertEquals(listOf(.09018748f, .08828125f, .08828125f, .08828125f, .08828125f), physical.allySlotXRatios)
+        assertEquals(listOf(.074375f, .13f, .14625f, .1825f, .219375f), physical.allyBanXRatios)
+        assertEquals(listOf(.78f, .81604165f, .8520833f, .888125f, .9241667f), physical.enemyBanXRatios)
+        assertFalse(physical.manualAllyBans)
+        assertFalse(physical.manualEnemyBans)
+        assertTrue(physical.measuredBanGeometry)
+        assertNull(VisionCalibrationConfig.measuredDefaultForCapture("motorola", "moto g56 5G", 2400, 1081))
+        assertNull(VisionCalibrationConfig.measuredDefaultForCapture("Samsung", "moto g56 5G", 2400, 1080))
+
+        val emptyX = physical.getAllySlotX(3)
+        val selectedX = physical.allyAvatarCenterX
+        assertTrue("The selected ally column must be to the right of the empty placeholder", selectedX > emptyX)
+        val title = com.example.service.screen.AdaptiveScreenLayoutEngine.calculateSlotNameRect(1280, 576, true, 3, physical)
+        val radius = 576f * physical.getSlotDiameter(true, 3) / 2f
+        val bandWidth = 576f * physical.nameBandScale * .31f
+        assertTrue(title.left <= (1280f * emptyX + radius).toInt())
+        assertTrue(title.right >= (1280f * selectedX + radius + bandWidth).toInt())
+        val selectedCrop = com.example.service.screen.AdaptiveScreenLayoutEngine.calculateSlotCropRect(
+            1280, 576, true, 3, physical, preferSelectedAlly = true
+        )
+        assertEquals(1280f * selectedX, selectedCrop.exactCenterX(), 1.5f)
+    }
+
     @Test fun unrelatedOldMeasuredCatalogIsNotUsedAfterTheOwnerReset() {
         for ((manufacturer, model, width, height) in listOf(
             ProfileKey("samsung", "SM-S948B", 3120, 1440),

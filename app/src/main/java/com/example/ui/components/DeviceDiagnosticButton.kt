@@ -66,7 +66,7 @@ internal suspend fun submitDeviceDiagnostic(
         val usage = evidenceReservation.usage
         val report = buildString {
             appendLine("Usuario: $name")
-            appendLine("Coach: ${com.example.BuildConfig.VERSION_NAME}")
+            appendLine("Coach Beta: ${com.example.BuildConfig.VERSION_NAME}")
             appendLine("Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Pantalla: ${metrics.widthPixels}x${metrics.heightPixels}; density=${metrics.density}; font=${context.resources.configuration.fontScale}; orientación=${context.resources.configuration.orientation}")
