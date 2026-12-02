@@ -1,6 +1,6 @@
 # Coach
 
-Aplicación Android independiente de consulta y asistencia para la selección de campeones de League of Legends: Wild Rift. Nombre de la aplicación: **Coach**. Idiomas seleccionables: español y portugués. Versión: **0.0.1**, código **1363**.
+Aplicación Android independiente de consulta y asistencia para la selección de campeones de League of Legends: Wild Rift. Nombre de la aplicación: **Coach**. Idiomas seleccionables: español y portugués. Versión: **0.0.1**, código **1366**.
 
 El identificador de publicación de la aplicación es **com.wrcoach**. **com.example** es el namespace del código Kotlin, no otro paquete instalable. La firma persistente identifica al certificado como **CN=Coach, O=Coach, C=US**; no acredita una autorización de Riot ni de Google.
 
@@ -13,7 +13,7 @@ Este repositorio se utiliza para compilar el APK y respaldar el desarrollo. Su v
 - Reconocimiento de nombres mediante OCR y comparación de retratos locales sobre la pantalla autorizada por Android. El décimo pick también usa el retrato; la precisión depende de la imagen, la posición y los recursos disponibles. Las detecciones inciertas pueden dejar la selección pendiente.
 - Asistente flotante con draft, tier list e historial. La captura y la superposición requieren permisos de Android; se puede detener la captura desde el asistente o el sistema.
 - Catálogo comunitario de campeones, objetos, runas, hechizos y mapas. Recomendaciones por campeón y línea, objetos esenciales y situacionales. Las relaciones de ventaja, debilidad y sinergia muestran el nombre al tocarlas.
-- Consulta de clasificaciones globales de BestBuildWR (`/tierlist`), WildRiftFire y WildRiftCore. No existe integración activa con LOLM/Tencent ni estadísticas verificadas por elo obtenidas de esas consultas. La sincronización actualiza categorías sin convertirlas en porcentajes de victorias, selección o bloqueo. Conserva los números incluidos en el catálogo, cuya exactitud externa no se certifica aquí. Ante fallos se puede conservar la última consulta guardada.
+- Consulta de clasificaciones globales de BestBuildWR (`/tierlist`), WildRiftFire y WildRiftCore, además de matrices EU, NA y SEA de WrTrueMeta. En esos servidores se muestra el Win Rate publicado; Pick Rate y Ban Rate quedan sin valor cuando la fuente no los publica. Ante fallos se puede conservar la última consulta guardada.
 - Perfiles, historial, mensajes de soporte, avisos, contenido patrocinado, canjes y exportaciones locales según las condiciones disponibles para la cuenta.
 
 No se garantiza exactitud completa del catálogo, reconocimiento perfecto, actualización inmediata por parche, ausencia de sanciones ni compatibilidad con todos los dispositivos.
@@ -34,7 +34,7 @@ Contacto público: **DevWildRiftCoach@gmail.com**. Nunca enviar contraseñas, c�
 
 Coach no está respaldado ni patrocinado por Riot Games. Los recursos de Wild Rift conservan los derechos de sus titulares. **No se ha acreditado una autorización específica de Riot para esta aplicación.** Una clave de otro juego, el acceso al código o este aviso no conceden esa autorización. Antes de presentar la app en una tienda o monetizarla, deben resolverse las autorizaciones aplicables y completarse las declaraciones exigidas por la tienda. El plazo de 60 días es una decisión del producto, no un plazo aprobado expresamente por Google ni una garantía de cumplimiento de las leyes locales.
 
-Consulta la [guía de autorización de Riot y publicación en Google Play](docs/riot-google-play-authorization.md) y la [auditoría de esta versión](docs/coach-audit-1.1.10.221.md). El repositorio no permite certificar aprobación legal ni de Google Play. No se afirma que todos sus componentes compartan una misma licencia.
+Consulta la [guía de autorización de Riot y publicación en Google Play](docs/riot-google-play-authorization.md) y la [auditoría de esta versión](docs/coach-audit-0.0.1.1366.md). El repositorio no permite certificar aprobación legal ni de Google Play. No se afirma que todos sus componentes compartan una misma licencia.
 
 ## Desarrollo y comprobaciones
 

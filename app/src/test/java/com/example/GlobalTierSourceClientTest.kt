@@ -46,6 +46,25 @@ class GlobalTierSourceClientTest {
         }
     }
 
+    @Test fun `WrTrueMeta server source accepts its published win rate without pick or ban`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""
+                <title>Wild Rift Tier List 7.3g</title>
+                <script>self.__next_f.push([1,"{\"champions\":[{\"name\":\"Ahri\",\"slug\":\"ahri\",\"role\":\"Mid\",\"wr\":54.2,\"tier\":\"GOD\"}]}"])</script>
+            """.trimIndent()))
+            val source = GlobalScrapingSource(
+                "wrtruemeta_eu", "WrTrueMeta EU", server.url("/tier-list").toString(),
+                "test", expectedPatch = "7.3g", region = com.example.data.sync.MetaRegion.EU
+            )
+            val result = GlobalTierSourceClient().fetch(source, setOf("ahri"))
+            assertTrue(result.status.isHealthy)
+            assertEquals("S+", result.tiers["ahri"])
+            assertEquals(54.2, result.stats["ahri"]!!.winRate!!, .001)
+            assertNull(result.stats["ahri"]!!.pickRate)
+            assertNull(result.stats["ahri"]!!.banRate)
+        }
+    }
+
     @Test fun `published rates keep a source usable when tier markup is missing`() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("""
