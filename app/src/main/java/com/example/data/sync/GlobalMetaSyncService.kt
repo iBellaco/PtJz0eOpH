@@ -60,7 +60,10 @@ object GlobalMetaSyncService {
         val savedChinaElo = MetaRegion.normalizeChinaElo(
             prefs.getString("selected_china_elo", MetaRegion.DEFAULT_CHINA_ELO)
         )
-        _currentRegion.value = MetaRegion.normalize(saved)
+        val normalizedSaved = MetaRegion.normalize(saved)
+        _currentRegion.value = normalizedSaved.takeIf {
+            it in MetaRegion.tierListSelectorRegions
+        } ?: MetaRegion.DEFAULT
         _currentChinaElo.value = savedChinaElo
         if (saved != _currentRegion.value) prefs.edit().putString("selected_meta_region", _currentRegion.value).apply()
         WildRiftRepository.selectMetaRegion(_currentRegion.value)

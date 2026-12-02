@@ -123,6 +123,7 @@ class LocalizationSurfaceTest {
     @Test fun `region selector keeps Global first and exposes server classifications`() {
         assertEquals("CHINA", com.example.data.sync.MetaRegion.normalize("CN"))
         assertEquals(listOf("GLOBAL", "EU", "NA", "SEA", "CHINA"), com.example.data.sync.MetaRegion.available)
+        assertEquals(listOf("GLOBAL", "CHINA"), com.example.data.sync.MetaRegion.tierListSelectorRegions)
     }
 
     @Test fun `standalone catalog fields and cached advice follow both language switches`() {

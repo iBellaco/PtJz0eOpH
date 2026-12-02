@@ -38,6 +38,7 @@ class MetaRegionRegressionTest {
         context.getSharedPreferences("app_prefs", 0).edit().clear().commit()
         GlobalMetaSyncService.loadRegion(context)
         assertEquals(listOf("GLOBAL", "EU", "NA", "SEA", "CHINA"), MetaRegion.available)
+        assertEquals(listOf("GLOBAL", "CHINA"), MetaRegion.tierListSelectorRegions)
         assertEquals("GLOBAL", GlobalMetaSyncService.currentRegion.value)
         assertEquals("GLOBAL", MetaRegion.normalize("auto"))
         assertEquals("CHINA", MetaRegion.normalize("CN"))
@@ -57,12 +58,21 @@ class MetaRegionRegressionTest {
     }
 
     @Test fun `explicit selection persists after reload`() {
-        for (region in MetaRegion.available) {
+        for (region in MetaRegion.tierListSelectorRegions) {
             GlobalMetaSyncService.setRegion(context, region, scope)
             GlobalMetaSyncService.loadRegion(context)
             assertEquals(region, GlobalMetaSyncService.currentRegion.value)
             assertEquals(region, WildRiftRepository.activeRegionName)
         }
+    }
+
+    @Test fun `legacy server selector choice migrates to Global`() {
+        val prefs = context.getSharedPreferences("app_prefs", 0)
+        prefs.edit().putString("selected_meta_region", "EU").commit()
+        GlobalMetaSyncService.loadRegion(context)
+        assertEquals("GLOBAL", GlobalMetaSyncService.currentRegion.value)
+        assertEquals("GLOBAL", prefs.getString("selected_meta_region", ""))
+        assertEquals("GLOBAL", WildRiftRepository.activeRegionName)
     }
     @Test fun `Chinese classification stays separate from the Global snapshot`() {
         val baseline = WildRiftRepository.champions.toList()

@@ -597,7 +597,7 @@ fun ChampionDetailSheet(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MetaRegion.available.forEach { region ->
+                        MetaRegion.tierListSelectorRegions.forEach { region ->
                             val selected = MetaRegion.normalize(currentRegion) == region
                             FilterChip(
                                 selected = selected,
