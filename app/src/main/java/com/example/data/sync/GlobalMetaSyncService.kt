@@ -95,10 +95,9 @@ object GlobalMetaSyncService {
         try {
         _syncState.value = MetaSyncState.Syncing
         val requestedRegion = _currentRegion.value
-        // The tier-list selector only controls the dataset shown to the user;
-        // administrative monitoring must keep every configured server fresh.
-        // Run the selected region first so its status is available as soon as
-        // the cycle returns, then refresh the remaining regions independently.
+        // The selector only controls the dataset shown to the user. Run the
+        // selected dataset first so its status is available immediately, then
+        // refresh the remaining supported dataset independently.
         val regionsToCheck = buildList {
             add(requestedRegion)
             MetaRegion.available.filterNot { it == requestedRegion }.forEach(::add)

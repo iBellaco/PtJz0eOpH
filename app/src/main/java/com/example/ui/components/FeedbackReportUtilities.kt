@@ -20,6 +20,8 @@ fun getFeedbackCategory(report: FeedbackReport): String {
         rawType in listOf("PAGO", "PAYMENT", "PAGAMENTO") -> "PAGO"
         rawType in listOf("SUSCRIPCION", "SUSCRIPCIÓN", "SUBSCRIPTION", "ASSINATURA") -> "SUBSCRIPTION"
         com.example.data.SupportConversationPolicy.isSponsor(rawType) -> "PATROCINADOR"
+        rawType == "STREAMER" -> "STREAMER"
+        rawType == "PREMIUM" -> "PREMIUM"
         rawType == "DIAGNOSTICO" -> "DIAGNOSTIC"
         rawType in listOf("COORDENADAS", "CALIBRACION", "CALIBRAÇÃO") -> "CALIBRATION"
         rawType in listOf("BUG", "ERROR", "BUG_REPORT", "BUG / ERROR") -> "BUG"
