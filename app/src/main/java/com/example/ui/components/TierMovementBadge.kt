@@ -22,7 +22,11 @@ import com.example.util.tr
 
 /** Indica un cambio real de categoría desde la última consulta comparada. */
 @Composable
-fun TierMovementBadge(movement: Int, modifier: Modifier = Modifier) {
+fun TierMovementBadge(
+    movement: Int,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
+) {
     if (movement == 0) return
     val rising = movement > 0
     val steps = movement.toLong().let { kotlin.math.abs(it).coerceAtMost(3L) }.toInt()
@@ -35,15 +39,17 @@ fun TierMovementBadge(movement: Int, modifier: Modifier = Modifier) {
             imageVector = if (rising) Icons.Default.TrendingUp else Icons.Default.TrendingDown,
             contentDescription = "${tr(if (rising) "Subió de categoría" else "Bajó de categoría")} x$steps",
             tint = tint,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(if (compact) 16.dp else 18.dp)
         )
-        Spacer(modifier = Modifier.width(2.dp))
-        Text(
-            text = "x$steps",
-            color = tint,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier.testTag("tier_movement_multiplier_x$steps")
-        )
+        if (!compact) {
+            Spacer(modifier = Modifier.width(2.dp))
+            Text(
+                text = "x$steps",
+                color = tint,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.testTag("tier_movement_multiplier_x$steps")
+            )
+        }
     }
 }

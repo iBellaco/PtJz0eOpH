@@ -309,6 +309,11 @@ class RuntimeBehaviorTest {
             assertEquals(panel.name, panel == RolePanel.CREATOR, RolePanelAccess.canOpen(panel, "free"))
         }
         assertTrue(RolePanelAccess.canOpen(RolePanel.STREAMER, "free", "streamer"))
+        assertFalse(RolePanelAccess.canOpenPublicPanel(RolePanel.STREAMER, "free", adminClaim = true))
+        assertFalse(RolePanelAccess.canOpenPublicPanel(RolePanel.SPONSOR, "admin", adminClaim = true))
+        assertFalse(RolePanelAccess.canOpenPublicPanel(RolePanel.STREAMER, "admin", "streamer"))
+        assertTrue(RolePanelAccess.canOpenPublicPanel(RolePanel.STREAMER, "streamer"))
+        assertTrue(RolePanelAccess.canOpenPublicPanel(RolePanel.SPONSOR, "patrocinador"))
         assertFalse(RolePanelAccess.canOpen(RolePanel.ADMINISTRATION, "moderador"))
         assertFalse(RolePanelAccess.canOpen(RolePanel.SPONSOR, "streamer"))
         assertFalse(RolePanelAccess.canOpen(RolePanel.ADMINISTRATION, "banned", adminClaim = true))
