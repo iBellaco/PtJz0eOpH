@@ -75,4 +75,20 @@ class ChampionLaneStatsTest {
         assertTrue(!isTierListChampionVisible(champion))
         assertTrue(isTierListChampionVisible(champion.copy(banRate = 0.2)))
     }
+
+    @Test fun `WrTrueMeta server rows stay visible with their published win rate only`() {
+        val champion = Champion(
+            id = "ahri", name = "Ahri", primaryRole = LaneRole.MID,
+            tier = "A", hasRegionalStats = true, statsCheckedAt = 1L,
+            winrate = 54.2, pickRate = Double.NaN, banRate = Double.NaN,
+            laneStats = mapOf(
+                LaneRole.MID.name to ChampionLaneStats(
+                    winRate = 54.2, pickRate = Double.NaN, banRate = Double.NaN, tier = "A"
+                )
+            )
+        )
+        assertTrue(isTierListChampionVisible(champion, null, "EU"))
+        assertEquals(listOf(LaneRole.MID), publishedChampionRoles(champion, "EU"))
+        assertEquals(54.2, tierDisplayedStats(champion, null, "EU").win, 0.001)
+    }
 }

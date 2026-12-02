@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -274,7 +275,11 @@ internal fun isTierListChampionVisible(
         !in setOf("S+", "S", "A+", "A", "B", "C")) return false
     if (!champion.hasRegionalStats || champion.statsCheckedAt <= 0L) return false
     val stats = tierDisplayedStats(champion, selectedLane, normalized)
-    return listOf(stats.win, stats.pick, stats.ban).all { it.isFinite() && it in 0.0..100.0 }
+    return if (MetaRegion.acceptsWinRateOnly(normalized)) {
+        stats.win.isFinite() && stats.win in 0.0..100.0
+    } else {
+        listOf(stats.win, stats.pick, stats.ban).all { it.isFinite() && it in 0.0..100.0 }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -572,7 +577,7 @@ fun TierListTab(
                     )
                 }
 
-                // Sorting Selector (Por Tier, Win Rate, Pick Rate, Ban Rate)
+                // Sorting Selector (Por Tier, Win Rate y Ban Rate cuando existe)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -580,7 +585,9 @@ fun TierListTab(
                     horizontalArrangement = Arrangement.spacedBy(if (isOverlay) 4.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TierSortOption.entries.forEach { sortOpt ->
+                    TierSortOption.entries
+                        .filterNot { it == TierSortOption.BAN_RATE && MetaRegion.acceptsWinRateOnly(currentRegion) }
+                        .forEach { sortOpt ->
                         val isSelected = selectedSort == sortOpt
                         FilterChip(
                             selected = isSelected,
@@ -772,7 +779,14 @@ fun TierListTab(
                                                     Text(com.example.util.tr("WR: ${com.example.util.championStatPercent(champ, displayed.win, "wr")}"), color = HextechGold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                                 }
                                                 Spacer(modifier = Modifier.height(2.dp))
-                                                com.example.ui.components.ChampionRateLine(champ, includePick = false, winRate = displayed.win, pickRate = displayed.pick, banRate = displayed.ban)
+                                                com.example.ui.components.ChampionRateLine(
+                                                    champ,
+                                                    includePick = false,
+                                                    includeBan = !MetaRegion.acceptsWinRateOnly(currentRegion),
+                                                    winRate = displayed.win,
+                                                    pickRate = displayed.pick,
+                                                    banRate = displayed.ban
+                                                )
                                             }
                                             TierSortOption.BAN_RATE -> {
                                                 Text(com.example.util.tr("Ban: ${com.example.util.championStatPercent(champ, displayed.ban, "ban")}"), color = DangerRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -805,6 +819,71 @@ fun TierListTab(
 }
 
 @Composable
+private fun TierChampionTile(
+    champion: Champion,
+    displayed: TierDisplayedStats,
+    tierColor: Color,
+    isOverlay: Boolean,
+    showStats: Boolean,
+    onSelectChampion: (Champion) -> Unit
+) {
+    val showExtendedRates = displayed.pick.isFinite() && displayed.ban.isFinite()
+    Surface(
+        modifier = Modifier
+            .width(if (isOverlay) 70.dp else 76.dp)
+            .heightIn(min = if (isOverlay) 82.dp else 92.dp)
+            .testTag("tier_champion_${champion.id}")
+            .coachClickable { onSelectChampion(champion) },
+        shape = RoundedCornerShape(12.dp),
+        color = HextechSurfaceVariant.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, HextechCardBorder.copy(alpha = 0.62f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            ChampionAvatar(
+                champion = champion,
+                size = if (isOverlay) 42.dp else 48.dp,
+                showTierBadge = false
+            )
+            Text(
+                text = com.example.util.tr(champion.name),
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold,
+                fontSize = if (isOverlay) 9.sp else 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            if (!isOverlay) TierMovementBadge(champion.tierMovement)
+            if (showStats) {
+                Text(
+                    text = com.example.util.tr("WR: ${com.example.util.championStatPercent(champion, displayed.win, "wr")}"),
+                    color = tierColor,
+                    fontWeight = FontWeight.Black,
+                    fontSize = if (isOverlay) 9.sp else 10.sp,
+                    maxLines = 1
+                )
+                if (showExtendedRates) {
+                    Text(
+                        text = com.example.util.tr("P ${com.example.util.championStatPercent(champion, displayed.pick, "pick")} · B ${com.example.util.championStatPercent(champion, displayed.ban, "ban")}"),
+                        color = TextMuted,
+                        fontSize = 7.5.sp,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 fun TierSectionCard(
     isOverlay: Boolean = false,
     showStats: Boolean = true,
@@ -820,120 +899,62 @@ fun TierSectionCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = HextechSurface),
-        border = androidx.compose.foundation.BorderStroke(1.5.dp, tierColor.copy(alpha = 0.8f))
+        border = androidx.compose.foundation.BorderStroke(1.dp, tierColor.copy(alpha = 0.72f))
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(modifier = Modifier.padding(8.dp)) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                        .testTag("tier_section_header_${tierName.substringAfter("TIER ").substringBefore(" ").lowercase()}"),
+                color = tierColor.copy(alpha = 0.16f),
+                shape = RoundedCornerShape(11.dp),
+                border = BorderStroke(1.dp, tierColor.copy(alpha = 0.82f))
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(12.dp)
-                        .clip(CircleShape)
-                        .background(tierColor)
-                )
-                Text(
-                    text = com.example.util.tr(tierName),
-                    color = tierColor,
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                champions.forEach { champ ->
-                    val displayed = tierDisplayedStats(champ, selectedLane, region)
-                    Card(
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .coachClickable { onSelectChampion(champ) },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = CardDefaults.cardColors(containerColor = HextechSurfaceVariant.copy(alpha = 0.6f)),
-                        border = androidx.compose.foundation.BorderStroke(0.6.dp, HextechCardBorder.copy(alpha = 0.5f))
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(9.dp)
-                        ) {
-                            // Fila Superior: Avatar + Nombre / Rol (Izquierda) vs WR / Pick / Ban / Flecha (Derecha)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                ) {
-                                    ChampionAvatar(champion = champ, size = 42.dp, showTierBadge = false)
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.padding(end = 4.dp)) {
-                                        Text(
-                                            text = com.example.util.tr(champ.name),
-                                            color = TextPrimary,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 14.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        TierMovementBadge(champ.tierMovement)
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = com.example.util.tr("${com.example.util.tr(displayed.role.shortName)} • ${com.example.util.tr(champ.damageType.displayName)}"),
-                                            color = HextechCyan,
-                                            fontSize = 11.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    if (showStats) {
-                                        Column(horizontalAlignment = Alignment.End) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                            ) {
-                                                Text(
-                                                    text = com.example.util.tr(tr("WR") + ": ${com.example.util.championStatPercent(champ, displayed.win, "wr")}"),
-                                                    color = HextechGold,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 12.5.sp
-                                                )
-                                            }
-                                            if (!isOverlay) {
-                                                Spacer(modifier = Modifier.height(2.dp))
-                                                com.example.ui.components.ChampionRateLine(champ, includePick = false, winRate = displayed.win, pickRate = displayed.pick, banRate = displayed.ban)
-                                            }
-                                        }
-                                    } else {
-                                        Text(
-                                            text = com.example.util.tr("Clasificación CN"),
-                                            color = HextechGold,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 11.sp
-                                        )
-                                    }
-                                    Icon(
-                                        Icons.Default.ChevronRight,
-                                        contentDescription = null,
-                                        tint = HextechCyan.copy(alpha = 0.8f),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-
-                            // Gráfica de tendencia (hace 24h, 12h y actual) para todos los campeones
-
-                        }
+                            .width(6.dp)
+                            .height(30.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(tierColor)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = com.example.util.tr(tierName),
+                            color = tierColor,
+                            fontSize = if (isOverlay) 11.5.sp else 13.sp,
+                            fontWeight = FontWeight.Black,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${champions.size} ${tr("campeones")} · ${tr("toca para ver detalles")}",
+                            color = TextMuted,
+                            fontSize = 9.sp,
+                            maxLines = 1
+                        )
                     }
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (isOverlay) 4.dp else 6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                champions.forEach { champ ->
+                    TierChampionTile(
+                        champion = champ,
+                        displayed = tierDisplayedStats(champ, selectedLane, region),
+                        tierColor = tierColor,
+                        isOverlay = isOverlay,
+                        showStats = showStats,
+                        onSelectChampion = onSelectChampion
+                    )
                 }
             }
         }
