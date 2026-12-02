@@ -341,16 +341,22 @@ jobs:
       run: |
         set -o pipefail
         command=(./gradlew :app:testDebugUnitTest --fail-fast --max-workers=1 --stacktrace --no-daemon)
-        first_attempt_log="$RUNNER_TEMP/core-tests-first-attempt.log"
-        if "${command[@]}" 2>&1 | tee "$first_attempt_log"; then
-          exit 0
-        fi
-        if ! grep -Fq 'HTTP response code: 429' "$first_attempt_log"; then
-          exit 1
-        fi
-        echo 'MAVEN_TRANSIENT_RETRY: Robolectric recibió límite temporal; reintentando una vez.'
-        sleep 20
-        "${command[@]}"
+        for attempt in 1 2 3; do
+          attempt_log="$RUNNER_TEMP/core-tests-attempt-$attempt.log"
+          if "${command[@]}" 2>&1 | tee "$attempt_log"; then
+            exit 0
+          fi
+          if ! grep -Fq 'HTTP response code: 429' "$attempt_log"; then
+            exit 1
+          fi
+          if [ "$attempt" -eq 3 ]; then
+            echo 'MAVEN_TRANSIENT_RETRY: Robolectric mantuvo el límite temporal tras tres intentos.' >&2
+            exit 1
+          fi
+          delay=$((attempt * 20))
+          echo "MAVEN_TRANSIENT_RETRY: Robolectric recibió límite temporal; reintentando en ${delay}s."
+          sleep "$delay"
+        done
     - name: Upload core regression results
       if: always()
       uses: actions/upload-artifact@v5

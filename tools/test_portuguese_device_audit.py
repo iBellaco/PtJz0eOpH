@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 source = ast.parse(Path(__file__).with_name('audit-portuguese-device.py').read_text())
 functions = ast.Module(body=[n for n in source.body if isinstance(n, ast.FunctionDef) and n.name in
     ('app_nodes', 'app_has_rendered_content', 'is_channel_name', 'is_announcement_body', 'ui_text_candidates', 'node_bounds',
-     'onboarding_fallback_point', 'finish_onboarding', 'extract_kotlin_regex_pattern', 'tap')], type_ignores=[])
+     'onboarding_fallback_point', 'finish_onboarding', 'extract_kotlin_regex_pattern', 'tap', 'back', 'dismiss_theme_sheet')], type_ignores=[])
 namespace = {'ET': ET, 'APP': 'com.wrcoach', 're': __import__('re'), 'json': json}
 exec(compile(functions, 'audit-portuguese-device.py', 'exec'), namespace)
 candidates = namespace['ui_text_candidates']
@@ -92,6 +92,35 @@ class DeviceTextAuditTest(unittest.TestCase):
         finally:
             namespace.clear()
             namespace.update(state)
+
+    def test_theme_sheet_dismissal_uses_the_sheet_owned_back_handler(self):
+        state = dict(namespace)
+        try:
+            namespace['back'] = Mock()
+            namespace['dismiss_theme_sheet']()
+            namespace['back'].assert_called_once_with()
+        finally:
+            namespace.clear()
+            namespace.update(state)
+
+    def test_theme_sheet_close_control_exposes_a_localized_accessibility_label(self):
+        dialog = Path('app/src/main/java/com/example/ui/components/ThemeCustomizationDialog.kt').read_text()
+        self.assertIn('val closeDescription = tr("Cerrar")', dialog)
+        self.assertIn('contentDescription = closeDescription', dialog)
+        self.assertIn('.testTag("theme_close_button")', dialog)
+
+    def test_theme_sheet_has_a_dashboard_level_back_fallback(self):
+        screen = Path('app/src/main/java/com/example/ui/screens/MainDraftingScreen.kt').read_text()
+        fallback = screen.split('BackHandler(enabled = showThemeDialog)', 1)[1].split(
+            'Box(modifier = Modifier.fillMaxSize())', 1)[0]
+        self.assertIn('showThemeDialog = false', fallback)
+
+    def test_faq_answer_returns_to_dashboard_before_switching_tabs(self):
+        audit = Path(__file__).with_name('audit-portuguese-device.py').read_text()
+        section = audit.split('tap("Perguntas Frequentes (FAQ)", scrolling=6)', 1)[1]
+        section = section.split('for tab in ["Seleção", "Classificação", "Catálogo", "Usuário"]:', 1)[0]
+        self.assertIn('tap("Entendido")', section)
+        self.assertIn('tap("Voltar")', section)
 
     def test_last_onboarding_page_requires_dashboard_and_retries(self):
         state = dict(namespace)

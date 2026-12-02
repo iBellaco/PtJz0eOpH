@@ -458,7 +458,6 @@ object SubscriptionManager {
                         _userName.value = name
                     }
                     _userRole.value = role
-                    if (role == "admin" && !banned) com.example.data.DatabaseStatisticsWorker.schedule(context)
                     _secondaryRole.value = listenSnapshot.getString("secondaryRole") ?: ""
                     _isBanned.value = (role == "banned" || banned)
                     _premiumUntil.value = until
@@ -684,7 +683,7 @@ object SubscriptionManager {
         val user = AuthManager.getAuth()?.currentUser ?: error(appTr("Inicia sesión"))
         if (amount == 0L) return
         require(amount != Long.MIN_VALUE)
-        com.example.data.AdminEssenceAdjustment.apply(user.uid, kotlin.math.abs(amount), currency,
+        com.example.data.EssenceAdjustment.apply(user.uid, kotlin.math.abs(amount), currency,
             addition = amount > 0, notify = false, title = "", customBody = null)
     }
 }

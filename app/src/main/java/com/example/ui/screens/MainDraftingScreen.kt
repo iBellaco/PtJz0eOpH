@@ -125,7 +125,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.ui.theme.TierAColor
 import com.example.model.LaneRole
-import com.example.ui.components.AdminFeedbackBottomSheet
 import com.example.ui.components.HextechOrbButton
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
@@ -353,6 +352,13 @@ fun MainDraftingScreen(
     // Si hay un diálogo o modal abierto en la pantalla de inicio, el botón atrás lo cierra primero
     BackHandler(enabled = showPermissionDialog) {
         if (showPermissionDialog) showPermissionDialog = false
+    }
+
+    // The theme sheet lives in a modal composition. Keep a screen-level
+    // fallback so Android Back closes it before the dashboard can open its
+    // exit confirmation dialog.
+    BackHandler(enabled = showThemeDialog) {
+        showThemeDialog = false
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

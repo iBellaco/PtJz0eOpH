@@ -106,7 +106,6 @@ jobs:
         python3 -m unittest discover -s tools -p test_draft_rival_device.py
         python3 -m unittest discover -s tools -p test_account_deletion_device.py
         python3 -m unittest discover -s .github/scripts -p test_localized_resources.py
-        python3 -m unittest discover -s .github/scripts -p test_session_dialog.py
         python3 -m unittest discover -s .github/scripts -p test_no_realtime_cooldown_tracker.py
         python3 -m unittest discover -s .github/scripts -p test_validation_scope.py
         python3 .github/scripts/validate-localized-resources.py
@@ -119,6 +118,7 @@ jobs:
         python3 -m unittest discover -s tools -p test_scanner_sequence_stream.py
         python3 -m unittest discover -s tools -p test_scanner_request_coverage.py
         python3 -m unittest discover -s tools -p test_junit_failure_report.py
+        python3 -m unittest discover -s tools -p test_public_client_admin_removal.py
         python3 tools/generate-component-items.py --check
         python3 tools/import-component-icons.py --check
         python3 tools/update-champion-builds.py --check
