@@ -419,7 +419,7 @@ fun TierListTab(
                         fontSize = if (isOverlay) 10.sp else 11.5.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    MetaRegion.available.forEach { region ->
+                    MetaRegion.tierListSelectorRegions.forEach { region ->
                         val selected = MetaRegion.normalize(currentRegion) == region
                         AnimatedRegionChip(
                             region = region,
@@ -688,9 +688,17 @@ fun TierListTab(
 
                 itemsIndexed(championsToDisplay) { index, champ ->
                     val displayed = tierDisplayedStats(champ, selectedLane, currentRegion)
+                    val rankedTierColor = when (tierForLane(champ, selectedLane, currentRegion).uppercase(java.util.Locale.ROOT)) {
+                        "S+" -> TierSPlusColor
+                        "S" -> TierSColor
+                        "A+", "A" -> TierAColor
+                        "B" -> TierBColor
+                        else -> TierCColor
+                    }
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .testTag("tier_ranked_champion_${champ.id}")
                             .clip(RoundedCornerShape(10.dp))
                             .coachClickable { onSelectChampion(champ) },
                         shape = RoundedCornerShape(10.dp),
@@ -704,11 +712,12 @@ fun TierListTab(
                             }
                         )
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(10.dp)
-                        ) {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 10.dp)
+                            ) {
                             // Fila Principal: Rango + Avatar + Nombre/Rol (Izquierda) y Estadísticas Clave (Derecha)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -747,13 +756,12 @@ fun TierListTab(
                                     Column(modifier = Modifier.padding(end = 4.dp)) {
                                         Text(
                                             text = com.example.util.tr(champ.name),
-                                            color = TextPrimary,
+                                            color = rankedTierColor,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        TierMovementBadge(champ.tierMovement)
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
                                             text = com.example.util.tr("${com.example.util.tr(displayed.role.shortName)} • ${com.example.util.tr(champ.damageType.displayName)}"),
@@ -781,7 +789,8 @@ fun TierListTab(
                                                 Spacer(modifier = Modifier.height(2.dp))
                                                 com.example.ui.components.ChampionRateLine(
                                                     champ,
-                                                    includePick = false,
+                                                    includeWin = false,
+                                                    includePick = !MetaRegion.acceptsWinRateOnly(currentRegion),
                                                     includeBan = !MetaRegion.acceptsWinRateOnly(currentRegion),
                                                     winRate = displayed.win,
                                                     pickRate = displayed.pick,
@@ -791,7 +800,15 @@ fun TierListTab(
                                             TierSortOption.BAN_RATE -> {
                                                 Text(com.example.util.tr("Ban: ${com.example.util.championStatPercent(champ, displayed.ban, "ban")}"), color = DangerRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                                 Spacer(modifier = Modifier.height(2.dp))
-                                                com.example.ui.components.ChampionRateLine(champ, includeWin = true, includeBan = false, winRate = displayed.win, pickRate = displayed.pick, banRate = displayed.ban)
+                                                com.example.ui.components.ChampionRateLine(
+                                                    champ,
+                                                    includeWin = true,
+                                                    includePick = !MetaRegion.acceptsWinRateOnly(currentRegion),
+                                                    includeBan = false,
+                                                    winRate = displayed.win,
+                                                    pickRate = displayed.pick,
+                                                    banRate = displayed.ban
+                                                )
                                             }
                                             else -> {}
                                         }
@@ -807,6 +824,16 @@ fun TierListTab(
 
                             // History is available only to registered, signed-in accounts.
 
+                            }
+                            if (champ.tierMovement != 0) {
+                                TierMovementBadge(
+                                    movement = champ.tierMovement,
+                                    compact = true,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(top = 4.dp, end = 6.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -828,56 +855,72 @@ private fun TierChampionTile(
     onSelectChampion: (Champion) -> Unit
 ) {
     val showExtendedRates = displayed.pick.isFinite() && displayed.ban.isFinite()
-    Surface(
+    Box(
         modifier = Modifier
             .width(if (isOverlay) 70.dp else 76.dp)
             .heightIn(min = if (isOverlay) 82.dp else 92.dp)
             .testTag("tier_champion_${champion.id}")
-            .coachClickable { onSelectChampion(champion) },
-        shape = RoundedCornerShape(12.dp),
-        color = HextechSurfaceVariant.copy(alpha = 0.72f),
-        border = BorderStroke(1.dp, HextechCardBorder.copy(alpha = 0.62f))
+            .coachClickable { onSelectChampion(champion) }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = HextechSurfaceVariant.copy(alpha = 0.72f),
+            border = BorderStroke(1.dp, HextechCardBorder.copy(alpha = 0.62f))
         ) {
-            ChampionAvatar(
-                champion = champion,
-                size = if (isOverlay) 42.dp else 48.dp,
-                showTierBadge = false
-            )
-            Text(
-                text = com.example.util.tr(champion.name),
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = if (isOverlay) 9.sp else 10.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-            if (!isOverlay) TierMovementBadge(champion.tierMovement)
-            if (showStats) {
-                Text(
-                    text = com.example.util.tr("WR: ${com.example.util.championStatPercent(champion, displayed.win, "wr")}"),
-                    color = tierColor,
-                    fontWeight = FontWeight.Black,
-                    fontSize = if (isOverlay) 9.sp else 10.sp,
-                    maxLines = 1
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                ChampionAvatar(
+                    champion = champion,
+                    size = if (isOverlay) 42.dp else 48.dp,
+                    showTierBadge = false
                 )
-                if (showExtendedRates) {
+                Text(
+                    text = com.example.util.tr(champion.name),
+                    color = tierColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (isOverlay) 9.sp else 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                if (showStats) {
                     Text(
-                        text = com.example.util.tr("P ${com.example.util.championStatPercent(champion, displayed.pick, "pick")} · B ${com.example.util.championStatPercent(champion, displayed.ban, "ban")}"),
-                        color = TextMuted,
-                        fontSize = 7.5.sp,
+                        text = com.example.util.tr("WR: ${com.example.util.championStatPercent(champion, displayed.win, "wr")}"),
+                        color = tierColor,
+                        fontWeight = FontWeight.Black,
+                        fontSize = if (isOverlay) 9.sp else 10.sp,
                         maxLines = 1
                     )
+                    if (showExtendedRates) {
+                        com.example.ui.components.ChampionRateLine(
+                            champion = champion,
+                            includeWin = false,
+                            includePick = true,
+                            includeBan = true,
+                            pickRate = displayed.pick,
+                            banRate = displayed.ban,
+                            compactLabels = true,
+                            fontSize = if (isOverlay) 6.5.sp else 7.5.sp
+                        )
+                    }
                 }
             }
+        }
+        if (champion.tierMovement != 0) {
+            TierMovementBadge(
+                movement = champion.tierMovement,
+                compact = true,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 3.dp, end = 4.dp)
+            )
         }
     }
 }

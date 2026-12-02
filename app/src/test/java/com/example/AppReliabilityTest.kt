@@ -267,6 +267,8 @@ class AppReliabilityTest {
         assertFalse(RolePanelAccess.canOpen(RolePanel.ADMINISTRATION, "admin"))
         assertTrue(RolePanelAccess.canOpen(RolePanel.ADMINISTRATION, "free", adminClaim = true))
         assertTrue(RolePanelAccess.canOpen(RolePanel.SPONSOR, "free", adminClaim = true))
+        assertFalse(RolePanelAccess.canOpenPublicPanel(RolePanel.SPONSOR, "free", adminClaim = true))
+        assertFalse(RolePanelAccess.canOpenPublicPanel(RolePanel.STREAMER, "free", adminClaim = true))
         assertFalse(RolePanelAccess.canOpen(RolePanel.ADMINISTRATION, "free", "banned", true))
         assertFalse(RolePanelAccess.canRedeemEssence("free", " BANNED ", true))
         assertTrue(RolePanelAccess.canOpen(RolePanel.SPONSOR, " SPONSOR "))

@@ -32,6 +32,9 @@ object MetaRegion {
 
     val available = listOf(DEFAULT, EU, NA, SEA, CHINA)
 
+    /** Regions exposed by the production tier-list selector. */
+    val tierListSelectorRegions = listOf(DEFAULT, CHINA)
+
     fun normalize(value: String?): String = when (value.orEmpty().trim().uppercase(Locale.ROOT)) {
         EU, "EUROPE", "EUW" -> EU
         NA, "NORTH_AMERICA", "NORTH AMERICA" -> NA

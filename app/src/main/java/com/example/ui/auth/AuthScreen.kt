@@ -231,7 +231,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
         val registration = com.example.data.OverlayAccessPolicy.observeHubAccess { access -> hubAccess = access }
         onDispose { registration.remove() }
     }
-    val isAdminUser = com.example.model.RolePanelAccess.isAdministrator(userRole, adminClaim)
+    val isAdminUser = com.example.model.RolePanelAccess.isAdministrativeIdentity(userRole, secondaryRole, adminClaim)
     var showAvatarDialog by remember { mutableStateOf(false) }
     var showPlansDialog by remember { mutableStateOf(false) }
     var showHistoryDialog by remember { mutableStateOf(false) }
@@ -273,9 +273,11 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
         )
     }
 
-    if (showStreamerPanel) { com.example.ui.components.StreamerPanelDialog(onDismiss = { showStreamerPanel = false }) }
+    if (showStreamerPanel && !isAdminUser) {
+        com.example.ui.components.StreamerPanelDialog(onDismiss = { showStreamerPanel = false })
+    }
 
-    if (showSponsorPanel) {
+    if (showSponsorPanel && !isAdminUser) {
         com.example.ui.components.SponsorCpmPanelDialog(
             onDismiss = { showSponsorPanel = false }
         )
@@ -976,7 +978,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
             }
 
             if (hubAccess.featureEnabled(com.example.data.HubFeature.STREAMER_PANEL) &&
-                com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.STREAMER, userRole, secondaryRole, adminClaim)) {
+                com.example.model.RolePanelAccess.canOpenPublicPanel(com.example.model.RolePanel.STREAMER, userRole, secondaryRole, adminClaim)) {
                 com.example.ui.components.HextechAnimatedButton(
                     onClick = { showStreamerPanel = true },
                     backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF7C3AED), Color(0xFF4C1D95))),
@@ -993,7 +995,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
             }
 
             if (hubAccess.featureEnabled(com.example.data.HubFeature.SPONSOR_PANEL) &&
-                com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.SPONSOR, userRole, secondaryRole, adminClaim)) {
+                com.example.model.RolePanelAccess.canOpenPublicPanel(com.example.model.RolePanel.SPONSOR, userRole, secondaryRole, adminClaim)) {
                 com.example.ui.components.HextechAnimatedButton(
                     onClick = { showSponsorPanel = true },
                     backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFF97316), Color(0xFFEA580C))),
