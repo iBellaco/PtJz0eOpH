@@ -314,8 +314,14 @@ def back():
 
 
 def dismiss_theme_sheet():
-    """Use the sheet's localized close control, visible to accessibility too."""
-    tap('Fechar' if CURRENT_LANGUAGE == 'pt' else 'Cerrar', scrolling=6, scroll_direction='up')
+    """Close the modal through its dedicated Compose BackHandler.
+
+    The header close icon is visually present but is not consistently exposed
+    by UI Automator in release builds after the premium dialog closes. Back is
+    the sheet's supported dismissal path and avoids coupling this audit to an
+    accessibility-tree implementation detail.
+    """
+    back()
 
 
 def enter_search_text(value):
