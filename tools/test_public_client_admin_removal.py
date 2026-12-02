@@ -55,6 +55,10 @@ class PublicClientAdminRemovalTest(unittest.TestCase):
         source = (ROOT / "app/src/main/java/com/example/data/PanelNotificationState.kt").read_text()
         self.assertNotIn("ADMINISTRATION", source)
 
+        store = (ROOT / "app/src/main/java/com/example/data/PanelNotificationStore.kt").read_text()
+        self.assertNotIn("NotificationPanel.SUPPORT", store)
+        self.assertNotIn("OPEN_SUPPORT_PANEL", store)
+
 
 if __name__ == "__main__":
     unittest.main()

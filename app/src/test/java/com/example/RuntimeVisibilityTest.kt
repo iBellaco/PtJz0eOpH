@@ -181,13 +181,6 @@ class RuntimeVisibilityTest(private val screen: String) {
                 androidx.compose.material.icons.Icons.Filled.History) {}
             screen == "premium-plans-overview" -> Column(Modifier.verticalScroll(rememberScrollState())) { PremiumPlansOverview(1200, 100); EssencePlanOptions(1200, 100) { _, _ -> } }
             screen == "premium-purchase-confirm" -> SubscriptionPlansBottomSheet {}
-            screen == "support-admin-notification" -> {
-                val summary = userPanelNotificationSummary()
-                Column {
-                    PanelNotificationBadge(summary.count(com.example.data.NotificationPanel.SUPPORT),com.example.data.NotificationPanel.SUPPORT)
-                    UserNotificationIcon(summary.total)
-                }
-            }
             screen.startsWith("essence-plans") -> Column(Modifier.verticalScroll(rememberScrollState())) {
                 EssencePlanOptions(if (screen == "essence-plans-insufficient") 99 else 1200,
                     if (screen == "essence-plans-blue") 0 else if (screen == "essence-plans-insufficient") 8 else 100) { plan, currency -> copiedSummary = "${plan.name}:${currency.name}" }

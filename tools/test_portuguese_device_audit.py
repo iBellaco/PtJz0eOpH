@@ -110,7 +110,8 @@ class DeviceTextAuditTest(unittest.TestCase):
 
     def test_theme_sheet_close_control_exposes_a_localized_accessibility_label(self):
         dialog = Path('app/src/main/java/com/example/ui/components/ThemeCustomizationDialog.kt').read_text()
-        self.assertIn('contentDescription = tr("Cerrar")', dialog)
+        self.assertIn('val closeDescription = tr("Cerrar")', dialog)
+        self.assertIn('contentDescription = closeDescription', dialog)
         self.assertIn('.testTag("theme_close_button")', dialog)
 
     def test_theme_sheet_has_a_dashboard_level_back_fallback(self):

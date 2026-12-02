@@ -593,13 +593,11 @@ class RuntimeBehaviorTest {
         val messages = listOf(streamer, streamer, creator, history, sponsor)
         val keys = InboxNotificationPolicy.unreadKeys(messages)
         val routes = messages.associate { "message:${it["id"]}" to com.example.data.PanelNotificationPolicy.messagePanels(it) }
-        val queue = mapOf(com.example.data.NotificationPanel.SUPPORT to setOf("support:thread-one"))
-        val summary = com.example.data.PanelNotificationPolicy.combine(keys, routes, queue)
-        assertEquals(5, summary.total)
+        val summary = com.example.data.PanelNotificationPolicy.combine(keys, routes, emptyMap())
+        assertEquals(4, summary.total)
         assertEquals(3, summary.count(com.example.data.NotificationPanel.INBOX))
         for (panel in listOf(com.example.data.NotificationPanel.STREAMER, com.example.data.NotificationPanel.CREATOR,
-            com.example.data.NotificationPanel.HISTORY, com.example.data.NotificationPanel.SPONSOR,
-            com.example.data.NotificationPanel.SUPPORT)) assertEquals(panel.name, 1, summary.count(panel))
+            com.example.data.NotificationPanel.HISTORY, com.example.data.NotificationPanel.SPONSOR)) assertEquals(panel.name, 1, summary.count(panel))
         val read = com.example.data.PanelNotificationPolicy.combine(emptySet(), routes, emptyMap())
         assertEquals(0, read.total)
         com.example.data.NotificationPanel.entries.forEach { assertEquals(0, read.count(it)) }

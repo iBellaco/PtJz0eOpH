@@ -58,6 +58,7 @@ fun ThemeCustomizationBottomSheet(
     var previewNavTab by remember { mutableIntStateOf(0) }
     val themeScrollState = rememberScrollState()
     val previewIsApplied = currentTheme == previewTheme
+    val closeDescription = tr("Cerrar")
 
     LaunchedEffect(currentTheme) {
         previewTheme = currentTheme
@@ -131,7 +132,7 @@ fun ThemeCustomizationBottomSheet(
                     // reliably on compact devices and assistive technologies
                     // expose a full touch target.
                     modifier = Modifier
-                        .semantics { contentDescription = tr("Cerrar") }
+                        .semantics { contentDescription = closeDescription }
                         .testTag("theme_close_button"),
                     size = 48.dp,
                     backgroundColor = Color.Transparent,
