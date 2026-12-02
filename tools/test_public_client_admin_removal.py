@@ -7,6 +7,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PublicClientAdminRemovalTest(unittest.TestCase):
+    def test_public_sponsor_panel_is_preserved(self):
+        source = (ROOT / "app/src/main/java/com/example/ui/auth/AuthScreen.kt").read_text()
+        self.assertIn("SponsorCpmPanelDialog", source)
+        self.assertTrue((ROOT / "app/src/main/java/com/example/ui/components/SponsorCpmPanelDialog.kt").is_file())
+
     def test_profile_has_no_management_entry_points(self):
         source = (ROOT / "app/src/main/java/com/example/ui/auth/AuthScreen.kt").read_text()
         for forbidden in (
@@ -14,7 +19,6 @@ class PublicClientAdminRemovalTest(unittest.TestCase):
             "showAdminDashboard",
             "Panel de Administración",
             "ModeratorDashboardDialog",
-            "SponsorCpmPanelDialog",
         ):
             self.assertNotIn(forbidden, source)
 
@@ -27,7 +31,6 @@ class PublicClientAdminRemovalTest(unittest.TestCase):
             "AdminOverlayAccessDialog.kt",
             "AdminSupportReportsDialog.kt",
             "ModeratorDashboardDialog.kt",
-            "SponsorCpmPanelDialog.kt",
             "UserManagementPanel.kt",
             "UserDetailManagementDialog.kt",
             "SavedDataRecordsDialog.kt",

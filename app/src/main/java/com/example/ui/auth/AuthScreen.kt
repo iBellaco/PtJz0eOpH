@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
@@ -244,6 +245,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
     }
     var showCreatorDialog by remember { mutableStateOf(false) }
     var showStreamerPanel by remember { mutableStateOf(false) }
+    var showSponsorPanel by remember { mutableStateOf(false) }
     var showBuyEssenceDialog by remember { mutableStateOf(false) }
     var showSignOutConfirm by remember { mutableStateOf(false) }
     val activeProfile by com.example.data.AccountProfileManager.activeProfile.collectAsState()
@@ -272,6 +274,12 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
     }
 
     if (showStreamerPanel) { com.example.ui.components.StreamerPanelDialog(onDismiss = { showStreamerPanel = false }) }
+
+    if (showSponsorPanel) {
+        com.example.ui.components.SponsorCpmPanelDialog(
+            onDismiss = { showSponsorPanel = false }
+        )
+    }
 
     if (showCreatorDialog) {
         androidx.compose.ui.window.Dialog(
@@ -981,6 +989,35 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     Text(com.example.util.localizedString(com.example.R.string.streamer_panel), modifier = Modifier.weight(1f, fill = false), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Color.White, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(8.dp))
                     com.example.ui.components.PanelNotificationBadge(notifications.count(com.example.data.NotificationPanel.STREAMER), com.example.data.NotificationPanel.STREAMER)
+                }
+            }
+
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.SPONSOR_PANEL) &&
+                com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.SPONSOR, userRole, secondaryRole, adminClaim)) {
+                com.example.ui.components.HextechAnimatedButton(
+                    onClick = { showSponsorPanel = true },
+                    backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFF97316), Color(0xFFEA580C))),
+                    borderColor = HextechGold,
+                    glowColor = Color(0xFFF97316),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    enableShimmer = true,
+                    enablePulse = true
+                ) {
+                    Icon(Icons.Default.Campaign, contentDescription = null, tint = Color.White)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        tr("Panel de Patrocinador"),
+                        modifier = Modifier.weight(1f, fill = false),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    com.example.ui.components.PanelNotificationBadge(
+                        notifications.count(com.example.data.NotificationPanel.SPONSOR),
+                        com.example.data.NotificationPanel.SPONSOR
+                    )
                 }
             }
 
