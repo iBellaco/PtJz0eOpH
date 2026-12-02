@@ -42,21 +42,4 @@ class EconomyRequestPolicyTest {
         assertEquals(EconomyRequestPolicy.operationKey("u", "ADJUST", mapOf("a" to 1L, "b" to true)),
             EconomyRequestPolicy.operationKey("u", "ADJUST", mapOf("b" to true, "a" to 1.0)))
     }
-    @Test fun roleChangesCannotModifyBalancesOrAssignAdministrator() {
-        val account=mapOf<String,Any>("role" to "creador", "secondaryRole" to "streamer", "blueEssence" to 99L,
-            "orangeEssence" to 25L, "premiumUntil" to 9000000000000L, "subscriptionPlan" to "ADMIN_GIFT")
-        val patch=com.example.data.AdminRolePolicy.patch(account,"free",1000L)
-        assertEquals(0L,patch["premiumUntil"]); assertEquals("FREE",patch["subscriptionPlan"])
-        assertFalse(patch.containsKey("orangeEssence"));assertFalse(patch.containsKey("blueEssence"));assertFalse(patch.containsKey("secondaryRole"))
-        assertTrue(runCatching { com.example.data.AdminRolePolicy.patch(account,"admin",1000L) }.isFailure)
-        assertEquals("",com.example.data.AdminRolePolicy.patch(account,"banned",1000L)["sessionToken"])
-    }
-    @Test fun assigningPremiumPreservesExistingTimeAndDoesNotExtendOnRetry() {
-        val initial=mapOf<String,Any>("role" to "free", "premiumUntil" to 0L)
-        val grant=com.example.data.AdminRolePolicy.patch(initial,"premium",1000L)
-        assertEquals(1000L+30L*86400000L,grant["premiumUntil"])
-        val retry=com.example.data.AdminRolePolicy.patch(initial+grant,"premium",2000L)
-        assertFalse(retry.containsKey("premiumUntil"))
-    }
-
 }

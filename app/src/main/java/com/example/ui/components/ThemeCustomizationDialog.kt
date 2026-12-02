@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,6 +58,7 @@ fun ThemeCustomizationBottomSheet(
     var previewNavTab by remember { mutableIntStateOf(0) }
     val themeScrollState = rememberScrollState()
     val previewIsApplied = currentTheme == previewTheme
+    val closeDescription = tr("Cerrar")
 
     LaunchedEffect(currentTheme) {
         previewTheme = currentTheme
@@ -124,12 +127,19 @@ fun ThemeCustomizationBottomSheet(
                 }
                 HextechAnimatedIconButton(
                     onClick = onDismiss,
-                    size = 32.dp,
+                    // Put the localized label on the clickable container, not
+                    // only on the glyph. UI Automator can then close the sheet
+                    // reliably on compact devices and assistive technologies
+                    // expose a full touch target.
+                    modifier = Modifier
+                        .semantics { contentDescription = closeDescription }
+                        .testTag("theme_close_button"),
+                    size = 48.dp,
                     backgroundColor = Color.Transparent,
                     borderColor = Color.Transparent,
                     glowColor = HextechGold
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = com.example.util.trNullable("Cerrar"), tint = TextMuted, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Close, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp))
                 }
             }
 

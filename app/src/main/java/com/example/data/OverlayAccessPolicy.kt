@@ -4,7 +4,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.tasks.await
 
-/** Controls that can be hidden from the public Coach surface without removing admin access. */
+/** Controls that the private administration app can enable or hide on the public Coach surface. */
 enum class HubFeature {
     THEME_CUSTOMIZATION,
     INFORMATION,
@@ -48,10 +48,7 @@ data class OverlayAccessSnapshot(
     fun activationEnabledFor(accountId: String?): Boolean = activationButtonEnabled ||
         (!accountId.isNullOrBlank() && accountId in effectiveAccounts)
 
-    /** Administrators must retain access so they can restore a disabled control. */
-    fun featureEnabled(feature: HubFeature, isAdministrator: Boolean = false): Boolean {
-        if (isAdministrator) return true
-        return when (feature) {
+    fun featureEnabled(feature: HubFeature): Boolean = when (feature) {
             HubFeature.THEME_CUSTOMIZATION -> themeCustomizationEnabled
             HubFeature.INFORMATION -> informationEnabled
             HubFeature.SELECTION -> selectionEnabled
@@ -66,7 +63,6 @@ data class OverlayAccessSnapshot(
             HubFeature.PLANS -> plansEnabled
             HubFeature.SIGN_OUT -> signOutEnabled
         }
-    }
 }
 
 object OverlayAccessPolicy {
@@ -145,30 +141,4 @@ object OverlayAccessPolicy {
         return registration
     }
 
-    suspend fun save(snapshot: OverlayAccessSnapshot) {
-        val db = FirebaseFirestore.getInstance()
-        val config = db.collection(COLLECTION)
-        val batch = db.batch()
-        batch.set(config.document(DOCUMENT),
-            mapOf("hubButtonsVisible" to snapshot.hubButtonsVisible,
-                "allowedAccountIds" to snapshot.allowedAccountIds.toList().sorted(),
-                "themeCustomizationEnabled" to snapshot.themeCustomizationEnabled,
-                "informationEnabled" to snapshot.informationEnabled,
-                "selectionEnabled" to snapshot.selectionEnabled,
-                "tierListEnabled" to snapshot.tierListEnabled,
-                "catalogEnabled" to snapshot.catalogEnabled,
-                "userEnabled" to snapshot.userEnabled,
-                "streamerPanelEnabled" to snapshot.streamerPanelEnabled,
-                "creatorPanelEnabled" to snapshot.creatorPanelEnabled,
-                "sponsorPanelEnabled" to snapshot.sponsorPanelEnabled,
-                "supportModerationEnabled" to snapshot.supportModerationEnabled,
-                "accountDeletionEnabled" to snapshot.accountDeletionEnabled,
-                "plansEnabled" to snapshot.plansEnabled,
-                "signOutEnabled" to snapshot.signOutEnabled,
-                "updatedAt" to com.google.firebase.Timestamp.now()))
-        batch.set(config.document(ACTIVATION_DOCUMENT),
-            mapOf("enabled" to snapshot.activationButtonEnabled,
-                "updatedAt" to com.google.firebase.Timestamp.now()))
-        batch.commit().await()
-    }
 }

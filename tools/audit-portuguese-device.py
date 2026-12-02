@@ -314,8 +314,8 @@ def back():
 
 
 def dismiss_theme_sheet():
-    """Use the sheet-owned Back handler, never an inaccessible icon label."""
-    back()
+    """Use the sheet's localized close control, visible to accessibility too."""
+    tap('Fechar' if CURRENT_LANGUAGE == 'pt' else 'Cerrar', scrolling=6, scroll_direction='up')
 
 
 def enter_search_text(value):
@@ -378,6 +378,9 @@ if MODE in ("pt", "both"):
     tap("Como funciona o overlay flutuante durante a partida?")
     snapshot("faq-answer")
     tap("Entendido")
+    # The acknowledgement only closes the answer dialog. Leave FAQ itself
+    # before exercising the dashboard's bottom navigation.
+    tap("Voltar")
     for tab in ["Seleção", "Classificação", "Catálogo", "Usuário"]:
         tap(tab)
         snapshot("dashboard-" + tab)

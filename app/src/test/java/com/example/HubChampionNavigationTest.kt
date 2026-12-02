@@ -78,7 +78,7 @@ class HubChampionNavigationTest {
                 assertNull(LocalOnBackPressedDispatcherOwner.current)
                 MyApplicationTheme {
                     var open by remember { mutableStateOf(true) }
-                    if (open) com.example.ui.components.AdminCreatorBuildsDialog { open = false }
+                    if (open) com.example.ui.components.CreatorBuildsDialog { open = false }
                     else Button(onClick = { open = true }) { Text("Reabrir") }
                 }
             }

@@ -84,15 +84,6 @@ class SponsorReviewPolicyTest {
         assertEquals("https://example.test/pt-vertical.jpg", notice.verticalMediaFor("pt"))
     }
 
-    @Test fun sharedQueueCountsAnAdOnceAndClearsItWhenResolved() {
-        val events = setOf("sponsor:ad-123")
-        val summary = PanelNotificationPolicy.combine(emptySet(), emptyMap(),
-            mapOf(NotificationPanel.ADMINISTRATION to events), emptySet())
-        assertEquals(1, summary.count(NotificationPanel.ADMINISTRATION))
-        assertEquals(1, summary.total)
-        assertEquals(0, PanelNotificationPolicy.combine(emptySet(), emptyMap(), emptyMap(), emptySet()).total)
-    }
-
     @Test fun pendingAdKeepsOnlyItsExactQueueDocumentForAtomicResolution() {
         val ads = listOf(mapOf<String, Any>("id" to "sponsor_123", "isApproved" to false))
         val queue = listOf(mapOf<String, Any>(

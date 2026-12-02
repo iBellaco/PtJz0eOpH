@@ -48,12 +48,12 @@ import org.robolectric.annotation.GraphicsMode
 class RuntimeVisibilityTest(private val screen: String) {
     companion object {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun screens() = listOf("role-change-success-es", "cash-access-admin-es", "cash-access-admin-pt", "cash-access-creador-es", "cash-access-moderador-es", "cash-access-streamer-es", "cash-access-free-es", "cash-access-premium-es", "cash-access-patrocinador-es", "cash-access-fake_admin-es", "economy-details-es", "economy-details-pt", "role-change-failure-es", "role-change-pending-es", "draft-known-first-pick", "draft-empty", "draft-own-only", "draft-rival-only", "draft-both",
+        fun screens() = listOf("cash-access-admin-es", "cash-access-admin-pt", "cash-access-creador-es", "cash-access-moderador-es", "cash-access-streamer-es", "cash-access-free-es", "cash-access-premium-es", "cash-access-patrocinador-es", "cash-access-fake_admin-es", "economy-details-es", "economy-details-pt", "draft-known-first-pick", "draft-empty", "draft-own-only", "draft-rival-only", "draft-both",
             "tier-guest", "tier-registered", "tier-registration", "champion-guest", "champion-registered", "champion-premium", "champion-situational-boot", "champion-item-advice", "champion-spell-advice", "champion-rune-advice",
-            "user-notification", "user-notification-empty", "streamer", "streamer-admin", "streamer-live", "streamer-feedback", "streamer-history", "streamer-guest-live", "streamer-approved-review", "support-email-mod", "support-email-admin", "support-followup", "support-legacy-followup", "support-closed",
+            "user-notification", "user-notification-empty", "streamer", "streamer-live", "streamer-feedback", "streamer-history", "streamer-guest-live", "support-followup", "support-legacy-followup", "support-closed",
             "matchup-varus", "matchup-jhin", "matchup-garen",
             "draft-placeholder", "draft-placeholder-own", "draft-placeholder-rival",
-            "moderation-admin", "moderation-claim", "moderation-secondary", "premium-editor", "premium-editor-secondary", "profile-admin", "profile-admin-large", "profile-admin-expiring-roles", "profile-admin-expiring-roles-es", "profile-admin-secondary-frame", "profile-admin-secondary-frame-es", "profile-admin-image-frame", "profile-admin-image-frame-es", "premium-editor-admin", "premium-editor-grant", "premium-status-near-expiry", "creator-reader", "premium-editor-occupied", "premium-editor-remove", "profile-admin-notifications", "panel-notification-animation", "streamer-live-name-preserved", "essence-plans-blue", "essence-plans-orange", "essence-plans-insufficient", "saved-data-statistics", "storage-summary", "storage-summary-partial", "inbox-circle-badge", "premium-purchase-confirm", "support-admin-notification", "sponsor-layout-small", "sponsor-layout-large", "sponsor-read-retry", "managed-user-secondary", "managed-user-balance-live", "history-circle-notification", "premium-plans-overview", "history-receipts", "component-catalog-luchador", "component-catalog-asesino", "component-catalog-tirador", "component-catalog-magico", "component-catalog-defensa", "component-catalog-apoyo").map { arrayOf(it) }
+            "profile-admin-expiring-roles", "profile-admin-expiring-roles-es", "profile-admin-secondary-frame", "profile-admin-secondary-frame-es", "profile-admin-image-frame", "profile-admin-image-frame-es", "premium-status-near-expiry", "creator-reader", "panel-notification-animation", "streamer-live-name-preserved", "essence-plans-blue", "essence-plans-orange", "essence-plans-insufficient", "inbox-circle-badge", "premium-purchase-confirm", "history-circle-notification", "premium-plans-overview", "history-receipts", "component-catalog-luchador", "component-catalog-asesino", "component-catalog-tirador", "component-catalog-magico", "component-catalog-defensa", "component-catalog-apoyo").map { arrayOf(it) }
     }
     @get:Rule val compose = createComposeRule()
     private var copiedSummary = ""
@@ -167,9 +167,6 @@ class RuntimeVisibilityTest(private val screen: String) {
             (field.get(AuthManager) as kotlinx.coroutines.flow.MutableStateFlow<Boolean>).value = shouldBeSignedIn
         }
         when {
-            screen.startsWith("support-email-") -> SupportReplyDialog(reportId = "email-privacy", reportTitle = "Teste",
-                reportDescription = "Detalhe", userEmail = "client@test.invalid", userName = "Cliente", userId = "private-target",
-                onDismiss = {}, onReplySent = { _, _ -> })
             screen.startsWith("component-catalog-") -> ItemsCatalogTab()
             screen == "history-receipts" -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp)) {
                 listOf(
@@ -180,41 +177,19 @@ class RuntimeVisibilityTest(private val screen: String) {
                     SubscriptionRecord(id = "payment",timestamp = fixedGrantNow,planName = "Canje de Esencia Naranja",status = "Pendiente",amount = "-25 EN",source = "CASH_REDEMPTION")
                 ).forEach { SubscriptionHistoryItem(it) }
             }
-            screen.startsWith("sponsor-layout") || screen == "sponsor-read-retry" -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp)) {
-                AdminSponsorNoticeItem(com.example.data.AppNotice(id = "local-sponsor", title = "Teste de anúncio", content = "Conteúdo do anúncio",
-                    sponsorEmail = "barbachavezdiego@example.invalid", isApproved = false, budget = 25.0, durationValue = 3), {}, {},
-                    readAction = { event -> readAttempts++; if (readAttempts == 1) error("local-failure") else com.example.data.PanelReadRepository.updateRead(setOf(com.example.data.PanelReadRepository.key(event))) })
-            }
-            screen.startsWith("managed-user") -> UserDetailManagementDialog(mapOf("uid" to "local-managed", "name" to "Teste", "role" to "creador",
-                "secondaryRole" to "aspirante", "blueEssence" to 1L, "orangeEssence" to 2L), {}, {}, {}, {})
             screen == "history-circle-notification" -> CircularPanelNotificationButton(3,com.example.data.NotificationPanel.HISTORY,tr("Historial"),
                 androidx.compose.material.icons.Icons.Filled.History) {}
             screen == "premium-plans-overview" -> Column(Modifier.verticalScroll(rememberScrollState())) { PremiumPlansOverview(1200, 100); EssencePlanOptions(1200, 100) { _, _ -> } }
             screen == "premium-purchase-confirm" -> SubscriptionPlansBottomSheet {}
-            screen == "support-admin-notification" -> {
-                val summary = userPanelNotificationSummary()
-                Column {
-                    PanelNotificationBadge(summary.count(com.example.data.NotificationPanel.SUPPORT),com.example.data.NotificationPanel.SUPPORT)
-                    UserNotificationIcon(summary.total)
-                }
-            }
             screen.startsWith("essence-plans") -> Column(Modifier.verticalScroll(rememberScrollState())) {
                 EssencePlanOptions(if (screen == "essence-plans-insufficient") 99 else 1200,
                     if (screen == "essence-plans-blue") 0 else if (screen == "essence-plans-insufficient") 8 else 100) { plan, currency -> copiedSummary = "${plan.name}:${currency.name}" }
             }
-            screen.startsWith("storage-summary") -> StorageConsumptionSummary(com.example.data.StorageConsumption(
-                estimatedBytes = 2_097_152, dailyGrowthBytes = if (screen.endsWith("partial")) null else 1024,
-                sampledAtMillis = fixedGrantNow, complete = !screen.endsWith("partial")))
-            screen == "saved-data-statistics" -> SavedDataStatisticsContent(listOf(
-                com.example.data.SavedDataStatistic("Cuentas registradas", "Perfiles, roles, saldos, suscripciones y dispositivos registrados.", 42),
-                com.example.data.SavedDataStatistic("Contadores de streamers", "Clics acumulados de cada publicación.", 0),
-                com.example.data.SavedDataStatistic("Solicitudes de canje", "Importes solicitados, pagos manuales y devoluciones.", failed = true)))
             screen == "inbox-circle-badge" -> Box(Modifier.padding(16.dp)) { CircularPanelNotificationButton(12, com.example.data.NotificationPanel.INBOX,
                 tr("Bandeja de Entrada"), androidx.compose.material.icons.Icons.Default.Message) { copiedSummary = "opened" } }
             screen == "panel-notification-animation" -> PanelNotificationBadge(3, com.example.data.NotificationPanel.CREATOR)
             screen.startsWith("user-notification") -> UserNotificationIcon(if (screen == "user-notification-empty") 0 else 3)
             screen == "streamer-guest-live" -> Column { LiveStreamersRow() }
-            screen == "streamer-approved-review" -> ApprovedStreamerReviewCard(mapOf("channelName" to "Canal Aprovado", "channelUrl" to "https://www.google.com"), true, { copiedSummary = it }, {})
             screen.startsWith("support-") -> ComprehensiveFeedbackCard(
                 report = com.example.data.remote.model.FeedbackReport(id = "local-thread", userId = "local-user", userName = "Teste",
                     type = if (screen == "support-legacy-followup") "REPORTE" else "SOPORTE", title = "Conversa Coach", description = "Detalhes do problema",
@@ -237,35 +212,17 @@ class RuntimeVisibilityTest(private val screen: String) {
                 Column(Modifier.verticalScroll(rememberScrollState())) { StreamerPublicationHistory(records + mapOf<String, Any>("publicationId" to "history-old", "channelName" to "Canal Expirado", "status" to "ENDED", "endedAtMillis" to now - StreamerPublicationPolicy.HISTORY_WINDOW_MILLIS,
                     "submittedAtMillis" to now - StreamerPublicationPolicy.HISTORY_WINDOW_MILLIS), now) { copiedSummary = it } }
             }
-            screen.startsWith("streamer") -> Column { StreamerUrlRecommendations(screen == "streamer-admin") {} }
-            screen.startsWith("moderation") -> ModeratorDashboardDialog {}
-            screen.startsWith("profile-admin") -> {
-                val panels = when (screen) {
-                    "profile-admin-notifications" -> com.example.data.PanelNotificationState(com.example.data.NotificationPanel.entries.associateWith { setOf("event:${it.name}") })
-                    "profile-admin-large" -> com.example.data.PanelNotificationState(mapOf(com.example.data.NotificationPanel.ADMINISTRATION to setOf("notice:local-pending")))
-                    else -> com.example.data.PanelNotificationState()
-                }
-                AuthenticatedProfilePanel(user = null, panelNotifications = panels) {}
-            }
-            screen == "creator-reader" -> AdminCreatorBuildsDialog {}
+            screen == "streamer" -> Column { StreamerUrlRecommendations {} }
+            screen.startsWith("profile-admin") -> AuthenticatedProfilePanel(
+                user = null,
+                panelNotifications = com.example.data.PanelNotificationState()
+            ) {}
+            screen == "creator-reader" -> CreatorBuildsDialog {}
             screen == "premium-status-near-expiry" -> PremiumStatusCard("premium", until = System.currentTimeMillis() + 65000L, onRenew = { renewed = true })
             screen.startsWith("cash-access-") -> AuthenticatedProfilePanel(onSignOut = {})
             screen.startsWith("economy-details-") -> EconomyRequestDetails(requestData, targetName = "Test gratis",
                 serviceCheckedAt = System.currentTimeMillis() - 16 * 60_000L,
                 serviceObservedAt = System.currentTimeMillis(), onDismiss = { copiedSummary = "closed" })
-            screen.startsWith("role-change-") -> UserDetailManagementDialog(mapOf("uid" to "local-role", "name" to "Test gratis", "role" to "creador"),
-                {}, { grantedAccount = it }, {}, {}, roleChangeAction = { _, result -> roleResult = result })
-            screen == "premium-editor-admin" -> UserDetailManagementDialog(mapOf("uid" to "local-admin", "role" to "admin"), {}, {}, {}, {})
-            screen == "premium-editor-occupied" -> UserDetailManagementDialog(occupiedAccount, {}, { occupiedAccount = it; grantedAccount = it }, {}, {},
-                premiumGrantAction = { days, extend, complete -> requestedDays = days; requestedExtension = extend; grantResult = complete })
-            screen == "premium-editor-grant" -> UserDetailManagementDialog(mapOf("uid" to "local-gift", "role" to "free"), {}, { grantedAccount = it }, {}, {},
-                premiumGrantAction = { _, _, complete -> grantResult = complete })
-            screen == "premium-editor-remove" -> UserDetailManagementDialog(mapOf("uid" to "local-remove", "role" to "premium"), {}, {}, {}, {},
-                premiumRemoveAction = { _, complete -> complete(Result.failure(com.example.data.EconomyPendingException())) })
-            screen.startsWith("premium-editor") -> UserDetailManagementDialog(mapOf("uid" to "local-test", "name" to "Teste",
-                "role" to if (screen == "premium-editor-secondary") "creador" else "premium",
-                "secondaryRole" to if (screen == "premium-editor-secondary") "moderador" else "",
-                "premiumUntil" to System.currentTimeMillis() + 86400000L), {}, {}, {}, {})
             screen.startsWith("champion") -> ChampionDetailSheet(isOverlay = screen.endsWith("-advice"), champion = WildRiftRepository.champions.first { it.id == "garen" }, onDismiss = {})
             screen.startsWith("tier") -> TierListTab(onSelectChampion = {})
             else -> {
@@ -413,17 +370,6 @@ class RuntimeVisibilityTest(private val screen: String) {
                 Assert.assertEquals("closed", copiedSummary)
                 Assert.assertNull(grantedAccount)
             }
-            "role-change-success-es" -> {
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("managed_role_free"))
-                compose.onNodeWithTag("managed_role_free").performClick()
-                compose.onNodeWithTag("managed_role_free").assertIsNotEnabled()
-                compose.runOnIdle { roleResult!!.invoke(Result.success(mapOf("account" to mapOf("role" to "free", "premiumUntil" to 0L)))) }
-                compose.onNodeWithTag("role_change_confirm").assertDoesNotExist()
-                Assert.assertEquals("free",grantedAccount?.get("role"))
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("managed_role_free"))
-                compose.onNodeWithTag("managed_role_free").assertIsNotEnabled()
-                inspect("applied")
-            }
             "cash-access-admin-es", "cash-access-admin-pt" -> {
                 compose.onNodeWithTag("orange_redemption_entry").assertDoesNotExist()
                 inspect("removed")
@@ -432,55 +378,11 @@ class RuntimeVisibilityTest(private val screen: String) {
                 compose.onNodeWithTag("orange_redemption_entry").assertDoesNotExist()
                 inspect("hidden")
             }
-            "role-change-failure-es", "role-change-pending-es" -> {
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("managed_role_free"))
-                compose.onNodeWithTag("managed_role_free").performClick()
-                compose.onNodeWithTag("managed_role_free").assertIsNotEnabled()
-                compose.runOnIdle { roleResult!!.invoke(Result.failure(if (screen.contains("pending")) com.example.data.EconomyPendingException()
-                    else IllegalStateException(appTr("No tienes permisos para esta operación")))) }
-                compose.onNodeWithTag("economy_request_close").assertDoesNotExist()
-                compose.onNodeWithTag("role_change_confirm").assertDoesNotExist()
-                compose.onNodeWithTag("role_change_error").assertTextEquals(appTr(if (screen.contains("pending"))
-                    "No se pudo completar la operación. Vuelve a intentarlo." else "No tienes permisos para esta operación"))
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("managed_role_free"))
-                compose.onNodeWithTag("managed_role_free").assertIsEnabled()
-                Assert.assertNull(grantedAccount)
-                inspect("unblocked")
-            }
             "history-receipts" -> {
                 compose.onNodeWithText("+100 EA").assertExists()
                 compose.onNodeWithText("-25 EN").performScrollTo().assertIsDisplayed()
                 inspect("cash")
                 compose.onNodeWithText("+100 EA").performScrollTo()
-            }
-            "sponsor-layout-small", "sponsor-layout-large" -> {
-                val email = compose.onNodeWithText(appTr("Patrocinador: barbachavezdiego@example.invalid")).performScrollTo().fetchSemanticsNode().boundsInRoot
-                inspect("email")
-                Assert.assertTrue("Sponsor email must retain usable width", email.width > context.resources.displayMetrics.density * 170)
-                Assert.assertTrue("No one-letter column", email.height < context.resources.displayMetrics.density * 100)
-                compose.onNodeWithText(appTr("Marcar como leído")).performScrollTo().assertIsDisplayed()
-            }
-            "sponsor-read-retry" -> {
-                compose.onNodeWithText(appTr("Marcar como leído")).performScrollTo().performClick()
-                compose.onNodeWithText(appTr("No se pudo marcar como leído. Vuelve a intentarlo.")).performScrollTo().assertIsDisplayed()
-                inspect("failure")
-                compose.onNodeWithText(appTr("Marcar como leído")).performScrollTo().performClick()
-                compose.onNodeWithText(appTr("Marcar como leído")).assertDoesNotExist()
-                compose.onNodeWithText(appTr("No se pudo marcar como leído. Vuelve a intentarlo.")).assertDoesNotExist()
-                Assert.assertEquals(2,readAttempts)
-            }
-            "managed-user-secondary" -> {
-                compose.onNodeWithTag("managed_user_secondary_role",useUnmergedTree = true).assertExists()
-                compose.onNodeWithText(appTr("ASPIRANTE")).assertExists()
-            }
-            "managed-user-balance-live" -> {
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("managed_user_blue_balance"))
-                compose.onNodeWithTag("managed_user_blue_balance").assertTextEquals("1 EA")
-                FirebaseFirestore.getInstance().collection("users").document("local-managed").update(mapOf("blueEssence" to 35L, "orangeEssence" to 10L))
-                compose.waitUntil(10000) { compose.onNodeWithTag("managed_user_blue_balance").fetchSemanticsNode().config[SemanticsProperties.Text].first().text == "35 EA" }
-                compose.onNodeWithTag("managed_user_orange_balance").assertTextEquals("10 EN")
-                FirebaseFirestore.getInstance().collection("users").document("local-managed").update("blueEssence",5L)
-                compose.waitUntil(10000) { compose.onNodeWithTag("managed_user_blue_balance").fetchSemanticsNode().config[SemanticsProperties.Text].first().text == "5 EA" }
             }
             "history-circle-notification" -> {
                 compose.onNodeWithTag("panel_notification_badge_HISTORY",useUnmergedTree = true).onChildren().onFirst().assertTextEquals("3")
@@ -513,12 +415,6 @@ class RuntimeVisibilityTest(private val screen: String) {
                 compose.onNodeWithTag("premium_purchase_confirm").assertDoesNotExist()
                 compose.onNodeWithTag("premium_MONTHLY_ORANGE").assertExists()
             }
-            "support-admin-notification" -> {
-                compose.waitUntil(10000) { compose.onAllNodesWithTag("panel_notification_badge_SUPPORT",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
-                compose.onNodeWithTag("panel_notification_badge_SUPPORT",useUnmergedTree=true).assertExists()
-                compose.onNodeWithTag("user_navigation_badge",useUnmergedTree=true).assertExists()
-            }
-
             "essence-plans-blue" -> {
                 compose.onNodeWithTag("premium_MONTHLY_BLUE").assertIsEnabled()
                 compose.onNodeWithTag("premium_ANNUAL_BLUE").performScrollTo().assertIsEnabled()
@@ -663,12 +559,6 @@ class RuntimeVisibilityTest(private val screen: String) {
                 Assert.assertEquals(2, compose.onAllNodesWithText("Ao vivo").fetchSemanticsNodes().size)
                 Assert.assertFalse(AuthManager.isSignedIn.value)
             }
-            "streamer-approved-review" -> {
-                compose.onNodeWithText("Publicação aceita e visível para todos.").assertExists()
-                compose.onNodeWithText("https://www.google.com").assertExists()
-                compose.onNodeWithText(com.example.util.appTr("Abrir canal")).performClick()
-                Assert.assertEquals("https://www.google.com", copiedSummary)
-            }
             "support-followup", "support-legacy-followup", "support-closed" -> {
                 compose.onNodeWithContentDescription("Expandir").performClick()
                 compose.onNodeWithText("Encerrar conversa").assertExists()
@@ -703,12 +593,6 @@ class RuntimeVisibilityTest(private val screen: String) {
                 compose.onAllNodesWithText("Aceita").assertCountEquals(2)
                 compose.onNodeWithText("Rejeitada automaticamente: passaram três horas sem aprovação.").performScrollTo().assertExists()
             }
-            "moderation-admin", "moderation-claim", "moderation-secondary" -> {
-                compose.onNodeWithText(appTr("Bandeja de Moderación")).assertExists()
-                compose.onNodeWithText(appTr("Abrir Reportes de Soporte")).performClick()
-                compose.onNodeWithText(appTr("Panel de Reportes & Sugerencias")).assertIsDisplayed()
-                if (screen != "moderation-secondary") compose.onNodeWithContentDescription(appTr("Eliminar solucionados")).assertExists()
-            }
             "profile-admin-expiring-roles", "profile-admin-expiring-roles-es" -> {
                 val creator = compose.onNodeWithText(appTr("CREADOR LVL 1"))
                 val streamer = compose.onNodeWithText(appTr("STREAMER"))
@@ -737,83 +621,16 @@ class RuntimeVisibilityTest(private val screen: String) {
                 if (screen.startsWith("profile-admin-image-frame")) Assert.assertEquals("free", SubscriptionManager.userRole.value)
                 inspect("expanded-avatar")
             }
-            "profile-admin", "profile-admin-large" -> {
-                for (label in listOf("Painel de streamer", appTr("Panel de Administración"), appTr("Panel de Soporte y Moderación"), appTr("Panel de Patrocinador"))) {
-                    compose.onNodeWithText(label).performScrollTo().assertExists()
-                }
-                compose.onNodeWithText(appTr("Panel de Moderador")).assertDoesNotExist()
-                compose.onNodeWithText("Solicitação pendente").assertDoesNotExist()
-                if (screen == "profile-admin-large") compose.onNodeWithTag("panel_notification_badge_ADMINISTRATION", useUnmergedTree = true).assertExists()
-                inspect("role-buttons")
-                compose.onNodeWithText(appTr("Panel de Soporte y Moderación")).performScrollTo().performClick()
-                compose.onNodeWithText(appTr("Bandeja de Moderación")).assertExists()
-            }
             "creator-reader" -> {
                 compose.onNodeWithTag("creator_create_build").assertDoesNotExist()
                 compose.onNodeWithText(appTr("Panel de Creador")).assertExists()
                 compose.onAllNodes(hasTestTag("creator_build_list"), useUnmergedTree = true).assertCountEquals(0)
-            }
-            "premium-editor-admin" -> {
-                compose.onNodeWithTag("premium_status_card").assertExists()
-                compose.onNodeWithText(appTr("Gestión de Suscripción Premium")).assertDoesNotExist()
-                compose.onNodeWithTag("premium_duration_+1 Día").assertDoesNotExist()
             }
             "premium-status-near-expiry" -> {
                 compose.onNodeWithTag("premium_remaining_time").assertExists()
                 compose.onNodeWithTag("premium_expiry_warning").assertExists()
                 compose.onNodeWithTag("premium_renew_button").performClick()
                 Assert.assertTrue(renewed)
-            }
-            "premium-editor-grant" -> {
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_duration_+1 Día"))
-                compose.onNodeWithTag("premium_duration_+1 Día").performClick()
-                compose.onNodeWithText(appTr("¿Otorgar Premium?")).assertDoesNotExist()
-                compose.onNodeWithTag("premium_duration_+1 Día").assertIsNotEnabled()
-                compose.runOnIdle {
-                    val update = com.example.data.PremiumGrantPolicy.apply(mapOf("uid" to "local-gift", "role" to "free"), 1, true, System.currentTimeMillis(), "gift-ui")
-                    grantResult!!(Result.success(update))
-                }
-                compose.onNodeWithTag("premium_duration_+1 Día").assertIsEnabled()
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_remaining_time"))
-                compose.onNodeWithTag("premium_remaining_time").assertExists()
-                Assert.assertEquals("premium", grantedAccount!!["role"])
-                Assert.assertEquals(1, (grantedAccount!!["subscriptionHistory"] as List<*>).size)
-            }
-            "premium-editor-remove" -> {
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("remove_premium_button"))
-                compose.onNodeWithTag("remove_premium_button").performClick()
-                compose.onNodeWithText(appTr("¿Quitar Premium?")).assertDoesNotExist()
-                compose.onNodeWithTag("remove_premium_button").assertIsEnabled()
-            }
-            "premium-editor-occupied" -> {
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_remaining_time"))
-                compose.onNodeWithTag("premium_remaining_time").assertExists()
-                for ((label, days) in listOf("+1 Día" to 1, "+7 Días" to 7, "+30 Días" to 30, "+90 Días (3m)" to 90, "+1 Año (365d)" to 365)) {
-                    val before = occupiedAccount["premiumUntil"] as Long
-                    compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("premium_duration_$label"))
-                    compose.onNodeWithTag("premium_duration_$label").performClick()
-                    compose.onNodeWithText(appTr("¿Otorgar Premium?")).assertDoesNotExist()
-                    compose.onNodeWithTag("premium_duration_$label").assertIsNotEnabled()
-                    Assert.assertEquals(days, requestedDays)
-                    Assert.assertTrue(requestedExtension)
-                    compose.runOnIdle {
-                        grantResult!!(Result.success(com.example.data.PremiumGrantPolicy.apply(occupiedAccount, requestedDays,
-                            requestedExtension, fixedGrantNow, "occupied-$days")))
-                    }
-                    compose.onNodeWithTag("premium_duration_$label").assertIsEnabled()
-                    Assert.assertEquals(before + days * PremiumAccessPolicy.DAY_MILLIS, occupiedAccount["premiumUntil"])
-                    Assert.assertEquals("creador", occupiedAccount["role"])
-                    Assert.assertEquals("streamer", occupiedAccount["secondaryRole"])
-                    inspect("added-$days-days")
-                }
-                Assert.assertEquals(5, (occupiedAccount["subscriptionHistory"] as List<*>).size)
-            }
-            "profile-admin-notifications" -> {
-                for (panel in com.example.data.NotificationPanel.entries) {
-                    compose.onNodeWithTag("panel_notification_badge_${panel.name}", useUnmergedTree = true).performScrollTo().assertExists()
-                    inspect("panel-${panel.name.lowercase()}")
-                }
-                compose.onNodeWithText("Solicitação pendente").assertDoesNotExist()
             }
             "panel-notification-animation" -> {
                 compose.onNodeWithTag("panel_notification_badge_CREATOR", useUnmergedTree = true).assertExists()
@@ -828,15 +645,8 @@ class RuntimeVisibilityTest(private val screen: String) {
                 }
                 compose.mainClock.autoAdvance = true
             }
-            "premium-editor", "premium-editor-secondary" -> {
-                if (screen == "premium-editor-secondary") compose.onNodeWithText(appTr("Acceso Moderador (Vitalicio)")).performScrollTo().assertExists()
-                compose.onNodeWithText(appTr("Editar o extender tiempo premium:")).performScrollTo().assertExists()
-                compose.onAllNodesWithText("♾️ Vitalicio").assertCountEquals(0)
-            }
-            "streamer", "streamer-admin" -> {
+            "streamer" -> {
                 compose.onNodeWithTag("streamer_channel_example").assertExists()
-                if (screen == "streamer-admin") compose.onNodeWithTag("streamer_admin_google_example").assertExists()
-                else compose.onNodeWithTag("streamer_admin_google_example").assertDoesNotExist()
             }
         }
         inspect("verified")

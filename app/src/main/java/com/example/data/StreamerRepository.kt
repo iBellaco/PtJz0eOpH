@@ -27,13 +27,12 @@ object StreamerRepository {
     }
     @Suppress("UNCHECKED_CAST")
     fun entries(value: Any?): List<Map<String, Any>> = (value as? List<*>)?.mapNotNull { it as? Map<String, Any> }.orEmpty()
-    private fun hasRole(role: String?, secondary: String?, adminClaim: Boolean = false) =
-        com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.STREAMER, role.orEmpty(), secondary.orEmpty(), adminClaim)
+    private fun hasRole(role: String?, secondary: String?) =
+        com.example.model.RolePanelAccess.canOpen(com.example.model.RolePanel.STREAMER, role.orEmpty(), secondary.orEmpty())
 
     suspend fun submit(name: String, rawUrl: String, durationHours: Int = 3): Result<Unit> = withContext(Dispatchers.IO) { runCatching {
         val user = FirebaseAuth.getInstance().currentUser ?: error("streamer_error")
         check(name.trim().length in 2..60) { "streamer_name_error" }
-        val adminClaim = com.example.util.AuthManager.isAdminClaim.value
         val ref = requests.document(user.uid)
         val publicationId = java.util.UUID.randomUUID().toString()
         val archive = historyAvailable(user.uid)
@@ -41,9 +40,8 @@ object StreamerRepository {
             val live = entries(transaction.get(registry).get("entries"))
             val current = transaction.get(ref)
             val account = transaction.get(db.collection("users").document(user.uid))
-            val isAdmin = com.example.model.RolePanelAccess.isAdministrator(account.getString("role").orEmpty(), adminClaim)
-            check(hasRole(account.getString("role"), account.getString("secondaryRole"), adminClaim)) { "streamer_role_error" }
-            val channel = StreamChannelUrl.parse(rawUrl, allowAdminTest = isAdmin) ?: error("streamer_url_error")
+            check(hasRole(account.getString("role"), account.getString("secondaryRole"))) { "streamer_role_error" }
+            val channel = StreamChannelUrl.parse(rawUrl) ?: error("streamer_url_error")
             check(StreamerPublicationPolicy.canRequest(live, user.uid)) { "streamer_max" }
             val now = System.currentTimeMillis()
             val prior = current.data.orEmpty()
@@ -70,7 +68,6 @@ object StreamerRepository {
                 "durationHours" to durationHours, "durationLabel" to durationLabel)
             if (archive) fields.putAll(mapOf("submittedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(), "publicationId" to publicationId,
                 "streamerHistoryDeleteAt" to com.google.firebase.Timestamp(java.util.Date(now + StreamerPublicationPolicy.PENDING_HISTORY_WINDOW_MILLIS))))
-            if (isAdmin) fields["adminTest"] = channel.platform == "Google"
             transaction.set(ref, fields)
             if (archive) transaction.set(history(user.uid).document(publicationId), fields)
         }.await()

@@ -464,15 +464,12 @@ fun DashboardScreen(
     var showExitDialog by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val isPremium by com.example.util.SubscriptionManager.isPremium.collectAsStateWithLifecycle()
-    val userRole by com.example.util.SubscriptionManager.userRole.collectAsStateWithLifecycle()
-    val adminClaim by com.example.util.AuthManager.isAdminClaim.collectAsStateWithLifecycle()
     var hubAccess by remember { mutableStateOf(com.example.data.OverlayAccessSnapshot()) }
     DisposableEffect(Unit) {
         val registration = com.example.data.OverlayAccessPolicy.observeHubAccess { access -> hubAccess = access }
         onDispose { registration.remove() }
     }
-    val adminBypass = com.example.model.RolePanelAccess.isAdministrator(userRole, adminClaim)
-    fun featureEnabled(feature: com.example.data.HubFeature): Boolean = hubAccess.featureEnabled(feature, adminBypass)
+    fun featureEnabled(feature: com.example.data.HubFeature): Boolean = hubAccess.featureEnabled(feature)
 
     if (showExitDialog) {
         com.example.ui.components.ExitConfirmationDialog(

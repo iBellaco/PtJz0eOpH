@@ -50,9 +50,9 @@ class PortugueseRenderedAuditTest(private val screen: String) {
     companion object {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun screens() = listOf("information", "faq", "onboarding", "tutorial", "home", "catalog", "tier-list",
-            "draft", "champion", "matchup", "personal-tier", "login", "register", "recover", "legal", "donation", "exit", "support-form", "support-inbox", "support-reply",
+            "draft", "champion", "matchup", "personal-tier", "login", "register", "recover", "legal", "donation", "exit", "support-form", "support-inbox",
             "support-ticket-pending", "support-ticket-read", "support-ticket-solved", "support-ticket-unknown-date",
-            "support-panel", "support-mailbox", "avatars", "avatar-premium", "themes", "theme-premium")
+            "avatars", "avatar-premium", "themes", "theme-premium")
             .map { arrayOf(it) }
     }
     @get:Rule val compose = createComposeRule()
@@ -82,27 +82,6 @@ class PortugueseRenderedAuditTest(private val screen: String) {
         }
         if (screen == "themes" || screen == "theme-premium") {
             com.example.ui.theme.AppThemeManager.setTheme(com.example.ui.theme.AppTheme.PILTOVER, context)
-        }
-        if (screen == "support-reply") {
-            com.example.data.SupportReplyManager.saveConversation(context, "audit-reply",
-                com.example.data.SupportConversationPolicy.initial("audit-reply", "Tester",
-                    "Olá, preciso de ajuda com o hub.", System.currentTimeMillis()))
-        }
-        if (screen == "support-panel" || screen == "support-mailbox") {
-            // Model a staff session locally; no account, network or production messages are used.
-            com.example.util.SubscriptionManager.userRole.value
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-            val role = com.example.util.SubscriptionManager::class.java.getDeclaredField("_userRole").apply { isAccessible = true }
-            @Suppress("UNCHECKED_CAST")
-            (role.get(com.example.util.SubscriptionManager) as kotlinx.coroutines.flow.MutableStateFlow<String>).value = "admin"
-            val claim = com.example.util.AuthManager::class.java.getDeclaredField("_isAdminClaim").apply { isAccessible = true }
-            @Suppress("UNCHECKED_CAST")
-            (claim.get(com.example.util.AuthManager) as kotlinx.coroutines.flow.MutableStateFlow<Boolean>).value = true
-            database.collection("support_reports").document("audit-seeded-ticket").set(mapOf(
-                "subject" to "Ajuda com o hub", "content" to "Olá, preciso de ajuda com o hub.",
-                "created_at" to System.currentTimeMillis(), "app_version" to "1.1.10.147 (863)",
-                "device_info" to "Android 14", "type" to "SOPORTE", "status" to "PENDING"
-            ))
         }
     }
 
@@ -154,15 +133,8 @@ class PortugueseRenderedAuditTest(private val screen: String) {
             "exit" -> ExitConfirmationDialog({}, {})
             "avatars", "avatar-premium" -> AvatarSelectionBottomSheet({}, {})
             "themes", "theme-premium" -> ThemeCustomizationBottomSheet(onDismiss = {})
-            "support-panel" -> AdminFeedbackBottomSheet({})
-            "support-mailbox" -> AdminSupportReportsDialog({})
             "support-form" -> SupportReportDialog({})
             "support-inbox" -> UserInboxDialog("audit-local-user", {})
-            "support-reply" -> {
-                SupportReplyDialog(reportId = "audit-reply", reportTitle = "Ajuda com o hub",
-                reportDescription = "Olá, preciso de ajuda com o hub.", userEmail = "tester@example.invalid",
-                userName = "Tester", userId = "audit-local-user", onDismiss = {}, onReplySent = { _, _ -> })
-            }
             else -> if (screen.startsWith("support-ticket-")) {
                 val status = when (screen) {
                     "support-ticket-read" -> "READ"
@@ -199,9 +171,6 @@ class PortugueseRenderedAuditTest(private val screen: String) {
     @Test fun `Portuguese rendered surfaces contain no Spanish wording`() {
         compose.setContent { MyApplicationTheme(animateButtons = true) { Box(Modifier.fillMaxSize()) { if (renderSurface.value) surface() } } }
         contentMounted = true
-        if (screen == "support-panel" || screen == "support-mailbox") {
-            compose.waitUntil(15_000) { compose.onAllNodesWithText("Ajuda com o hub").fetchSemanticsNodes().isNotEmpty() }
-        }
         inspect("initial")
         if (screen == "avatar-premium") {
             val previousAvatar = com.example.util.SubscriptionManager.currentAvatarId.value
@@ -248,9 +217,6 @@ class PortugueseRenderedAuditTest(private val screen: String) {
                 inspect("answer-${index + 1}")
                 compose.onNodeWithText("Entendido").performClick()
             }
-        }
-        if (screen == "support-reply") {
-            compose.onNodeWithText("💡 Guia").assertExists()
         }
         if (screen.startsWith("support-ticket-")) {
             compose.onNodeWithText("Olá, preciso de ajuda com o hub.").assertExists()
