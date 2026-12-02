@@ -64,6 +64,24 @@ class GlobalTierScrapingTest {
         val html = """<script type="application/json" id="__NEXT_DATA__">{"props":{"pageProps":{"tierData":{"champions":[{"context":"top","tiers":{"S":[{"id":55,"slug":"poppy"}],"B":[{"slug":"graves"}]}}]}}}}</script>"""
         assertEquals(mapOf("poppy" to "S", "graves" to "B"), RegionalTierParser.parse(html,"bestbuildwr"))
     }
+
+    @Test fun `WrTrueMeta reads each server board without inventing pick or ban rates`() {
+        val html = """
+            <script>
+              self.__next_f.push([1,"{\"champions\":[{\"name\":\"Ahri\",\"slug\":\"ahri\",\"role\":\"Mid\",\"wr\":54.2,\"tier\":\"GOD\",\"tierRole\":\"S\"}],\"naChampions\":[{\"name\":\"Ahri\",\"slug\":\"ahri\",\"role\":\"Mid\",\"wr\":53.1,\"tier\":\"S\",\"tierRole\":\"A\"}],\"seaChampions\":[{\"name\":\"Ahri\",\"slug\":\"ahri\",\"role\":\"Mid\",\"wr\":52.4,\"tier\":\"Ass\",\"tierRole\":\"C\"}]}"])
+            </script>
+        """.trimIndent()
+
+        val eu = com.example.data.sync.WrTrueMetaParser.parse(html, "wrtruemeta_eu")
+        assertEquals("S+", eu.tiers["ahri"])
+        assertEquals(54.2, eu.stats["ahri"]!!.winRate!!, .001)
+        assertNull(eu.stats["ahri"]!!.pickRate)
+        assertNull(eu.stats["ahri"]!!.banRate)
+        assertEquals("S", eu.roleStats["ahri"]!![com.example.model.LaneRole.MID]!!.tier)
+        assertEquals("S", RegionalTierParser.parse(html, "wrtruemeta_na")["ahri"])
+        assertEquals("C", RegionalTierParser.parse(html, "wrtruemeta_sea")["ahri"])
+    }
+
     @Test fun `WildRiftFire closes tiers before footer champion navigation`() {
         val html = """<div class="wf-tier-list__tiers__main"><div class="tier splus"><a class="ico-holder" href="/guide/syndra">Syndra</a></div><div class="tier b"><a class="ico-holder" href="/guide/graves">Graves</a></div></div><footer><a href="/guide/ahri">Ahri</a></footer>"""
         assertEquals(mapOf("syndra" to "S+", "graves" to "B"), RegionalTierParser.parse(html,"wildriftfire"))

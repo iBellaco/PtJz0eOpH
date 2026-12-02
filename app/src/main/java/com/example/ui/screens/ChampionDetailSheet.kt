@@ -113,7 +113,8 @@ private data class RuneDetailSelection(
 )
 
 internal fun publishedChampionRoles(champion: Champion, region: String = MetaRegion.DEFAULT): List<LaneRole> {
-    if (MetaRegion.normalize(region) == MetaRegion.CHINA) {
+    val normalizedRegion = MetaRegion.normalize(region)
+    if (normalizedRegion == MetaRegion.CHINA) {
         val chinaRoles = champion.laneStats.entries
             .filter { entry ->
                 val stats = entry.value
@@ -123,6 +124,12 @@ internal fun publishedChampionRoles(champion: Champion, region: String = MetaReg
             }
             .mapNotNull { runCatching { LaneRole.valueOf(it.key) }.getOrNull() }
         if (chinaRoles.isNotEmpty()) return chinaRoles
+    }
+    if (MetaRegion.acceptsWinRateOnly(normalizedRegion)) {
+        val serverRoles = champion.laneStats.entries
+            .filter { it.value.winRate.isFinite() && it.value.winRate in 0.0..100.0 }
+            .mapNotNull { runCatching { LaneRole.valueOf(it.key) }.getOrNull() }
+        if (serverRoles.isNotEmpty()) return serverRoles
     }
     val publishedFlex = champion.secondaryRoles.filter { role ->
         champion.laneStats[role.name]?.let { stats ->
@@ -546,9 +553,10 @@ fun ChampionDetailSheet(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    val isWinRateOnlyRegion = MetaRegion.acceptsWinRateOnly(currentRegion)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceAround
+                        horizontalArrangement = if (isWinRateOnlyRegion) Arrangement.Center else Arrangement.SpaceAround
                     ) {
                         // Winrate + Delta
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -557,18 +565,20 @@ fun ChampionDetailSheet(
                             RateChangeBadge(if (liveChampion.has24hComparison) roleProfile.winrateDelta else Double.NaN)
                         }
 
-                        // Pick Rate + Delta
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(tr("Tasa de Selección"), color = TextMuted, fontSize = 11.sp)
-                            Text(com.example.util.championStatPercent(liveChampion, roleProfile.pickRate), color = HextechCyan, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                            RateChangeBadge(if (liveChampion.has24hComparison) roleProfile.pickRateDelta else Double.NaN)
-                        }
+                        if (!isWinRateOnlyRegion) {
+                            // Pick Rate + Delta
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(tr("Tasa de Selección"), color = TextMuted, fontSize = 11.sp)
+                                Text(com.example.util.championStatPercent(liveChampion, roleProfile.pickRate), color = HextechCyan, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                RateChangeBadge(if (liveChampion.has24hComparison) roleProfile.pickRateDelta else Double.NaN)
+                            }
 
-                        // Ban Rate + Delta
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(tr("Tasa de Bloqueo"), color = TextMuted, fontSize = 11.sp)
-                            Text(com.example.util.championStatPercent(liveChampion, roleProfile.banRate), color = DangerRed, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                            RateChangeBadge(if (liveChampion.has24hComparison) roleProfile.banRateDelta else Double.NaN)
+                            // Ban Rate + Delta
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(tr("Tasa de Bloqueo"), color = TextMuted, fontSize = 11.sp)
+                                Text(com.example.util.championStatPercent(liveChampion, roleProfile.banRate), color = DangerRed, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                RateChangeBadge(if (liveChampion.has24hComparison) roleProfile.banRateDelta else Double.NaN)
+                            }
                         }
                     }
 

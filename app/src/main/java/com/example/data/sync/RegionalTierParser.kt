@@ -219,6 +219,9 @@ object RegionalTierParser {
 
     fun parse(html: String, source: String? = null): Map<String, String> {
         if (html.isBlank()) return emptyMap()
+        if (source?.startsWith("wrtruemeta_") == true) {
+            return WrTrueMetaParser.parse(html, source).tiers
+        }
         val doc = Jsoup.parse(html)
         val result = linkedMapOf<String, String>()
         fun add(name: String, category: String) {
@@ -301,6 +304,9 @@ object RegionalTierParser {
      */
     fun parseStats(html: String, source: String? = null): Map<String, ChampionMetaStats> {
         if (html.isBlank()) return emptyMap()
+        if (source?.startsWith("wrtruemeta_") == true) {
+            return WrTrueMetaParser.parse(html, source).stats
+        }
         if (source == "wildriftfire") return PublishedStatsParser.fire(html).stats
         if (source != null && source != "wildriftcore") return emptyMap()
         val doc = Jsoup.parse(html)
@@ -394,6 +400,9 @@ object RegionalTierParser {
     /** Rates indexed by the publisher's lane. Global rows are deliberately excluded. */
     fun parseRoleStats(html: String, source: String? = null): Map<String, Map<com.example.model.LaneRole, ChampionMetaStats>> {
         if (html.isBlank()) return emptyMap()
+        if (source?.startsWith("wrtruemeta_") == true) {
+            return WrTrueMetaParser.parse(html, source).roleStats
+        }
         if (source == "wildriftfire") return PublishedStatsParser.fire(html).roleStats
         if (source != null && source != "wildriftcore") return emptyMap()
         val output = linkedMapOf<String, MutableMap<com.example.model.LaneRole, ChampionMetaStats>>()

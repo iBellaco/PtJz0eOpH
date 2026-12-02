@@ -34,6 +34,9 @@ class GlobalTierSourceClient(
         .followRedirects(true)
         .build()
 ) {
+    private data class CachedPage(val fetchedAt: Long, val body: String)
+    private var wrTrueMetaPage: CachedPage? = null
+
     data class SourceResult(val source: GlobalScrapingSource, val tiers: Map<String, String>,
         val status: ScraperSourceStatus, val stats: Map<String, ChampionMetaStats> = emptyMap(),
         val history: Map<String, List<ObservedRate>> = emptyMap(),
@@ -71,15 +74,22 @@ class GlobalTierSourceClient(
         for (attempt in 0..1) {
             currentCoroutineContext().ensureActive()
             try {
-                val html = request(source.url)
+                val html = requestForSource(source)
                 patch = PublishedStatsParser.patch(html, source.id).orEmpty()
                 if (source.expectedPatch != null && patch != source.expectedPatch) {
                     error = if (patch.isBlank()) "No se pudo verificar el parche" else "Parche incompatible: $patch"
                     break
                 }
-                parsed = GlobalTierConsensus.validated(RegionalTierParser.parse(html, source.id), knownIds)
-                stats = RegionalTierParser.parseStats(html, source.id).filterKeys { it in known }
-                roleStats = RegionalTierParser.parseRoleStats(html, source.id).filterKeys { it in known }
+                if (source.id.startsWith("wrtruemeta_")) {
+                    val page = WrTrueMetaParser.parse(html, source.id)
+                    parsed = GlobalTierConsensus.validated(page.tiers, knownIds)
+                    stats = page.stats.filterKeys { it in known }
+                    roleStats = page.roleStats.filterKeys { it in known }
+                } else {
+                    parsed = GlobalTierConsensus.validated(RegionalTierParser.parse(html, source.id), knownIds)
+                    stats = RegionalTierParser.parseStats(html, source.id).filterKeys { it in known }
+                    roleStats = RegionalTierParser.parseRoleStats(html, source.id).filterKeys { it in known }
+                }
                 error = if (parsed.isEmpty() && stats.isEmpty()) "No se encontraron categorías ni estadísticas válidas" else null
                 break
             } catch (cancelled: CancellationException) { throw cancelled
@@ -239,6 +249,17 @@ class GlobalTierSourceClient(
     }
 
     private class SourceHttpException(val code: Int) : java.io.IOException()
+
+    private fun requestForSource(source: GlobalScrapingSource): String {
+        if (!source.id.startsWith("wrtruemeta_")) return request(source.url)
+        synchronized(this) {
+            val now = System.currentTimeMillis()
+            wrTrueMetaPage?.takeIf { now - it.fetchedAt < 60_000L }?.let { return it.body }
+            val body = request(source.url)
+            wrTrueMetaPage = CachedPage(now, body)
+            return body
+        }
+    }
 
     private suspend fun requestWithRetry(url: String): String {
         var last: Exception? = null
