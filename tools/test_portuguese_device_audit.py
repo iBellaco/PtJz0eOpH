@@ -93,17 +93,12 @@ class DeviceTextAuditTest(unittest.TestCase):
             namespace.clear()
             namespace.update(state)
 
-    def test_theme_sheet_dismissal_uses_the_localized_accessibility_control(self):
+    def test_theme_sheet_dismissal_uses_the_sheet_owned_back_handler(self):
         state = dict(namespace)
         try:
-            namespace['tap'] = Mock()
-            namespace['CURRENT_LANGUAGE'] = 'pt'
+            namespace['back'] = Mock()
             namespace['dismiss_theme_sheet']()
-            namespace['tap'].assert_called_once_with('Fechar', scrolling=6, scroll_direction='up')
-            namespace['tap'].reset_mock()
-            namespace['CURRENT_LANGUAGE'] = 'es'
-            namespace['dismiss_theme_sheet']()
-            namespace['tap'].assert_called_once_with('Cerrar', scrolling=6, scroll_direction='up')
+            namespace['back'].assert_called_once_with()
         finally:
             namespace.clear()
             namespace.update(state)
