@@ -139,7 +139,11 @@ fun ThemeCustomizationBottomSheet(
                     borderColor = Color.Transparent,
                     glowColor = HextechGold
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp))
+                    // Keep the label on the glyph as well as on the clickable
+                    // container. UI Automator exposes the child reliably in
+                    // release builds on both compact Spanish and Portuguese
+                    // emulator profiles.
+                    Icon(Icons.Default.Close, contentDescription = closeDescription, tint = TextMuted, modifier = Modifier.size(18.dp))
                 }
             }
 
