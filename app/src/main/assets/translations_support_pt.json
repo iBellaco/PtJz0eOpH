@@ -51,5 +51,14 @@
   "hace {0} d": "há {0} d",
   "Copiar usuario": "Copiar usuário",
   "Copiar todos": "Copiar todos",
-  "Copiado": "Copiado"
+  "Copiado": "Copiado",
+  "Reportes y sugerencias de la comunidad": "Relatórios e sugestões da comunidade",
+  "{0} mensajes visibles para tu rol": "{0} mensagens visíveis para sua função",
+  "Historial de conversación ({0})": "Histórico da conversa ({0})",
+  "Aún no hay mensajes en esta conversación.": "Ainda não há mensagens nesta conversa.",
+  "Escribir respuesta": "Escrever resposta",
+  "Escribe aquí la respuesta para el usuario…": "Escreva aqui a resposta para o usuário…",
+  "¿Quieres enviar esta respuesta al usuario?": "Deseja enviar esta resposta ao usuário?",
+  "Respuesta enviada": "Resposta enviada",
+  "No se pudo enviar la respuesta": "Não foi possível enviar a resposta"
 }

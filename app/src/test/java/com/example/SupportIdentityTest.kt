@@ -1,0 +1,17 @@
+package com.example
+
+import com.example.data.SupportIdentity
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SupportIdentityTest {
+    @Test fun `email is never used as a displayed support identity`() {
+        assertEquals("Invocador", SupportIdentity.displayName("player@example.com", "USER"))
+        assertEquals("Equipo Coach", SupportIdentity.displayName("moderator@example.com", "SUPPORT"))
+    }
+
+    @Test fun `registered username wins over fallback values`() {
+        assertEquals("CoachMaya", SupportIdentity.displayName("CoachMaya", "SUPPORT", "Equipo Coach"))
+        assertEquals("CoachMaya", SupportIdentity.firstValid("staff@example.com", "CoachMaya"))
+    }
+}

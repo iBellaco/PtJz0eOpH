@@ -35,29 +35,43 @@ object SupportConversationPolicy {
         legacyReply: String = "", legacyAuthor: String = "Soporte Coach", legacyTimestamp: Long = timestamp,
         language: String = "es"): List<SupportMessageEntry> {
         val greeting = if (com.example.util.AppLanguage.normalize(language) == "pt") PORTUGUESE_SYSTEM_GREETING else LEGACY_SYSTEM_GREETING
+        val safeUserName = SupportIdentity.displayName(userName, "USER")
         val initial = listOf(
-            SupportMessageEntry(id = "${reportId}_initial", senderName = userName, senderRole = "USER", text = text, timestampMillis = timestamp),
+            SupportMessageEntry(id = "${reportId}_initial", senderName = safeUserName, senderRole = "USER", text = text, timestampMillis = timestamp),
             SupportMessageEntry(id = "${reportId}_system", senderName = "Sistema Coach", senderRole = "SYSTEM", text = greeting, timestampMillis = timestamp + 1, isGreeting = true)
         )
         val answers = legacyReply.split("\n\n---\n\n").map { it.trim() }
             .filter { it.isNotBlank() && !SupportReplyManager.isDefaultGreeting(it) }
             .mapIndexed { index, reply -> SupportMessageEntry(
                 id = if (index == 0) "${reportId}_legacy_reply" else "${reportId}_legacy_reply_$index",
-                senderName = legacyAuthor, senderRole = "SUPPORT", text = reply, timestampMillis = legacyTimestamp + index
+                senderName = SupportIdentity.displayName(legacyAuthor, "SUPPORT"), senderRole = "SUPPORT", text = reply, timestampMillis = legacyTimestamp + index
             ) }
         return initial + answers
     }
-    fun encode(message: SupportMessageEntry, senderUid: String = ""): Map<String, Any> = mapOf(
-        "id" to message.id, "senderName" to message.senderName, "senderRole" to message.senderRole,
-        "senderEmail" to message.senderEmail.orEmpty(), "senderUid" to senderUid,
-        "text" to message.text, "timestampMillis" to message.timestampMillis, "isGreeting" to message.isGreeting
-    )
+    fun encode(message: SupportMessageEntry, senderUid: String = ""): Map<String, Any> {
+        val role = message.senderRole.ifBlank { "SUPPORT" }
+        val safeName = if (message.senderName.isBlank()) "" else SupportIdentity.displayName(message.senderName, role)
+        return mapOf(
+            "id" to message.id,
+            "senderName" to safeName,
+            "senderRole" to role,
+            // Staff identity is represented by the registered username only. User
+            // email remains a private delivery field when the owner needs it.
+            "senderEmail" to if (role.equals("USER", ignoreCase = true)) message.senderEmail.orEmpty() else "",
+            "senderUid" to senderUid,
+            "text" to message.text,
+            "timestampMillis" to message.timestampMillis,
+            "isGreeting" to message.isGreeting
+        )
+    }
     fun decode(value: Any?): List<SupportMessageEntry> = (value as? List<*>)?.mapNotNull { raw ->
         val row = raw as? Map<*, *> ?: return@mapNotNull null
         val text = row["text"] as? String ?: return@mapNotNull null
+        val role = row["senderRole"] as? String ?: "SUPPORT"
+        val rawName = row["senderName"] as? String ?: ""
         SupportMessageEntry(id = row["id"] as? String ?: "legacy_${row["timestampMillis"]}_${text.hashCode()}",
-            senderName = row["senderName"] as? String ?: "", senderRole = row["senderRole"] as? String ?: "SUPPORT",
-            senderEmail = (row["senderEmail"] as? String)?.takeIf { it.isNotBlank() }, text = text,
+            senderName = if (rawName.isBlank()) "" else SupportIdentity.displayName(rawName, role), senderRole = role,
+            senderEmail = if (role.equals("USER", ignoreCase = true)) (row["senderEmail"] as? String)?.takeIf { it.isNotBlank() } else null, text = text,
             timestampMillis = (row["timestampMillis"] as? Number)?.toLong() ?: 0L, isGreeting = row["isGreeting"] == true)
     }.orEmpty()
 }

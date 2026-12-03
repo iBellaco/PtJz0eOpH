@@ -75,9 +75,9 @@ import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.example.data.SupportReplyManager
+import com.example.data.SupportIdentity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -217,6 +217,7 @@ internal fun ComprehensiveFeedbackCard(
             .animateContentSize(animationSpec = tween(180)),
         colors = CardDefaults.cardColors(containerColor = HextechSurface.copy(alpha = 0.95f))
     ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -245,13 +246,6 @@ internal fun ComprehensiveFeedbackCard(
                             Text(text = com.example.util.tr(typeLabel), color = typeColor, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-
-                    // Badge de Estado Actual
-                    Text(
-                        text = com.example.data.SupportLanguageDetector.flag(report.language),
-                        fontSize = 15.sp,
-                        modifier = Modifier.testTag("support_language_flag_${report.language}")
-                    )
 
                     // Badge de Estado Actual
                     Box(
@@ -363,17 +357,16 @@ internal fun ComprehensiveFeedbackCard(
 
             val sender = report.parsedUserName?.takeIf { it.isNotBlank() }
                 ?: report.userName.takeIf { it.isNotBlank() }
-                ?: report.parsedEmail?.takeIf { it.isNotBlank() }
                 ?: reporter?.get("name")?.toString()?.takeIf { it.isNotBlank() }
                 ?: reporter?.get("username")?.toString()?.takeIf { it.isNotBlank() }
                 ?: reporter?.get("displayName")?.toString()?.takeIf { it.isNotBlank() }
-                ?: reporter?.get("email")?.toString()?.takeIf { it.isNotBlank() }
-                ?: report.userId.takeIf { it.isNotBlank() }
+                ?: "Invocador"
+            val safeSender = SupportIdentity.displayName(sender, "USER")
             val primaryRole = report.primaryRole.ifBlank { reporter?.get("role")?.toString().orEmpty() }
             val secondaryRole = report.secondaryRole.ifBlank { reporter?.get("secondaryRole")?.toString().orEmpty() }
             val primaryRoleLabel = com.example.model.AppUserRole.fromId(primaryRole).displayName
             val secondaryRoleLabel = com.example.model.AppUserRole.fromId(secondaryRole).displayName
-            if (sender != null) {
+            if (safeSender.isNotBlank()) {
                 val userClick = if (reporter != null && onManageUser != null) {
                     Modifier.coachClickable { onManageUser?.invoke() }
                 } else {
@@ -394,7 +387,7 @@ internal fun ComprehensiveFeedbackCard(
                     Spacer(modifier = Modifier.width(5.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = tr("Enviado por:") + " " + sender,
+                            text = tr("Enviado por:") + " " + safeSender,
                             color = HextechCyan,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -747,9 +740,8 @@ internal fun ComprehensiveFeedbackCard(
 
                         // Información del moderador que respondió
                         val authorName = report.repliedBy?.takeIf { it.isNotBlank() } ?: localReply?.author
-                        val authorMail = report.repliedEmail?.takeIf { it.isNotBlank() } ?: localReply?.authorEmail
-                        if (!authorName.isNullOrBlank() || !authorMail.isNullOrBlank()) {
-                            val displayName = authorName ?: "Equipo Coach"
+                        val displayName = SupportIdentity.displayName(authorName, "SUPPORT")
+                        if (displayName.isNotBlank()) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -762,7 +754,7 @@ internal fun ComprehensiveFeedbackCard(
                             ) {
                                 Icon(Icons.Default.Person, contentDescription = null, tint = HextechGold, modifier = Modifier.size(10.dp))
                                 Text(
-                                    text = com.example.util.tr("${tr("Respondido por:")} $displayName${if (authorMail != null) " • $authorMail" else ""}"),
+                                    text = com.example.util.tr("${tr("Respondido por:")} $displayName"),
                                     color = HextechGold,
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Medium
@@ -908,7 +900,8 @@ internal fun ComprehensiveFeedbackCard(
                         Icon(Icons.Default.ContentCopy, contentDescription = null, tint = HextechGold.copy(alpha = 0.5f), modifier = Modifier.size(11.dp))
                     }
 
-                    if (!report.parsedUserName.isNullOrBlank()) {
+                    val expandedUserName = SupportIdentity.firstValid(report.parsedUserName)
+                    if (!expandedUserName.isNullOrBlank()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -916,37 +909,11 @@ internal fun ComprehensiveFeedbackCard(
                         ) {
                             Icon(Icons.Default.Person, contentDescription = null, tint = HextechCyan, modifier = Modifier.size(13.dp))
                             Text(
-                                text = com.example.util.tr("Usuario: ${report.parsedUserName}"),
+                                text = com.example.util.tr("Usuario: $expandedUserName"),
                                 color = HextechCyan,
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Medium
                             )
-                        }
-                    }
-
-                    if (!report.parsedEmail.isNullOrBlank()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(4.dp))
-                                .coachClickable {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clipboard.setPrimaryClip(ClipData.newPlainText("Correo", report.parsedEmail))
-                                    Toast.makeText(context, com.example.util.appTr("️ Correo copiado"), Toast.LENGTH_SHORT).show()
-                                }
-                                .padding(vertical = 2.dp, horizontal = 4.dp)
-                        ) {
-                            Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFF64B5F6), modifier = Modifier.size(13.dp))
-                            Text(
-                                text = com.example.util.tr("Correo: ${report.parsedEmail}"),
-                                color = Color(0xFF64B5F6),
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                            Icon(Icons.Default.ContentCopy, contentDescription = null, tint = Color(0xFF64B5F6).copy(alpha = 0.5f), modifier = Modifier.size(11.dp))
                         }
                     }
 
@@ -960,6 +927,17 @@ internal fun ComprehensiveFeedbackCard(
                     }
                 }
             }
+        }
+        Text(
+            text = com.example.data.SupportLanguageDetector.flag(report.language),
+            fontSize = 15.sp,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 8.dp, bottom = 8.dp)
+                .background(HextechDarkBg.copy(alpha = 0.88f), RoundedCornerShape(6.dp))
+                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .testTag("support_language_flag_${report.language}")
+        )
         }
     }
 }

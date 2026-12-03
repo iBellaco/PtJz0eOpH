@@ -105,8 +105,8 @@ fun CreatorBuildsDialog(
     val currentUserRole by SubscriptionManager.userRole.collectAsStateWithLifecycle()
     val secondaryRole by SubscriptionManager.secondaryRole.collectAsStateWithLifecycle()
     val adminClaim by com.example.util.AuthManager.isAdminClaim.collectAsStateWithLifecycle()
-    val canCreate = com.example.model.RolePanelAccess.canCreateBuild(currentUserRole, secondaryRole, adminClaim)
     val isAdministrator = com.example.model.RolePanelAccess.isAdministrator(currentUserRole, adminClaim)
+    val canCreate = isAdministrator
     val canReadDirectory = isAdministrator || setOf(currentUserRole, secondaryRole)
         .any { it.lowercase(Locale.ROOT) in setOf("moderador", "moderator") }
     val myUid = com.example.util.AuthManager.getAuth()?.currentUser?.uid.orEmpty()

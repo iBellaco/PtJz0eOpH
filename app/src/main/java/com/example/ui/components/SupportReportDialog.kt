@@ -45,7 +45,6 @@ import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.HeadsetMic
 import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -114,10 +113,12 @@ fun SupportReportDialog(
     val currentUser = auth?.currentUser
 
     val userRole by com.example.util.SubscriptionManager.userRole.collectAsState()
-    val isAdministrator = userRole.equals("admin", ignoreCase = true) || AuthManager.isCurrentUserAdmin()
-    val canChooseSponsorTag = isAdministrator || userRole.equals("patrocinador", ignoreCase = true)
+    val secondaryRole by com.example.util.SubscriptionManager.secondaryRole.collectAsState()
+    val canChooseSponsorTag = setOf(userRole, secondaryRole).any {
+        it.equals("patrocinador", ignoreCase = true) || it.equals("sponsor", ignoreCase = true)
+    }
 
-    var selectedTag by remember(isAdministrator, canChooseSponsorTag) { mutableStateOf("SOPORTE") }
+    var selectedTag by remember(canChooseSponsorTag) { mutableStateOf("SOPORTE") }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var titleError by remember { mutableStateOf(false) }
@@ -278,107 +279,100 @@ fun SupportReportDialog(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // La verificación está disponible en la bandeja de cualquier cuenta.
-                    FilterChip(
-                        selected = selectedTag == "VERIFICAR",
-                        onClick = {
-                            selectedTag = if (selectedTag == "VERIFICAR") "SOPORTE" else "VERIFICAR"
-                            base64Photos.clear()
-                        },
-                        label = { Text(tr("Verificar perfil")) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_verify")
+                    Text(
+                        text = tr("Etiqueta del reporte"),
+                        color = HextechGold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = selectedTag == "SOPORTE",
+                            onClick = { selectedTag = "SOPORTE" },
+                            label = { Text(tr("Soporte General"), fontSize = 11.sp, fontWeight = if (selectedTag == "SOPORTE") FontWeight.Bold else FontWeight.Normal) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = HextechCyan,
+                                selectedLabelColor = HextechDarkBg,
+                                containerColor = HextechSurface,
+                                labelColor = HextechCyan
+                            ),
+                            border = BorderStroke(1.dp, if (selectedTag == "SOPORTE") HextechCyan else HextechCardBorder),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("support_tag_support")
+                        )
+                        FilterChip(
+                            selected = selectedTag == "VERIFICAR",
+                            onClick = {
+                                selectedTag = if (selectedTag == "VERIFICAR") "SOPORTE" else "VERIFICAR"
+                                base64Photos.clear()
+                            },
+                            label = { Text(tr("Verificar perfil"), fontSize = 11.sp, fontWeight = if (selectedTag == "VERIFICAR") FontWeight.Bold else FontWeight.Normal) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = HextechCyan,
+                                selectedLabelColor = HextechDarkBg,
+                                containerColor = HextechSurface,
+                                labelColor = HextechCyan
+                            ),
+                            border = BorderStroke(1.dp, if (selectedTag == "VERIFICAR") HextechCyan else HextechCardBorder),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("support_tag_verify")
+                        )
+                    }
+                    if (canChooseSponsorTag) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FilterChip(
+                            selected = selectedTag == "PATROCINADOR",
+                            onClick = { selectedTag = "PATROCINADOR" },
+                            label = { Text(tr("Patrocinador"), fontSize = 11.sp, fontWeight = if (selectedTag == "PATROCINADOR") FontWeight.Bold else FontWeight.Normal) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = HextechGold,
+                                selectedLabelColor = HextechDarkBg,
+                                containerColor = HextechSurface,
+                                labelColor = HextechGold
+                            ),
+                            border = BorderStroke(1.dp, if (selectedTag == "PATROCINADOR") HextechGold else HextechCardBorder),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("support_tag_sponsor")
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = selectedTag == "STREAMER",
+                            onClick = { selectedTag = "STREAMER" },
+                            label = { Text(tr("Streamer"), fontSize = 11.sp, fontWeight = if (selectedTag == "STREAMER") FontWeight.Bold else FontWeight.Normal) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = HextechCyan,
+                                selectedLabelColor = HextechDarkBg,
+                                containerColor = HextechSurface,
+                                labelColor = HextechCyan
+                            ),
+                            border = BorderStroke(1.dp, if (selectedTag == "STREAMER") HextechCyan else HextechCardBorder),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("support_tag_streamer")
+                        )
+                        FilterChip(
+                            selected = selectedTag == "PREMIUM",
+                            onClick = { selectedTag = "PREMIUM" },
+                            label = { Text(tr("Premium"), fontSize = 11.sp, fontWeight = if (selectedTag == "PREMIUM") FontWeight.Bold else FontWeight.Normal) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = HextechGold,
+                                selectedLabelColor = HextechDarkBg,
+                                containerColor = HextechSurface,
+                                labelColor = HextechGold
+                            ),
+                            border = BorderStroke(1.dp, if (selectedTag == "PREMIUM") HextechGold else HextechCardBorder),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("support_tag_premium")
+                        )
+                    }
                     if (selectedTag == "VERIFICAR") {
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(tr("Adjunta exactamente tres imágenes de tu perfil. Cada archivo debe medir 1 MB o menos. Un moderador revisará la solicitud."), color = TextSecondary, fontSize = 11.sp)
                     }
-                    // Las etiquetas especiales solo se ofrecen a quienes tienen permiso.
-                    if (canChooseSponsorTag && selectedTag != "VERIFICAR") {
-                        Text(
-                            text = tr("Etiqueta del reporte"),
-                            color = HextechGold,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilterChip(
-                                selected = selectedTag == "PATROCINADOR",
-                                onClick = { selectedTag = "PATROCINADOR" },
-                                label = {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Icon(
-                                            imageVector = Icons.Default.Star,
-                                            contentDescription = null,
-                                            tint = if (selectedTag == "PATROCINADOR") HextechDarkBg else HextechGold,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        Text(tr("Patrocinador"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = HextechGold,
-                                    selectedLabelColor = HextechDarkBg,
-                                    containerColor = HextechSurface,
-                                    labelColor = HextechGold
-                                ),
-                                border = BorderStroke(1.dp, if (selectedTag == "PATROCINADOR") HextechGold else HextechCardBorder),
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_sponsor")
-                            )
-                            FilterChip(
-                                selected = selectedTag == "SOPORTE",
-                                onClick = { selectedTag = "SOPORTE" },
-                                label = {
-                                    Text(tr("Soporte General"), fontSize = 11.sp, fontWeight = if (selectedTag == "SOPORTE") FontWeight.Bold else FontWeight.Normal)
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = HextechCyan,
-                                    selectedLabelColor = HextechDarkBg,
-                                    containerColor = HextechSurface,
-                                    labelColor = HextechCyan
-                                ),
-                                border = BorderStroke(1.dp, if (selectedTag == "SOPORTE") HextechCyan else HextechCardBorder),
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_support")
-                            )
-                        }
-                        if (isAdministrator) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                FilterChip(
-                                    selected = selectedTag == "STREAMER",
-                                    onClick = { selectedTag = "STREAMER" },
-                                    label = { Text(tr("Streamer"), fontSize = 11.sp, fontWeight = if (selectedTag == "STREAMER") FontWeight.Bold else FontWeight.Normal) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = HextechCyan,
-                                        selectedLabelColor = HextechDarkBg,
-                                        containerColor = HextechSurface,
-                                        labelColor = HextechCyan
-                                    ),
-                                    border = BorderStroke(1.dp, if (selectedTag == "STREAMER") HextechCyan else HextechCardBorder),
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_streamer")
-                                )
-                                FilterChip(
-                                    selected = selectedTag == "PREMIUM",
-                                    onClick = { selectedTag = "PREMIUM" },
-                                    label = { Text(tr("Premium"), fontSize = 11.sp, fontWeight = if (selectedTag == "PREMIUM") FontWeight.Bold else FontWeight.Normal) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = HextechGold,
-                                        selectedLabelColor = HextechDarkBg,
-                                        containerColor = HextechSurface,
-                                        labelColor = HextechGold
-                                    ),
-                                    border = BorderStroke(1.dp, if (selectedTag == "PREMIUM") HextechGold else HextechCardBorder),
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_premium")
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(10.dp))
-                    }
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     // Campo: Título (Obligatorio)
                     Text(
@@ -676,7 +670,7 @@ fun SupportReportDialog(
                                     val reportId = java.util.UUID.randomUUID().toString()
                                     val finalTag = when (selectedTag) {
                                         "PATROCINADOR" -> if (canChooseSponsorTag) "PATROCINADOR" else "SOPORTE"
-                                        "STREAMER", "PREMIUM" -> if (isAdministrator) selectedTag else "SOPORTE"
+                                        "STREAMER", "PREMIUM" -> selectedTag
                                         "VERIFICAR" -> "VERIFICAR"
                                         else -> "SOPORTE"
                                     }
@@ -732,7 +726,7 @@ fun SupportReportDialog(
 
                                     val initialEntry = com.example.data.SupportMessageEntry(
                                         id = "${reportId}_initial",
-                                        senderName = userName.ifBlank { "Invocador" },
+                                        senderName = com.example.data.SupportIdentity.displayName(userName, "USER"),
                                         senderRole = "USER",
                                         text = cleanDesc,
                                         timestampMillis = System.currentTimeMillis(),

@@ -43,6 +43,7 @@ data class OnboardingPage(
     val icon: ImageVector,
     val accentColor: Color,
     val highlights: List<String>,
+    val showHighlights: Boolean = true,
     val badge: String = WildRiftRepository.CURRENT_PATCH_VERSION
 )
 
@@ -59,7 +60,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 localizedString(R.string.onboarding_recomendador_de_3_mejores_picks),
                 localizedString(R.string.onboarding_wombo_combos_y_balance_de_dano),
                 localizedString(R.string.onboarding_condicion_de_victoria_del_equipo)
-            )
+            ),
+            showHighlights = false
         ),
         OnboardingPage(
             title = localizedString(R.string.onboarding_asistente_flotante_en_juego),
@@ -70,7 +72,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             highlights = listOf(
                 localizedString(R.string.onboarding_burbuja_flotante_movible),
                 localizedString(R.string.onboarding_escaner_visual_de_seleccion),
-                localizedString(R.string.onboarding_consejos_tacticos_sin_cambiar_de_app)
+                localizedString(R.string.onboarding_consejos_tacticos_sin_cambiar_de_app),
+                localizedString(R.string.onboarding_calibracion_guardada_por_dispositivo)
             )
         ),
         OnboardingPage(
@@ -80,9 +83,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             icon = Icons.Default.Leaderboard,
             accentColor = TierSPlusColor,
             highlights = listOf(
-                localizedString(R.string.onboarding_tier_list_global_y_de_servidores_asiaticos),
+                localizedString(R.string.onboarding_tier_list_global_y_china),
                 localizedString(R.string.onboarding_identificacion_de_mejores_picks_del_meta),
-                localizedString(R.string.onboarding_analisis_de_enfrentamientos_directos)
+                localizedString(R.string.onboarding_analisis_de_enfrentamientos_directos),
+                localizedString(R.string.onboarding_tier_movimiento_del_meta)
             )
         ),
         OnboardingPage(
@@ -97,7 +101,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 localizedString(R.string.onboarding_win_rate_personal),
                 localizedString(R.string.onboarding_campeones_favoritos),
                 localizedString(R.string.onboarding_temas_exclusivos),
-                localizedString(R.string.onboarding_avatares_exclusivos)
+                localizedString(R.string.onboarding_avatares_exclusivos),
+                localizedString(R.string.onboarding_ventajas_por_campeon),
+                localizedString(R.string.onboarding_builds_runas_y_hechizos_por_parche),
+                localizedString(R.string.onboarding_tier_list_y_estadisticas_actualizadas)
             )
         )
     )
@@ -338,43 +345,45 @@ fun OnboardingPageContent(page: OnboardingPage) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Feature Highlights Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = HextechSurface.copy(alpha = 0.8f)),
-            border = BorderStroke(1.dp, page.accentColor.copy(alpha = 0.25f))
-        ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+        if (page.showHighlights) {
+            // Feature Highlights Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = HextechSurface.copy(alpha = 0.8f)),
+                border = BorderStroke(1.dp, page.accentColor.copy(alpha = 0.25f))
             ) {
-                page.highlights.forEach { highlight ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .background(page.accentColor.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    page.highlights.forEach { highlight ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                tint = page.accentColor,
-                                modifier = Modifier.size(12.dp)
+                            Box(
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .background(page.accentColor.copy(alpha = 0.15f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = page.accentColor,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = highlight,
+                                color = TextPrimary,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Medium
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = highlight,
-                            color = TextPrimary,
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Medium
-                        )
                     }
                 }
             }

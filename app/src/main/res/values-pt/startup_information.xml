@@ -71,29 +71,34 @@
     <string name="onboarding_analisis_tactico_en_tiempo_real" formatted="false">Análise Tática em Tempo Real</string>
     <string name="onboarding_selecciona_composiciones_optimas_con_evaluacion_para_los_5_roles" formatted="false">Receba recomendações por rota e composição, com confrontos diretos, sinergias, builds, runas e feitiços do catálogo. Com cinco favoritos por rota, você pode pedir uma seleção centrada nos seus campeões.</string>
     <string name="onboarding_recomendador_de_3_mejores_picks" formatted="false">Recomendações adaptadas à seleção e à sua rota</string>
-    <string name="onboarding_wombo_combos_y_balance_de_dano" formatted="false">24 vantagens, fraquezas e sinergias com Premium</string>
+    <string name="onboarding_wombo_combos_y_balance_de_dano" formatted="false">Sinergias e equilíbrio de dano da equipe</string>
     <string name="onboarding_condicion_de_victoria_del_equipo" formatted="false">Builds, runas e feitiços por função</string>
     <string name="onboarding_asistente_flotante_en_juego" formatted="false">Assistente Flutuante em Jogo</string>
     <string name="onboarding_burbuja_flotante_vision_ocr" formatted="false">Bolha Flutuante &amp; Visão OCR</string>
-    <string name="onboarding_activa_la_burbuja_flotante_para_recibir_coaching_en_directo_sobre" formatted="false">Mova e calibre o assistente sobre o Wild Rift. Com captura autorizada, ele reconhece os nomes das escolhas 1 a 9, valida visualmente a décima escolha e detecta os banimentos. A leitura automática exige Premium; com o Auto-Scan ativo, ela pode enviar o diagnóstico técnico após 60 segundos e a evidência de calibração 51 segundos depois de um banimento confirmado, conforme os limites diários da sua conta.</string>
-    <string name="onboarding_burbuja_flotante_movible" formatted="false">Assistente móvel e calibração por dispositivo</string>
-    <string name="onboarding_escaner_visual_de_seleccion" formatted="false">Leitura de escolhas, décima escolha e banimentos</string>
-    <string name="onboarding_consejos_tacticos_sin_cambiar_de_app" formatted="false">Salve a seleção quando ela estiver completa</string>
+    <string name="onboarding_activa_la_burbuja_flotante_para_recibir_coaching_en_directo_sobre" formatted="false">Mova e calibre o assistente sobre o Wild Rift.</string>
+    <string name="onboarding_burbuja_flotante_movible" formatted="false">Posição e tamanho ajustáveis</string>
+    <string name="onboarding_escaner_visual_de_seleccion" formatted="false">Confirmação visual da área de seleção</string>
+    <string name="onboarding_consejos_tacticos_sin_cambiar_de_app" formatted="false">Salve a seleção ao terminar</string>
+    <string name="onboarding_calibracion_guardada_por_dispositivo" formatted="false">Calibração salva por dispositivo</string>
     <string name="onboarding_tier_list_oficial" formatted="false">Classificação comunitária</string>
-    <string name="onboarding_meta_global_y_counters" formatted="false">Classificação global e China</string>
-    <string name="onboarding_consulta_la_tier_list_oficial_actualizada_al_ultimo_parche_y_desc" formatted="false">Consulte as classificações Global e China, atualizadas no último patch, com taxas de vitória, escolha e banimento publicadas para cada rota disponível. Campeões sem estatísticas competitivas atuais não aparecem como tier.</string>
-    <string name="onboarding_tier_list_global_y_de_servidores_asiaticos" formatted="false">Classificação global e China</string>
-    <string name="onboarding_identificacion_de_mejores_picks_del_meta" formatted="false">Estatísticas separadas por rota publicada</string>
-    <string name="onboarding_analisis_de_enfrentamientos_directos" formatted="false">Histórico e tier list pessoal</string>
+    <string name="onboarding_meta_global_y_counters" formatted="false">Classificação Global e China</string>
+    <string name="onboarding_consulta_la_tier_list_oficial_actualizada_al_ultimo_parche_y_desc" formatted="false">Consulte as classificações Global e China, atualizadas no último patch, com dados comparáveis por rota. Veja o desempenho atual de cada campeão antes de escolhê-lo.</string>
+    <string name="onboarding_tier_list_global_y_china" formatted="false">Dados separados para Global e China</string>
+    <string name="onboarding_identificacion_de_mejores_picks_del_meta" formatted="false">Filtros por rota e faixa de tier</string>
+    <string name="onboarding_analisis_de_enfrentamientos_directos" formatted="false">Comparação de campeões por rota</string>
+    <string name="onboarding_tier_movimiento_del_meta" formatted="false">Indicador visual de mudanças do tier</string>
     <string name="onboarding_ventajas_suscripcion_premium" formatted="false">Vantagens &amp; Assinatura Premium</string>
     <string name="onboarding_acceso_total_de_elite_personalizacion" formatted="false">Acesso Total de Elite &amp; Personalização</string>
-    <string name="onboarding_desbloquea_todas_las_ventajas_exclusivas_historial_estadistico_de" formatted="false">Premium inclui 24 vantagens, fraquezas e sinergias por painel, leitura automática, histórico e desempenho pessoal, favoritos, temas, estilos de navegação e avatares.</string>
+    <string name="onboarding_desbloquea_todas_las_ventajas_exclusivas_historial_estadistico_de" formatted="false">A assinatura reúne análise automática, histórico de partidas, desempenho pessoal, personalização visual e ferramentas ampliadas para preparar cada seleção.</string>
     <string name="onboarding_escaner_automatico_del_draft" formatted="false">Leitura automática da seleção</string>
-    <string name="onboarding_historial_del_draft" formatted="false">Histórico de seleções</string>
+    <string name="onboarding_historial_del_draft" formatted="false">Histórico de seleções e perfis de teste</string>
     <string name="onboarding_win_rate_personal" formatted="false">Desempenho pessoal</string>
-    <string name="onboarding_campeones_favoritos" formatted="false">Campeões Favoritos</string>
-    <string name="onboarding_temas_exclusivos" formatted="false">Temas e navegação</string>
-    <string name="onboarding_avatares_exclusivos" formatted="false">Avatares exclusivos</string>
+    <string name="onboarding_campeones_favoritos" formatted="false">Campeões Favoritos e análise ampliada</string>
+    <string name="onboarding_temas_exclusivos" formatted="false">Temas de navegação e partículas exclusivos</string>
+    <string name="onboarding_avatares_exclusivos" formatted="false">Avatares e molduras exclusivos</string>
+    <string name="onboarding_ventajas_por_campeon" formatted="false">24 vantagens, 24 fraquezas e 24 sinergias por campeão</string>
+    <string name="onboarding_builds_runas_y_hechizos_por_parche" formatted="false">Builds, runas e feitiços adaptados ao patch</string>
+    <string name="onboarding_tier_list_y_estadisticas_actualizadas" formatted="false">Tier list e estatísticas atualizadas</string>
     <string name="onboarding_omitir" formatted="false">Pular</string>
     <string name="onboarding_comenzar_ahora" formatted="false">Começar agora!</string>
     <string name="onboarding_siguiente" formatted="false">Seguinte</string>
