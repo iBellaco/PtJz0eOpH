@@ -588,10 +588,16 @@ service cloud.firestore {
       }
       allow read: if isAdmin();
       allow create: if (isModerator() || isAdmin()) && actorUid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['actorUid','targetUid','reportId','action','value','createdAt'])
+        // The client records bounded context for the audit trail. These fields
+        // are metadata only; the state transition is still validated below.
+        && request.resource.data.keys().hasOnly(['actorUid','targetUid','reportId','action','value','previousValue','detail','createdAt'])
         && request.resource.data.actorUid == actorUid
         && request.resource.data.targetUid is string && request.resource.data.targetUid != actorUid
         && request.resource.data.value is string && request.resource.data.value.size() <= 80
+        && request.resource.data.get('previousValue', '') is string
+        && request.resource.data.get('previousValue', '').size() <= 80
+        && request.resource.data.get('detail', '') is string
+        && request.resource.data.get('detail', '').size() <= 300
         && request.resource.data.createdAt == request.time
         && (request.resource.data.action in ['SECONDARY_ROLE','VERIFICATION'] ? accountEvent() : supportEvent());
       allow update, delete: if false;

@@ -317,6 +317,34 @@ try {
     }));
     assert.equal((await getDoc(doc(user, 'support_reports', 'ticket'))).data().conversation.length, 4);
   });
+  await test('moderator support actions allow bounded audit metadata', async () => {
+    const id = 'moderator-audit-metadata';
+    await assertSucceeds(setDoc(doc(user, 'support_reports', id), ticket(id)));
+    const reply = writeBatch(moderator);
+    const replyId = `${id}-reply`;
+    const replyHistory = [...(await getDoc(doc(moderator, 'support_reports', id))).data().conversation,
+      { id: replyId, senderRole: 'SUPPORT', senderUid: 'mod', text: 'Respuesta del moderador', timestampMillis: 500, isGreeting: false }];
+    reply.update(doc(moderator, 'support_reports', id), {
+      conversation: replyHistory, status: 'READ', userCanReply: true, userRead: false,
+      isRead: false, hasNewAdminReply: true, staffRead: true, lastModeratorActionId: `${id}-reply-audit`
+    });
+    reply.set(doc(moderator, `moderator_activity/mod/events/${id}-reply-audit`), {
+      actorUid: 'mod', targetUid: 'user', reportId: id, action: 'SUPPORT_REPLY', value: replyId,
+      previousValue: 'PENDING', detail: 'Respuesta registrada desde el panel de soporte.', createdAt: serverTimestamp()
+    });
+    await assertSucceeds(reply.commit());
+
+    const close = writeBatch(moderator);
+    close.update(doc(moderator, 'support_reports', id), {
+      status: 'SOLVED', isCompleted: true, staffRead: true, lastModeratorActionId: `${id}-close-audit`
+    });
+    close.set(doc(moderator, `moderator_activity/mod/events/${id}-close-audit`), {
+      actorUid: 'mod', targetUid: 'user', reportId: id, action: 'SUPPORT_STATUS', value: 'SOLVED',
+      previousValue: 'READ', detail: 'Conversación cerrada desde el panel de soporte.', createdAt: serverTimestamp()
+    });
+    await assertSucceeds(close.commit());
+    assert.equal((await getDoc(doc(user, 'support_reports', id))).data().status, 'SOLVED');
+  });
   await test('moderators cannot replace history or send another system greeting', async () => {
     const ref = doc(moderator, 'support_reports', 'ticket'), history = (await getDoc(doc(admin, 'support_reports', 'ticket'))).data().conversation;
     await assertFails(updateDoc(ref, { conversation: [...history, { id:'fake-system',senderRole:'SYSTEM',senderUid:'mod',text:greeting }] }));
