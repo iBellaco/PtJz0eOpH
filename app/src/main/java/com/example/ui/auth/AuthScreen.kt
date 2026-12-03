@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
@@ -244,6 +245,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
         }
     }
     var showCreatorDialog by remember { mutableStateOf(false) }
+    var showModeratorPanel by remember { mutableStateOf(false) }
     var showStreamerPanel by remember { mutableStateOf(false) }
     var showSponsorPanel by remember { mutableStateOf(false) }
     var showBuyEssenceDialog by remember { mutableStateOf(false) }
@@ -297,6 +299,14 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                 )
             }
         }
+    }
+
+    if (showModeratorPanel && com.example.model.RolePanelAccess.canOpen(
+            com.example.model.RolePanel.MODERATION, userRole, secondaryRole, adminClaim
+        )) {
+        com.example.ui.components.ModeratorSupportDialog(
+            onDismiss = { showModeratorPanel = false }
+        )
     }
 
     if (showBuyEssenceDialog) {
@@ -932,7 +942,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
             }
 
             // Botón Creador (Panel de Usuario)
-            if (hubAccess.featureEnabled(com.example.data.HubFeature.CREATOR_PANEL)) {
+            if (isAdminUser && hubAccess.featureEnabled(com.example.data.HubFeature.CREATOR_PANEL)) {
                 com.example.ui.components.HextechAnimatedButton(
                     onClick = {
                         showCreatorDialog = true
@@ -966,6 +976,43 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     )
                     Spacer(Modifier.width(8.dp))
                     com.example.ui.components.PanelNotificationBadge(notifications.count(com.example.data.NotificationPanel.CREATOR), com.example.data.NotificationPanel.CREATOR)
+                }
+            }
+
+            if (hubAccess.featureEnabled(com.example.data.HubFeature.SUPPORT_MODERATION) &&
+                com.example.model.RolePanelAccess.canOpen(
+                    com.example.model.RolePanel.MODERATION, userRole, secondaryRole, adminClaim
+                )) {
+                com.example.ui.components.HextechAnimatedButton(
+                    onClick = { showModeratorPanel = true },
+                    backgroundBrush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(HextechCyan, Color(0xFF2563EB))
+                    ),
+                    borderColor = HextechGold,
+                    glowColor = HextechCyan,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("moderator_support_panel"),
+                    shape = RoundedCornerShape(10.dp),
+                    enableShimmer = true,
+                    enablePulse = true
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SupportAgent,
+                        contentDescription = null,
+                        tint = HextechDarkBg,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = tr("Panel de Soporte y Moderación"),
+                        modifier = Modifier.weight(1f, fill = false),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        color = HextechDarkBg,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
                 }
             }
 

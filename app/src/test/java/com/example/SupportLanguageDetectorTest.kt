@@ -14,4 +14,13 @@ class SupportLanguageDetectorTest {
         assertEquals(SupportConversationPolicy.PORTUGUESE_SYSTEM_GREETING, conversation[1].text)
         assertTrue(conversation[1].isGreeting)
     }
+
+    @Test fun `uses the requested language flag and detects additional languages locally`() {
+        assertEquals("🇲🇽", SupportLanguageDetector.flag("es"))
+        assertEquals("🇧🇷", SupportLanguageDetector.flag("pt-BR"))
+        assertEquals("🇺🇸", SupportLanguageDetector.flag("en"))
+        assertEquals("🌐", SupportLanguageDetector.flag("xx"))
+        assertEquals("en", SupportLanguageDetector.detect("Login error", "Please help with this screen", "es"))
+        assertEquals("zh", SupportLanguageDetector.detect("登录问题", "无法打开", "es"))
+    }
 }

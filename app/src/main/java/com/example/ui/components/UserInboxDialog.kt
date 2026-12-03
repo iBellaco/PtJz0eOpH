@@ -52,6 +52,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.example.data.SupportMessageEntry
 import com.example.data.SupportReplyManager
+import com.example.data.SupportIdentity
 import com.example.data.FeedbackRepository
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -88,7 +89,7 @@ fun UserInboxDialog(
 
     val coroutineScope = rememberCoroutineScope()
     val authUser = remember { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser }
-    var resolvedUserName by remember { mutableStateOf(authUser?.displayName?.takeIf { it.isNotBlank() } ?: "") }
+    var resolvedUserName by remember { mutableStateOf(SupportIdentity.firstValid(authUser?.displayName).orEmpty()) }
     val userEmail = authUser?.email ?: ""
 
     LaunchedEffect(userUid) {
@@ -98,11 +99,10 @@ fun UserInboxDialog(
                 val name = userSnap.getString("userName")
                     ?: userSnap.getString("name")
                     ?: userSnap.getString("username")
-                    ?: userEmail.substringBefore("@").takeIf { it.isNotBlank() }
                     ?: "Invocador"
-                resolvedUserName = name
+                resolvedUserName = SupportIdentity.displayName(name, "USER")
             } catch (_: Exception) {
-                resolvedUserName = userEmail.substringBefore("@").ifBlank { "Invocador" }
+                resolvedUserName = "Invocador"
             }
         }
     }
@@ -320,7 +320,7 @@ fun UserInboxDialog(
                     val text = m["text"] as? String ?: return@mapNotNull null
                     SupportMessageEntry(
                         id = m["id"] as? String ?: UUID.randomUUID().toString(),
-                        senderName = m["senderName"] as? String ?: "Soporte",
+                        senderName = SupportIdentity.displayName(m["senderName"] as? String, m["senderRole"] as? String ?: "SUPPORT"),
                         senderRole = m["senderRole"] as? String ?: "SUPPORT",
                         text = text,
                         timestampMillis = (m["timestampMillis"] as? Long) ?: (m["timestamp"] as? Long) ?: 0L,
@@ -330,7 +330,7 @@ fun UserInboxDialog(
             } else if (adminReply.isNotBlank()) {
                 listOf(
                     SupportMessageEntry(
-                        senderName = repliedBy.ifBlank { "Soporte Coach" },
+                        senderName = SupportIdentity.displayName(repliedBy, "SUPPORT"),
                         senderRole = "SUPPORT",
                         text = adminReply,
                         timestampMillis = timestamp,
@@ -537,6 +537,7 @@ fun UserInboxDialog(
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     val sender = msg["sender"] as? String ?: ""
+                                    val safeSender = SupportIdentity.displayName(sender, "SUPPORT", "")
                                     val repliedBy = msg["repliedBy"] as? String ?: ""
                                     val adminReply = msg["adminReply"] as? String ?: ""
                                     val reportId = (msg["reportId"] as? String)?.takeIf { it.isNotBlank() } ?: id
@@ -549,7 +550,7 @@ fun UserInboxDialog(
                                                 val text = m["text"] as? String ?: return@mapNotNull null
                                                 SupportMessageEntry(
                                                     id = m["id"] as? String ?: UUID.randomUUID().toString(),
-                                                    senderName = m["senderName"] as? String ?: "Soporte",
+                                                    senderName = SupportIdentity.displayName(m["senderName"] as? String, m["senderRole"] as? String ?: "SUPPORT"),
                                                     senderRole = m["senderRole"] as? String ?: "SUPPORT",
                                                     text = text,
                                                     timestampMillis = (m["timestampMillis"] as? Long) ?: (m["timestamp"] as? Long) ?: 0L,
@@ -559,7 +560,7 @@ fun UserInboxDialog(
                                         } else if (adminReply.isNotBlank()) {
                                             listOf(
                                                 SupportMessageEntry(
-                                                    senderName = repliedBy.ifBlank { "Soporte Coach" },
+                                                    senderName = SupportIdentity.displayName(repliedBy, "SUPPORT"),
                                                     senderRole = "SUPPORT",
                                                     text = adminReply,
                                                     timestampMillis = timestamp,
@@ -701,8 +702,8 @@ fun UserInboxDialog(
                                                 showSupportPopup = true
                                             }
                                     ) {
-                                            if (sender.isNotBlank()) {
-                                                Text(com.example.util.tr(tr("Remitente:") + " $sender"), color = Color(0xFF94A3B8), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                            if (safeSender.isNotBlank()) {
+                                                Text(com.example.util.tr(tr("Remitente:") + " $safeSender"), color = Color(0xFF94A3B8), fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                                 Spacer(modifier = Modifier.height(2.dp))
                                             }
                                             Text(
@@ -777,8 +778,8 @@ fun UserInboxDialog(
                                             }
                                         }
                                     } else {
-                                        if (sender.isNotBlank()) {
-                                            Text(com.example.util.tr(tr("Enviado por:") + " $sender"), color = Color(0xFF94A3B8), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                        if (safeSender.isNotBlank()) {
+                                            Text(com.example.util.tr(tr("Enviado por:") + " $safeSender"), color = Color(0xFF94A3B8), fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                             Spacer(modifier = Modifier.height(4.dp))
                                         }
                                         Text(com.example.util.tr(content), color = Color.LightGray, fontSize = 13.sp)
@@ -887,7 +888,7 @@ fun UserSupportThreadCard(
                     parts.mapIndexed { idx, part ->
                         SupportMessageEntry(
                             id = "${reportId}_adm_$idx",
-                            senderName = repliedBy.ifBlank { "Soporte Coach" },
+                        senderName = SupportIdentity.displayName(repliedBy, "SUPPORT"),
                             senderRole = "SUPPORT",
                             text = part.trim(),
                             timestampMillis = timestamp + (idx * 1000L),
@@ -926,7 +927,7 @@ fun UserSupportThreadCard(
                             val text = m["text"] as? String ?: return@mapNotNull null
                             SupportMessageEntry(
                                 id = m["id"] as? String ?: UUID.randomUUID().toString(),
-                                senderName = m["senderName"] as? String ?: "Soporte",
+                                senderName = SupportIdentity.displayName(m["senderName"] as? String, m["senderRole"] as? String ?: "SUPPORT"),
                                 senderRole = m["senderRole"] as? String ?: "SUPPORT",
                                 text = text,
                                 timestampMillis = (m["timestampMillis"] as? Number)?.toLong() ?: System.currentTimeMillis(),
@@ -975,7 +976,7 @@ fun UserSupportThreadCard(
                                     fallbackList.add(
                                         SupportMessageEntry(
                                             id = "${reportId}_adm_$pIdx",
-                                            senderName = repBy,
+                                            senderName = SupportIdentity.displayName(repBy, "SUPPORT"),
                                             senderRole = "SUPPORT",
                                             text = part.trim(),
                                             timestampMillis = repAt + (pIdx * 1000L),
@@ -1136,7 +1137,7 @@ fun UserSupportThreadCard(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            if (isUserMsg) com.example.util.localizedString(com.example.R.string.support_you) else if (msg.senderRole == "SYSTEM") com.example.util.localizedString(com.example.R.string.support_system_name) else com.example.util.tr("🛡️ ${msg.senderName.takeUnless { it.contains("@") } ?: "Soporte Coach"}"),
+                                            if (isUserMsg) com.example.util.localizedString(com.example.R.string.support_you) else if (msg.senderRole == "SYSTEM") com.example.util.localizedString(com.example.R.string.support_system_name) else com.example.util.tr("🛡️ ${SupportIdentity.displayName(msg.senderName, msg.senderRole)}"),
                                             color = if (isUserMsg) Color(0xFFD4AF37) else Color(0xFF38BDF8),
                                             fontSize = 10.5.sp,
                                             fontWeight = FontWeight.Bold,

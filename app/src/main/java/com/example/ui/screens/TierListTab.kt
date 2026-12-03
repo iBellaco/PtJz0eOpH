@@ -339,7 +339,7 @@ fun TierListTab(
             .testTag("tier_list")
             .fillMaxSize()
             .padding(horizontal = horizontalPadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         item {
             // Collapsible Header for Tier List Filters and Sorting
@@ -660,9 +660,6 @@ fun TierListTab(
                 }
             }
 
-            item {
-                Spacer(modifier = Modifier.height(30.dp))
-            }
         } else {
             // Sorted Ranked List by Win Rate, Pick Rate, or Ban Rate
             item {
@@ -832,9 +829,6 @@ fun TierListTab(
                     }
                 }
 
-                item {
-                    Spacer(modifier = Modifier.height(30.dp))
-                }
         }
     }
 }
@@ -938,7 +932,7 @@ fun TierSectionCard(
         colors = CardDefaults.cardColors(containerColor = HextechSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, tierColor.copy(alpha = 0.72f))
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
+        Column(modifier = Modifier.padding(6.dp)) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -977,11 +971,11 @@ fun TierSectionCard(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(if (isOverlay) 4.dp else 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 champions.forEach { champ ->
                     TierChampionTile(
