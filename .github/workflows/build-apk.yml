@@ -219,10 +219,7 @@ jobs:
         CI: 'true'
         # Every validation and delivery uses the persistent production identity.
         COACH_ALLOW_EPHEMERAL_TEST_SIGNING: 'false'
-        COACH_SIGNING_KEY_ALIAS: ${{ vars.COACH_SIGNING_KEY_ALIAS }}
         KEYSTORE_PATH: ${{ github.workspace }}/github.keystore
-        STORE_PASSWORD: ${{ secrets.COACH_STORE_PASSWORD }}
-        KEY_PASSWORD: ${{ secrets.COACH_KEY_PASSWORD }}
       run: |
         rm -rf app/build/outputs/apk/ || true
         # Build the production APK first. Packaging the release APK and the
