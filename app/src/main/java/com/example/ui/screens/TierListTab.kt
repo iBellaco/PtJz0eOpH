@@ -840,12 +840,12 @@ private fun TierChampionTile(
     tierColor: Color,
     isOverlay: Boolean,
     showStats: Boolean,
+    modifier: Modifier = Modifier,
     onSelectChampion: (Champion) -> Unit
 ) {
     val showExtendedRates = displayed.pick.isFinite() && displayed.ban.isFinite()
     Box(
-        modifier = Modifier
-            .width(if (isOverlay) 70.dp else 76.dp)
+        modifier = modifier
             .heightIn(min = if (isOverlay) 82.dp else 92.dp)
             .testTag("tier_champion_${champion.id}")
             .coachClickable { onSelectChampion(champion) }
@@ -974,6 +974,7 @@ fun TierSectionCard(
             Spacer(modifier = Modifier.height(4.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = 5,
                 horizontalArrangement = Arrangement.spacedBy(if (isOverlay) 4.dp else 6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -984,6 +985,7 @@ fun TierSectionCard(
                         tierColor = tierColor,
                         isOverlay = isOverlay,
                         showStats = showStats,
+                        modifier = Modifier.weight(1f),
                         onSelectChampion = onSelectChampion
                     )
                 }

@@ -20,6 +20,12 @@ object SupportConversationPolicy {
         return tags.firstOrNull(::isAdministratorOnly) ?: tags.firstOrNull() ?: fallback
     }
     fun isClosed(status: String): Boolean = status.trim().uppercase(Locale.ROOT) in setOf("SOLVED", "SOLUCIONADO", "RESUELTO", "CLOSED", "CERRADO", "COMPLETED", "COMPLETADO", "ACCEPTED", "REJECTED")
+    /** Staff status actions are one-way: a processed ticket cannot be returned to pending. */
+    fun canStaffChangeStatus(previousStatus: String, requestedStatus: String): Boolean {
+        val previous = SupportTicketPresentation.status(previousStatus)
+        val requested = SupportTicketPresentation.status(requestedStatus)
+        return requested != "PENDING" || previous == "PENDING"
+    }
     fun canView(role: String, tag: String): Boolean = role == "admin" || (role == "moderador" && !isAdministratorOnly(tag))
     fun hasStaffAnswer(messages: List<SupportMessageEntry>): Boolean = messages.any {
         it.senderRole.uppercase(Locale.ROOT) in setOf("SUPPORT", "ADMIN", "MODERATOR", "MODERADOR") &&

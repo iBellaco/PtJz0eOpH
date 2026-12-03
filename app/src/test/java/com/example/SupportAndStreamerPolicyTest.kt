@@ -65,6 +65,13 @@ class SupportAndStreamerPolicyTest {
         listOf("SOLVED", "SOLUCIONADO", "RESUELTO", "CLOSED").forEach { assertTrue(SupportConversationPolicy.isClosed(it)) }
         assertFalse(SupportConversationPolicy.isClosed("READ"))
     }
+    @Test fun `processed support status cannot return to pending`() {
+        assertTrue(SupportConversationPolicy.canStaffChangeStatus("PENDING", "SOLVED"))
+        assertTrue(SupportConversationPolicy.canStaffChangeStatus("READ", "SOLVED"))
+        assertFalse(SupportConversationPolicy.canStaffChangeStatus("READ", "PENDING"))
+        assertFalse(SupportConversationPolicy.canStaffChangeStatus("SOLVED", "PENDING"))
+        assertFalse(SupportConversationPolicy.canStaffChangeStatus("ACCEPTED", "PENDING"))
+    }
     @Test fun `calibration reports are restricted to administrators`() {
         assertTrue(SupportConversationPolicy.isAdministratorOnly("COORDENADAS"))
         assertTrue(SupportConversationPolicy.isAdministratorOnly("CALIBRACION"))

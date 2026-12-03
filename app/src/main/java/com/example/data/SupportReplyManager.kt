@@ -55,6 +55,17 @@ object SupportReplyManager {
     const val DAYS_RETENTION_READ = 30
     const val DAYS_RETENTION_UNREAD = 60
 
+    private data class StaffWriteResult(
+        val ownerUid: String,
+        val mirrorData: Map<String, Any>,
+        val history: List<SupportMessageEntry>
+    )
+
+    private data class StatusWriteResult(
+        val ownerUid: String,
+        val mirrorData: Map<String, Any>
+    )
+
     /**
      * Identifica si un texto coincide con el saludo predeterminado del soporte de Coach.
      */
@@ -255,7 +266,7 @@ object SupportReplyManager {
             )
             val entry = SupportMessageEntry(senderName = resolvedAuthor, senderRole = "SUPPORT", senderEmail = null, text = replyText.trim())
             val auditId = if (SupportTicketAccess.isAdmin()) null else db.collection("moderator_activity").document().id
-            val history = db.runTransaction { transaction ->
+            val result = db.runTransaction { transaction ->
                 val snapshot = transaction.get(ref)
                 check(snapshot.exists() || (SupportTicketAccess.isAdmin() && fallbackUid.isNotBlank())) { "Ticket no disponible" }
                 val owner = snapshot.getString("userId").orEmpty().ifBlank { fallbackUid }
@@ -296,11 +307,21 @@ object SupportReplyManager {
                 }
                 if (!snapshot.exists()) data["createdAt"] = Timestamp.now()
                 transaction.set(ref, data, com.google.firebase.firestore.SetOptions.merge())
-                transaction.set(db.collection("users").document(owner).collection("messages").document(reportId),
-                    data + mapOf("content" to data.getValue("description"), "timestamp" to entry.timestampMillis), com.google.firebase.firestore.SetOptions.merge())
-                messages
+                StaffWriteResult(
+                    ownerUid = owner,
+                    mirrorData = data + mapOf("content" to data.getValue("description"), "timestamp" to entry.timestampMillis),
+                    history = messages
+                )
             }.await()
-            saveConversation(context, reportId, history)
+            // The canonical support ticket must not be rolled back when a legacy
+            // inbox mirror has stricter permissions on a moderator device.
+            runCatching {
+                db.collection("users").document(result.ownerUid).collection("messages").document(reportId)
+                    .set(result.mirrorData, com.google.firebase.firestore.SetOptions.merge()).await()
+            }.onFailure { error ->
+                Log.w(TAG, "No se pudo actualizar el espejo de bandeja tras responder: ${error.message}")
+            }
+            saveConversation(context, reportId, result.history)
             saveLocalReply(context, reportId, replyText.trim(), resolvedAuthor, null)
             true
         } catch (error: Exception) {
@@ -382,27 +403,38 @@ object SupportReplyManager {
             val ref = db.collection("support_reports").document(reportId)
             val auth = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser ?: error("Sesión no disponible")
             val auditId = if (SupportTicketAccess.isAdmin()) null else db.collection("moderator_activity").document().id
-            db.runTransaction { transaction ->
+            val result = db.runTransaction { transaction ->
                 val snapshot = transaction.get(ref)
                 check(snapshot.exists()) { "Ticket no disponible" }
                 val owner = snapshot.getString("userId").orEmpty()
-                val previousStatus = snapshot.getString("status").orEmpty().ifBlank { "PENDING" }
-                val data = mutableMapOf<String, Any>("status" to newStatus, "isCompleted" to SupportConversationPolicy.isClosed(newStatus),
+                val previousStatus = SupportTicketPresentation.status(snapshot.getString("status").orEmpty())
+                val requestedStatus = SupportTicketPresentation.status(newStatus)
+                check(SupportConversationPolicy.canStaffChangeStatus(previousStatus, requestedStatus)) {
+                    "Un mensaje procesado no puede volver a pendiente"
+                }
+                val data = mutableMapOf<String, Any>("status" to requestedStatus, "isCompleted" to SupportConversationPolicy.isClosed(requestedStatus),
                     "staffRead" to true, "updatedAt" to Timestamp.now())
                 if (auditId != null) {
                     data["lastModeratorActionId"] = auditId
                     transaction.set(ModeratorActivityRepository.eventReference(db, auth.uid, auditId), mapOf(
                         "actorUid" to auth.uid, "targetUid" to owner, "reportId" to reportId,
-                        "action" to "SUPPORT_STATUS", "value" to newStatus,
+                        "action" to "SUPPORT_STATUS", "value" to requestedStatus,
                         "previousValue" to previousStatus,
                         "detail" to "Se cambió el estado del ticket desde el panel de soporte.",
                         "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
                     ))
                 }
                 transaction.update(ref, data)
-                if (owner.isNotBlank()) transaction.set(db.collection("users").document(owner).collection("messages").document(reportId),
-                    data, com.google.firebase.firestore.SetOptions.merge())
+                StatusWriteResult(ownerUid = owner, mirrorData = data)
             }.await()
+            if (result.ownerUid.isNotBlank()) {
+                runCatching {
+                    db.collection("users").document(result.ownerUid).collection("messages").document(reportId)
+                        .set(result.mirrorData, com.google.firebase.firestore.SetOptions.merge()).await()
+                }.onFailure { error ->
+                    Log.w(TAG, "No se pudo actualizar el espejo de estado: ${error.message}")
+                }
+            }
             true
         } catch (error: Exception) {
             Log.e(TAG, "No se pudo sincronizar el estado", error)
