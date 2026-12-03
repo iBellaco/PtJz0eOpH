@@ -74,6 +74,15 @@ class SupportAndStreamerPolicyTest {
         assertFalse(SupportConversationPolicy.canView("moderador", "COORDENADAS"))
         assertTrue(SupportConversationPolicy.canView("admin", "COORDENADAS"))
     }
+    @Test fun `streamer and premium reports are restricted to administrators`() {
+        listOf("STREAMER", "PREMIUM").forEach { tag ->
+            assertTrue(SupportConversationPolicy.isAdministratorOnly(tag))
+            assertFalse(SupportConversationPolicy.canView("moderador", tag))
+            assertTrue(SupportConversationPolicy.canView("admin", tag))
+            assertEquals(tag, SupportConversationPolicy.ticketTag(mapOf("tag" to tag, "type" to "SOPORTE")))
+            assertTrue(FeedbackRepository.isSupportMessage(mapOf("tag" to tag)))
+        }
+    }
     @Test fun `valid platform channels normalize to safe URLs`() {
         mapOf("https://www.tiktok.com/@coach.test/live" to "TikTok", "https://www.youtube.com/@coachcanal/live?utm_source=test" to "YouTube", "https://youtube.com/@canal%C3%A7%C3%A3o" to "YouTube",
             "https://youtube.com/channel/UC1234567890123456789012" to "YouTube", "https://m.twitch.tv/coach_test/" to "Twitch", "https://kick.com/coach-test" to "Kick").forEach { (url, platform) ->

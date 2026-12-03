@@ -37,7 +37,7 @@ class MetaRegionRegressionTest {
     @Test fun `selector order and initial choice match the restored lists`() {
         context.getSharedPreferences("app_prefs", 0).edit().clear().commit()
         GlobalMetaSyncService.loadRegion(context)
-        assertEquals(listOf("GLOBAL", "EU", "NA", "SEA", "CHINA"), MetaRegion.available)
+        assertEquals(listOf("GLOBAL", "CHINA"), MetaRegion.available)
         assertEquals(listOf("GLOBAL", "CHINA"), MetaRegion.tierListSelectorRegions)
         assertEquals("GLOBAL", GlobalMetaSyncService.currentRegion.value)
         assertEquals("GLOBAL", MetaRegion.normalize("auto"))
@@ -68,7 +68,7 @@ class MetaRegionRegressionTest {
 
     @Test fun `legacy server selector choice migrates to Global`() {
         val prefs = context.getSharedPreferences("app_prefs", 0)
-        prefs.edit().putString("selected_meta_region", "EU").commit()
+        prefs.edit().putString("selected_meta_region", "legacy_server").commit()
         GlobalMetaSyncService.loadRegion(context)
         assertEquals("GLOBAL", GlobalMetaSyncService.currentRegion.value)
         assertEquals("GLOBAL", prefs.getString("selected_meta_region", ""))
@@ -235,12 +235,9 @@ class MetaRegionRegressionTest {
         assertEquals(4.5, secondVisible.pickRateDelta, 0.001)
         assertEquals(6.5, secondVisible.banRateDelta, 0.001)
     }
-    @Test fun `WrTrueMeta server regions stay separate and require only published win rate`() {
-        assertEquals("NA", MetaRegion.normalize("NA"))
-        assertEquals("EU", MetaRegion.normalize("Europe"))
-        assertEquals("SEA", MetaRegion.normalize("Southeast Asia"))
-        assertTrue(MetaRegion.acceptsWinRateOnly("NA"))
-        assertFalse(MetaRegion.acceptsWinRateOnly("GLOBAL"))
+    @Test fun `retired tier list regions normalize to Global`() {
+        assertEquals("GLOBAL", MetaRegion.normalize("legacy_server"))
+        assertEquals(listOf("GLOBAL", "CHINA"), MetaRegion.available)
         assertEquals("50.00%", com.example.util.regionalPercent(WildRiftRepository.champions.first().copy(hasRegionalStats = false), 50.0))
     }
 

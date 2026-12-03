@@ -114,9 +114,10 @@ fun SupportReportDialog(
     val currentUser = auth?.currentUser
 
     val userRole by com.example.util.SubscriptionManager.userRole.collectAsState()
-    val isSponsorUser = userRole.equals("patrocinador", ignoreCase = true) || userRole.equals("admin", ignoreCase = true) || AuthManager.isCurrentUserAdmin()
+    val isAdministrator = userRole.equals("admin", ignoreCase = true) || AuthManager.isCurrentUserAdmin()
+    val canChooseSponsorTag = isAdministrator || userRole.equals("patrocinador", ignoreCase = true)
 
-    var selectedTag by remember(isSponsorUser) { mutableStateOf(if (isSponsorUser) "PATROCINADOR" else "SOPORTE") }
+    var selectedTag by remember(isAdministrator, canChooseSponsorTag) { mutableStateOf("SOPORTE") }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var titleError by remember { mutableStateOf(false) }
@@ -290,8 +291,8 @@ fun SupportReportDialog(
                     if (selectedTag == "VERIFICAR") {
                         Text(tr("Adjunta exactamente tres imágenes de tu perfil. Cada archivo debe medir 1 MB o menos. Un moderador revisará la solicitud."), color = TextSecondary, fontSize = 11.sp)
                     }
-                    // Selector de Etiqueta (Visible exclusivamente para rol Patrocinador / Admin)
-                    if (isSponsorUser && selectedTag != "VERIFICAR") {
+                    // Las etiquetas especiales solo se ofrecen a quienes tienen permiso.
+                    if (canChooseSponsorTag && selectedTag != "VERIFICAR") {
                         Text(
                             text = tr("Etiqueta del reporte"),
                             color = HextechGold,
@@ -323,7 +324,8 @@ fun SupportReportDialog(
                                     containerColor = HextechSurface,
                                     labelColor = HextechGold
                                 ),
-                                border = BorderStroke(1.dp, if (selectedTag == "PATROCINADOR") HextechGold else HextechCardBorder)
+                                border = BorderStroke(1.dp, if (selectedTag == "PATROCINADOR") HextechGold else HextechCardBorder),
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_sponsor")
                             )
                             FilterChip(
                                 selected = selectedTag == "SOPORTE",
@@ -337,8 +339,43 @@ fun SupportReportDialog(
                                     containerColor = HextechSurface,
                                     labelColor = HextechCyan
                                 ),
-                                border = BorderStroke(1.dp, if (selectedTag == "SOPORTE") HextechCyan else HextechCardBorder)
+                                border = BorderStroke(1.dp, if (selectedTag == "SOPORTE") HextechCyan else HextechCardBorder),
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_support")
                             )
+                        }
+                        if (isAdministrator) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = selectedTag == "STREAMER",
+                                    onClick = { selectedTag = "STREAMER" },
+                                    label = { Text(tr("Streamer"), fontSize = 11.sp, fontWeight = if (selectedTag == "STREAMER") FontWeight.Bold else FontWeight.Normal) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = HextechCyan,
+                                        selectedLabelColor = HextechDarkBg,
+                                        containerColor = HextechSurface,
+                                        labelColor = HextechCyan
+                                    ),
+                                    border = BorderStroke(1.dp, if (selectedTag == "STREAMER") HextechCyan else HextechCardBorder),
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_streamer")
+                                )
+                                FilterChip(
+                                    selected = selectedTag == "PREMIUM",
+                                    onClick = { selectedTag = "PREMIUM" },
+                                    label = { Text(tr("Premium"), fontSize = 11.sp, fontWeight = if (selectedTag == "PREMIUM") FontWeight.Bold else FontWeight.Normal) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = HextechGold,
+                                        selectedLabelColor = HextechDarkBg,
+                                        containerColor = HextechSurface,
+                                        labelColor = HextechGold
+                                    ),
+                                    border = BorderStroke(1.dp, if (selectedTag == "PREMIUM") HextechGold else HextechCardBorder),
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("support_tag_premium")
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                     }
@@ -637,7 +674,13 @@ fun SupportReportDialog(
                                     val userName = exactUserName
 
                                     val reportId = java.util.UUID.randomUUID().toString()
-                                    val finalTag = when (selectedTag) { "PATROCINADOR" -> "PATROCINADOR"; "VERIFICAR" -> "VERIFICAR"; else -> "SOPORTE" }
+                                    val finalTag = when (selectedTag) {
+                                        "PATROCINADOR" -> if (canChooseSponsorTag) "PATROCINADOR" else "SOPORTE"
+                                        "STREAMER", "PREMIUM" -> if (isAdministrator) selectedTag else "SOPORTE"
+                                        "VERIFICAR" -> "VERIFICAR"
+                                        else -> "SOPORTE"
+                                    }
+                                    val administratorOnly = com.example.data.SupportConversationPolicy.isAdministratorOnly(finalTag)
                                     val detectedLanguage = com.example.data.SupportLanguageDetector.detect(cleanTitle, cleanDesc, com.example.util.AppLanguage.current.value)
                                     val initialConversation = com.example.data.SupportConversationPolicy.initial(
                                         reportId, userName.ifBlank { "Invocador" }, cleanDesc, System.currentTimeMillis(), language = detectedLanguage
@@ -666,6 +709,8 @@ fun SupportReportDialog(
                                         "userName" to userName,
                                         "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
                                         "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
+                                        "staffVisible" to !administratorOnly,
+                                        "adminOnly" to administratorOnly,
                                         "photos" to base64Photos.toList(),
                                         "createdAt" to Timestamp.now(),
                                         "status" to "PENDIENTE",
@@ -707,6 +752,9 @@ fun SupportReportDialog(
                                             "userEmail" to userEmail,
                                             "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
                                             "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
+                                            "type" to finalTag,
+                                            "staffVisible" to !administratorOnly,
+                                            "adminOnly" to administratorOnly,
                                             "photos" to base64Photos.toList(),
                                             "timestamp" to System.currentTimeMillis(),
                                             "createdAt" to Timestamp.now(),
@@ -732,7 +780,8 @@ fun SupportReportDialog(
                                             email = userEmail,
                                             imagesBase64 = base64Photos.toList(),
                                             userName = userName,
-                                            id = reportId
+                                            id = reportId,
+                                            adminOnly = administratorOnly
                                         )
                                     } catch (_: Exception) {}
 

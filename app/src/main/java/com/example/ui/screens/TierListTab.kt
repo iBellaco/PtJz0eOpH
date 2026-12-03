@@ -275,11 +275,7 @@ internal fun isTierListChampionVisible(
         !in setOf("S+", "S", "A+", "A", "B", "C")) return false
     if (!champion.hasRegionalStats || champion.statsCheckedAt <= 0L) return false
     val stats = tierDisplayedStats(champion, selectedLane, normalized)
-    return if (MetaRegion.acceptsWinRateOnly(normalized)) {
-        stats.win.isFinite() && stats.win in 0.0..100.0
-    } else {
-        listOf(stats.win, stats.pick, stats.ban).all { it.isFinite() && it in 0.0..100.0 }
-    }
+    return listOf(stats.win, stats.pick, stats.ban).all { it.isFinite() && it in 0.0..100.0 }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -585,9 +581,7 @@ fun TierListTab(
                     horizontalArrangement = Arrangement.spacedBy(if (isOverlay) 4.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TierSortOption.entries
-                        .filterNot { it == TierSortOption.BAN_RATE && MetaRegion.acceptsWinRateOnly(currentRegion) }
-                        .forEach { sortOpt ->
+                    TierSortOption.entries.forEach { sortOpt ->
                         val isSelected = selectedSort == sortOpt
                         FilterChip(
                             selected = isSelected,
@@ -790,8 +784,8 @@ fun TierListTab(
                                                 com.example.ui.components.ChampionRateLine(
                                                     champ,
                                                     includeWin = false,
-                                                    includePick = !MetaRegion.acceptsWinRateOnly(currentRegion),
-                                                    includeBan = !MetaRegion.acceptsWinRateOnly(currentRegion),
+                                                    includePick = true,
+                                                    includeBan = true,
                                                     winRate = displayed.win,
                                                     pickRate = displayed.pick,
                                                     banRate = displayed.ban
@@ -803,7 +797,7 @@ fun TierListTab(
                                                 com.example.ui.components.ChampionRateLine(
                                                     champ,
                                                     includeWin = true,
-                                                    includePick = !MetaRegion.acceptsWinRateOnly(currentRegion),
+                                                    includePick = true,
                                                     includeBan = false,
                                                     winRate = displayed.win,
                                                     pickRate = displayed.pick,

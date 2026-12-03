@@ -33,9 +33,32 @@ def private_environment(document, manifest):
     encoded = body.get('keystore_base64')
     if not isinstance(encoded, str) or not encoded.strip():
         raise RuntimeError('No está disponible la clave privada de firma.')
+    key_alias = body.get('key_alias')
+    store_password = body.get('store_password')
+    key_password = body.get('key_password')
+    if not all(isinstance(value, str) and value for value in
+               (key_alias, store_password, key_password)):
+        raise RuntimeError('El almacenamiento privado de firma no contiene las credenciales completas.')
     return {'COACH_REQUIRE_PERSISTENT_SIGNING': 'true',
             'COACH_DEBUG_KEYSTORE_BASE64': encoded,
-            'COACH_SIGNING_CERT_SHA256': expected}
+            'COACH_SIGNING_CERT_SHA256': expected,
+            'COACH_SIGNING_KEY_ALIAS': key_alias,
+            'STORE_PASSWORD': store_password,
+            'KEY_PASSWORD': key_password}
+
+
+def persist_environment(environment):
+    """Pass restored credentials to later Actions steps without printing them."""
+    destination = os.environ.get('GITHUB_ENV')
+    if not destination:
+        return
+    keys = ('COACH_REQUIRE_PERSISTENT_SIGNING', 'COACH_SIGNING_CERT_SHA256',
+            'COACH_SIGNING_KEY_ALIAS', 'STORE_PASSWORD', 'KEY_PASSWORD')
+    with Path(destination).open('a') as output:
+        for key in keys:
+            value = environment.get(key)
+            if isinstance(value, str) and value:
+                output.write(f'{key}={value}\n')
 
 
 def read_private_document(manifest):
@@ -73,6 +96,7 @@ if __name__ == '__main__':
             print('Configuración privada de firma persistente disponible.')
         else:
             fingerprint = signing.prepare(Path.cwd(), Path.home() / '.android', environment)
+            persist_environment(environment)
             print('SIGNING_CERT_SHA256=' + fingerprint)
             if os.environ.get('GITHUB_OUTPUT'):
                 with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:

@@ -275,13 +275,7 @@ object WildRiftRepository {
             // can legitimately publish only win/pick, but showing that pair
             // beside a dash ban rate makes the entry look complete when it is
             // not.
-            val hasCurrentStats = meta?.let {
-                if (com.example.data.sync.MetaRegion.acceptsWinRateOnly(normalized)) {
-                    it.winRate?.let { value -> value.isFinite() && value in 0.0..100.0 } == true
-                } else {
-                    it.isComplete()
-                }
-            } == true
+            val hasCurrentStats = meta?.isComplete() == true
             fun change(current: Double?, old: Double?): Double =
                 if (current != null && old != null && current.isFinite() && old.isFinite()) current - old else 0.0
 
