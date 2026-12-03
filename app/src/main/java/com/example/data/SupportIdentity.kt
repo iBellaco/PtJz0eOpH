@@ -1,0 +1,51 @@
+package com.example.data
+
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+
+/**
+ * Presentation-only identity rules for support conversations.
+ * Email addresses can remain in private persistence fields when required for
+ * delivery, but they are never acceptable as a displayed name.
+ */
+object SupportIdentity {
+    private val staffNameFields = listOf("userName", "username", "name", "displayName", "summonerName")
+
+    fun isEmailLike(value: String?): Boolean = value?.trim()?.contains("@") == true
+
+    fun firstValid(vararg candidates: String?): String? = candidates
+        .asSequence()
+        .mapNotNull { it?.trim()?.takeIf(String::isNotBlank) }
+        .firstOrNull { !isEmailLike(it) }
+
+    fun displayName(raw: String?, senderRole: String = "", fallback: String? = null): String {
+        return firstValid(raw, fallback) ?: fallbackFor(senderRole)
+    }
+
+    fun fallbackFor(senderRole: String): String = when (senderRole.trim().uppercase()) {
+        "USER", "PLAYER" -> "Invocador"
+        "MODERATOR", "MODERADOR" -> "Moderador"
+        "ADMIN", "ADMINISTRATOR", "ADMINISTRADOR" -> "Administrador"
+        "SYSTEM" -> "Sistema Coach"
+        else -> "Equipo Coach"
+    }
+
+    /** Resolves the signed-in staff member's registered username for audit UI. */
+    suspend fun resolveStaffDisplayName(
+        db: FirebaseFirestore,
+        user: FirebaseUser,
+        requestedName: String?,
+        role: String
+    ): String {
+        val registeredName = runCatching {
+            val profile = db.collection("users").document(user.uid).get().await()
+            staffNameFields.asSequence()
+                .mapNotNull { profile.getString(it) }
+                .firstOrNull { firstValid(it) != null }
+        }.getOrNull()
+
+        return firstValid(registeredName, requestedName, user.displayName)
+            ?: fallbackFor(role)
+    }
+}

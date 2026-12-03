@@ -1243,8 +1243,8 @@ fun ChampionBuildCreatorDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            if (!com.example.model.RolePanelAccess.canCreateBuild(userRole, secondaryRole, adminClaim)) {
-                                Toast.makeText(context, com.example.util.appTr("Tu rol permite ver builds, pero no crearlas ni editarlas."), Toast.LENGTH_SHORT).show()
+                            if (!isSessionAdmin) {
+                                Toast.makeText(context, com.example.util.appTr("Solo un administrador puede crear o editar builds oficiales."), Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
                             val champ = selectedChampion ?: champions.firstOrNull()

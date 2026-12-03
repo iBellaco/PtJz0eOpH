@@ -102,12 +102,13 @@ object SupportReplyManager {
                 val list = mutableListOf<SupportMessageEntry>()
                 for (i in 0 until array.length()) {
                     val obj = array.getJSONObject(i)
+                    val role = obj.optString("senderRole", "SUPPORT")
                     list.add(
                         SupportMessageEntry(
                             id = obj.optString("id", java.util.UUID.randomUUID().toString()),
-                            senderName = obj.optString("senderName", "Soporte"),
-                            senderRole = obj.optString("senderRole", "SUPPORT"),
-                            senderEmail = obj.optString("senderEmail", "").takeIf { it.isNotBlank() },
+                            senderRole = role,
+                            senderName = SupportIdentity.displayName(obj.optString("senderName", ""), role),
+                            senderEmail = obj.optString("senderEmail", "").takeIf { it.isNotBlank() && role.equals("USER", ignoreCase = true) },
                             text = obj.optString("text", ""),
                             timestampMillis = obj.optLong("timestampMillis", System.currentTimeMillis()),
                             isGreeting = obj.optBoolean("isGreeting", false)
@@ -123,9 +124,9 @@ object SupportReplyManager {
         val legacyReply = getLocalReply(context, reportId)
         if (legacyReply != null && legacyReply.text.isNotBlank()) {
             val entry = SupportMessageEntry(
-                senderName = legacyReply.author,
+                senderName = SupportIdentity.displayName(legacyReply.author, "SUPPORT"),
                 senderRole = "SUPPORT",
-                senderEmail = legacyReply.authorEmail,
+                senderEmail = null,
                 text = legacyReply.text,
                 timestampMillis = legacyReply.timestampMillis,
                 isGreeting = isDefaultGreeting(legacyReply.text)
@@ -141,9 +142,9 @@ object SupportReplyManager {
         messages.forEach { m ->
             val obj = org.json.JSONObject()
             obj.put("id", m.id)
-            obj.put("senderName", m.senderName)
+            obj.put("senderName", SupportIdentity.displayName(m.senderName, m.senderRole))
             obj.put("senderRole", m.senderRole)
-            if (!m.senderEmail.isNullOrBlank()) {
+            if (m.senderRole.equals("USER", ignoreCase = true) && !m.senderEmail.isNullOrBlank()) {
                 obj.put("senderEmail", m.senderEmail)
             }
             obj.put("text", m.text)
@@ -223,6 +224,8 @@ object SupportReplyManager {
             .putString(KEY_AUTHOR_PREFIX + reportId, author)
         if (!authorEmail.isNullOrBlank()) {
             editor.putString(KEY_AUTHOR_EMAIL_PREFIX + reportId, authorEmail)
+        } else {
+            editor.remove(KEY_AUTHOR_EMAIL_PREFIX + reportId)
         }
         editor.apply()
         return SupportReply(reportId, text, author, authorEmail, now)
@@ -244,7 +247,13 @@ object SupportReplyManager {
             if (fallbackUid.isBlank() && SupportTicketAccess.isAdmin() && !userEmail.isNullOrBlank()) {
                 fallbackUid = db.collection("users").whereEqualTo("email", userEmail.trim()).limit(1).get().await().documents.firstOrNull()?.id.orEmpty()
             }
-            val entry = SupportMessageEntry(senderName = author, senderRole = "SUPPORT", senderEmail = null, text = replyText.trim())
+            val resolvedAuthor = SupportIdentity.resolveStaffDisplayName(
+                db = db,
+                user = auth,
+                requestedName = author,
+                role = com.example.util.SubscriptionManager.userRole.value
+            )
+            val entry = SupportMessageEntry(senderName = resolvedAuthor, senderRole = "SUPPORT", senderEmail = null, text = replyText.trim())
             val auditId = if (SupportTicketAccess.isAdmin()) null else db.collection("moderator_activity").document().id
             val history = db.runTransaction { transaction ->
                 val snapshot = transaction.get(ref)
@@ -270,7 +279,7 @@ object SupportReplyManager {
                     "title" to (snapshot.getString("title") ?: reportTitle.orEmpty()),
                     "description" to (snapshot.getString("description") ?: reportDescription.orEmpty()),
                     "conversation" to rows, "adminReply" to replyText.trim(), "lastAdminReply" to replyText.trim(),
-                    "repliedBy" to author, "repliedEmail" to "", "repliedAt" to Timestamp.now(),
+                    "repliedBy" to resolvedAuthor, "repliedEmail" to "", "repliedAt" to Timestamp.now(),
                     "lastMessageAt" to Timestamp.now(), "lastReplyRole" to "SUPPORT", "lastReplySenderRole" to "SUPPORT",
                     "status" to status, "isCompleted" to SupportConversationPolicy.isClosed(status),
                     "isRead" to false, "userRead" to false, "hasNewAdminReply" to true, "hasNewReply" to true,
@@ -292,7 +301,7 @@ object SupportReplyManager {
                 messages
             }.await()
             saveConversation(context, reportId, history)
-            saveLocalReply(context, reportId, replyText.trim(), author, authorEmail)
+            saveLocalReply(context, reportId, replyText.trim(), resolvedAuthor, null)
             true
         } catch (error: Exception) {
             Log.e(TAG, "No se pudo sincronizar la respuesta", error)
@@ -308,7 +317,7 @@ object SupportReplyManager {
         try {
             val db = FirebaseFirestore.getInstance()
             val ref = db.collection("support_reports").document(reportId)
-            val entry = SupportMessageEntry(senderName = userName.ifBlank { auth.displayName?.takeIf { it.isNotBlank() } ?: "Invocador" }, senderRole = "USER", senderEmail = auth.email, text = userReplyText.trim())
+            val entry = SupportMessageEntry(senderName = SupportIdentity.displayName(userName, "USER"), senderRole = "USER", senderEmail = auth.email, text = userReplyText.trim())
             val history = db.runTransaction { transaction ->
                 val snapshot = transaction.get(ref)
                 val userMsgRef = db.collection("users").document(targetUid).collection("messages").document(reportId)
@@ -360,7 +369,7 @@ object SupportReplyManager {
         } catch (error: Exception) {
             Log.e(TAG, "No se pudo sincronizar el mensaje", error)
             val currentLocal = getConversation(context, reportId)
-            val newEntry = SupportMessageEntry(senderName = userName, senderRole = "USER", senderEmail = auth.email, text = userReplyText.trim())
+            val newEntry = SupportMessageEntry(senderName = SupportIdentity.displayName(userName, "USER"), senderRole = "USER", senderEmail = auth.email, text = userReplyText.trim())
             saveConversation(context, reportId, currentLocal + newEntry)
             true
         }
