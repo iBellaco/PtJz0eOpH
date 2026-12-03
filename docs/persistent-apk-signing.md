@@ -22,8 +22,11 @@ Para habilitar la publicación, configura el keystore base64 en el secreto
 `COACH_DEBUG_KEYSTORE_BASE64`, la huella en la variable
 `COACH_SIGNING_CERT_SHA256`, el alias en `COACH_SIGNING_KEY_ALIAS` y las dos
 contraseñas en los secretos `COACH_STORE_PASSWORD` y `COACH_KEY_PASSWORD`.
-Los secretos configurados tienen prioridad. El alias y las contraseñas deben
-corresponder exactamente al mismo keystore.
+Los secretos configurados tienen prioridad. Si la ejecución no puede leer esos
+secretos, el flujo usa únicamente el borrador privado previsto como respaldo;
+ese borrador conserva el mismo keystore, alias y contraseñas, y nunca se
+publica. El alias y las contraseñas deben corresponder exactamente al mismo
+keystore.
 
 El archivo usa el alias nuevo de la identidad local. Los archivos restaurados
 tienen permisos 0600. Los errores nunca imprimen el cuerpo privado, el archivo

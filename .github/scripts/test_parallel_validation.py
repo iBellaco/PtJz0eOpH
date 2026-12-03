@@ -180,6 +180,9 @@ class ParallelValidationTest(unittest.TestCase):
         build = self.step('build-apk', 'Build obfuscated release APK')
         self.assertNotIn('TEST_VERSION_ARG', build['run'])
         self.assertNotIn('COACH_TEST_BUILD', build['env'])
+        self.assertNotIn('COACH_SIGNING_KEY_ALIAS', build['env'])
+        self.assertNotIn('STORE_PASSWORD', build['env'])
+        self.assertNotIn('KEY_PASSWORD', build['env'])
         self.assertEqual("github.ref == 'refs/heads/main'", self.step('find-validated-apk',
             'Validate production version is newer than the last release')['if'])
         restore = self.step('build-apk', 'Restore persistent debug keystore')['env']
