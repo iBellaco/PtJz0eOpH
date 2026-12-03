@@ -134,7 +134,7 @@ internal fun ComprehensiveFeedbackCard(
     // que la lista siga siendo legible. El título, el cuerpo y el control de
     // expansión permiten abrir el texto completo cuando se necesite auditarlo.
     var expanded by remember(report.id, itemCategory) { mutableStateOf(false) }
-    val isBugOrSupport = itemCategory in setOf("BUG", "SUPPORT", "CALIBRATION", "PATROCINADOR", "PAGO")
+    val isBugOrSupport = itemCategory in setOf("BUG", "SUPPORT", "CALIBRATION", "PATROCINADOR", "STREAMER", "PREMIUM", "PAGO")
     val canContinueConversation = onReply != null && !com.example.data.SupportConversationPolicy.isClosed(currentStatus)
 
     val isReadOrSolved = currentStatus == FeedbackRepository.STATUS_READ ||
@@ -170,6 +170,8 @@ internal fun ComprehensiveFeedbackCard(
         "PAGO" -> Triple(HextechGold, Icons.Default.Payments, "Pago")
         "SUBSCRIPTION" -> Triple(HextechGold, Icons.Default.WorkspacePremium, "SUSCRIPCIÓN")
         "PATROCINADOR" -> Triple(HextechGold, Icons.Default.Star, "PATROCINADOR")
+        "STREAMER" -> Triple(HextechCyan, Icons.Default.SportsEsports, "STREAMER")
+        "PREMIUM" -> Triple(HextechGold, Icons.Default.WorkspacePremium, "PREMIUM")
         "BUG" -> Triple(DangerRed, Icons.Default.BugReport, "BUG / ERROR")
         "SUPPORT" -> Triple(HextechCyan, Icons.Default.SupportAgent, "SOPORTE")
         "DIAGNOSTIC" -> Triple(HextechCyan, Icons.Default.Speed, "Diagnóstico")

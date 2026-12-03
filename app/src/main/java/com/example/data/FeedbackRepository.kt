@@ -55,6 +55,7 @@ object FeedbackRepository {
         writeUserInboxCopy: Boolean = true
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            val administratorOnly = adminOnly || SupportConversationPolicy.isAdministratorOnly(type)
             // 2. Preparar el nuevo reporte
             val baseDeviceInfo = "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})"
             var deviceInfo = baseDeviceInfo
@@ -64,7 +65,7 @@ object FeedbackRepository {
             // canonical `photos` field. Duplicating a diagnostic screenshot in
             // deviceInfo can exceed Firestore's document limit and make the
             // report appear to send while silently failing.
-            if (imagesBase64.isNotEmpty() && !adminOnly && type != "VERIFICAR" && !isPermanentEvidenceReportType(type)) {
+            if (imagesBase64.isNotEmpty() && !administratorOnly && type != "VERIFICAR" && !isPermanentEvidenceReportType(type)) {
                 for (img in imagesBase64) {
                     deviceInfo += "\n\n[IMAGE_BASE64]\n$img"
                 }
@@ -100,8 +101,8 @@ object FeedbackRepository {
                 "contactEmail" to email.orEmpty(), "userId" to account.uid,
                 "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
                 "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
-                "staffVisible" to (!SupportConversationPolicy.isAdministratorOnly(type) && !adminOnly),
-                "adminOnly" to adminOnly, "userCanReply" to false,
+                "staffVisible" to !administratorOnly,
+                "adminOnly" to administratorOnly, "userCanReply" to false,
                 "conversation" to history.map { SupportConversationPolicy.encode(it, if (it.senderRole == "USER") account.uid else "") },
                 "userRead" to true, "isRead" to true, "hasNewAdminReply" to false, "staffRead" to false,
                 "appVersion" to appVersion,
@@ -294,7 +295,7 @@ object FeedbackRepository {
         val hasReportId = m.containsKey("reportId") && (m["reportId"] as? String)?.isNotBlank() == true
         val hasAdminReply = m.containsKey("adminReply") && (m["adminReply"] as? String)?.isNotBlank() == true
         val hasConversation = m.containsKey("conversation") && (m["conversation"] as? List<*>)?.isNotEmpty() == true
-        val isSupportTag = tag in listOf("SUPPORT", "SOPORTE", "REPORTE", "TICKET", "PATROCINADOR", "SPONSOR", "PATROCINIO")
+        val isSupportTag = tag in listOf("SUPPORT", "SOPORTE", "REPORTE", "TICKET", "PATROCINADOR", "SPONSOR", "PATROCINIO", "STREAMER", "PREMIUM")
         val isSupportTitle = title.startsWith("Soporte:", ignoreCase = true) ||
                 title.startsWith("Reporte:", ignoreCase = true) ||
                 title.startsWith("Patrocinio:", ignoreCase = true) ||

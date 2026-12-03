@@ -14,6 +14,19 @@ def prepare(root, android_dir, environment, run=subprocess.run):
     expected = environment.get('COACH_SIGNING_CERT_SHA256', '').strip().lower()
     if required and (not encoded or not re.fullmatch(r'[0-9a-f]{64}', expected)):
         raise RuntimeError('Publicación bloqueada: configura la clave persistente y su huella de certificado. No se generará una firma nueva para publicar.')
+
+    persistent = required or bool(encoded)
+    if persistent:
+        alias = environment.get('COACH_SIGNING_KEY_ALIAS', '').strip()
+        store_password = environment.get('STORE_PASSWORD', '')
+        key_password = environment.get('KEY_PASSWORD', '')
+        if not alias or not store_password or not key_password:
+            raise RuntimeError('La firma persistente necesita alias, STORE_PASSWORD y KEY_PASSWORD.')
+    else:
+        alias = environment.get('COACH_SIGNING_KEY_ALIAS', '').strip() or 'androiddebugkey'
+        store_password = environment.get('STORE_PASSWORD', '') or 'android'
+        key_password = environment.get('KEY_PASSWORD', '') or 'android'
+
     keystore = root / 'debug.keystore'
     if encoded:
         try:
@@ -25,12 +38,12 @@ def prepare(root, android_dir, environment, run=subprocess.run):
         keystore.write_bytes(content)
         keystore.chmod(0o600)
     else:
-        run(['keytool', '-genkeypair', '-keystore', str(keystore), '-storepass', 'android',
-             '-alias', 'androiddebugkey', '-keypass', 'android', '-dname', 'CN=Coach Test,O=Coach,C=US',
+        run(['keytool', '-genkeypair', '-keystore', str(keystore), '-storepass', store_password,
+             '-alias', alias, '-keypass', key_password, '-dname', 'CN=Coach Test,O=Coach,C=US',
              '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000'], check=True,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    certificate = run(['keytool', '-exportcert', '-keystore', str(keystore), '-storepass', 'android',
-                       '-alias', 'androiddebugkey'], check=True, stdout=subprocess.PIPE,
+    certificate = run(['keytool', '-exportcert', '-keystore', str(keystore), '-storepass', store_password,
+                       '-alias', alias], check=True, stdout=subprocess.PIPE,
                       stderr=subprocess.PIPE).stdout
     fingerprint = hashlib.sha256(certificate).hexdigest()
     if expected and fingerprint != expected:

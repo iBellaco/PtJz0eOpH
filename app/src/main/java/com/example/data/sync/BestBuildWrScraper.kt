@@ -31,28 +31,12 @@ object BestBuildWrScraper {
     private const val CHINA_MOVEMENTS_KEY = "china_tier_movements_v1"
     private const val CHINA_GROUP_MOVEMENTS_KEY = "china_elo_movements_v1"
     private const val CHINA_PREVIOUS_TIERS_KEY = "china_previous_tiers_v1"
-    private const val SOURCE_SET_KEY = "active_source_set_v2"
+    private const val SOURCE_SET_KEY = "active_source_set_v3"
 
     // Only publishers used by the statistics pipeline belong in live monitoring.
     val GLOBAL_SCRAPING_SOURCES = listOf(
         GlobalScrapingSource("wildriftfire", "WildRiftFire", "https://www.wildriftfire.com/tier-list", "wildriftfire.com/tier-list", com.example.data.GamePatch.VERSION),
         GlobalScrapingSource("wildriftcore", "WildRiftCore", "https://wildriftcore.com/en/tierlist/", "wildriftcore.com/en/tierlist/", com.example.data.GamePatch.VERSION)
-    )
-
-    /** WrTrueMeta publishes one complete board containing the EU, NA and SEA arrays. */
-    val WR_TRUE_META_SCRAPING_SOURCES = listOf(
-        GlobalScrapingSource(
-            "wrtruemeta_eu", "WrTrueMeta EU", "https://wrtruemeta.com/es/tier-list",
-            "wrtruemeta.com/es/tier-list", com.example.data.GamePatch.VERSION, MetaRegion.EU
-        ),
-        GlobalScrapingSource(
-            "wrtruemeta_na", "WrTrueMeta NA", "https://wrtruemeta.com/es/tier-list",
-            "wrtruemeta.com/es/tier-list", com.example.data.GamePatch.VERSION, MetaRegion.NA
-        ),
-        GlobalScrapingSource(
-            "wrtruemeta_sea", "WrTrueMeta SEA", "https://wrtruemeta.com/es/tier-list",
-            "wrtruemeta.com/es/tier-list", com.example.data.GamePatch.VERSION, MetaRegion.SEA
-        )
     )
 
     /** The mainland-China feed is intentionally a single-source region. */
@@ -63,8 +47,7 @@ object BestBuildWrScraper {
         )
     )
 
-    private val ALL_SCRAPING_SOURCES = GLOBAL_SCRAPING_SOURCES +
-        WR_TRUE_META_SCRAPING_SOURCES + CHINA_SCRAPING_SOURCES
+    private val ALL_SCRAPING_SOURCES = GLOBAL_SCRAPING_SOURCES + CHINA_SCRAPING_SOURCES
 
     private val _freshness = MutableStateFlow(MetaFreshness())
     val freshness = _freshness.asStateFlow()
@@ -159,12 +142,27 @@ object BestBuildWrScraper {
                 .remove(ROLE_STATS_SNAPSHOT_PREFIX + MetaRegion.DEFAULT)
                 .remove("timestamp_${MetaRegion.DEFAULT}")
                 .remove("rate_history_v2")
-            MetaRegion.WR_TRUE_META_REGIONS.forEach { region ->
-                editor.remove("snapshot_$region")
-                    .remove(STATS_SNAPSHOT_PREFIX + region)
-                    .remove(ROLE_STATS_SNAPSHOT_PREFIX + region)
-                    .remove("timestamp_$region")
-            }
+            prefs.all.keys.filter { key ->
+                val region = when {
+                    key.startsWith("snapshot_") -> key.removePrefix("snapshot_")
+                    key.startsWith(STATS_SNAPSHOT_PREFIX) -> key.removePrefix(STATS_SNAPSHOT_PREFIX)
+                    key.startsWith(ROLE_STATS_SNAPSHOT_PREFIX) -> key.removePrefix(ROLE_STATS_SNAPSHOT_PREFIX)
+                    key.startsWith("timestamp_") -> key.removePrefix("timestamp_")
+                    else -> null
+                }
+                region != null && region !in MetaRegion.available
+            }.forEach(editor::remove)
+            prefs.all.keys.filter { key ->
+                val sourceRegion = when {
+                    key.startsWith("hash_") -> key.removePrefix("hash_").substringBefore('_')
+                    key.startsWith("rates_hash_") -> key.removePrefix("rates_hash_").substringBefore('_')
+                    key.startsWith("changed_") -> key.removePrefix("changed_").substringBefore('_')
+                    key.startsWith("rates_changed_") -> key.removePrefix("rates_changed_").substringBefore('_')
+                    key.startsWith("success_") -> key.removePrefix("success_").substringBefore('_')
+                    else -> null
+                }
+                sourceRegion != null && sourceRegion.uppercase(Locale.ROOT) !in MetaRegion.available
+            }.forEach(editor::remove)
             editor.putString(SOURCE_SET_KEY, activeSourceSet).apply()
         }
         val cachedChinaGroups = decodeChinaEloGroups(prefs.getString(CHINA_ELO_GROUPS_KEY, null))
@@ -190,23 +188,20 @@ object BestBuildWrScraper {
                 // Drop legacy partial rows before they reach the first frame;
                 // they were the reason a champion could render two rates and a
                 // dash until the next network sync.
-                val acceptsWinOnly = MetaRegion.acceptsWinRateOnly(region)
                 val stats = decodeStats(prefs.getString(STATS_SNAPSHOT_PREFIX + region, null))
-                    .filterValues { if (acceptsWinOnly) it.isUsable() else it.isComplete() }
+                    .filterValues { it.isComplete() }
                 val roleStats = decodeRoleStats(
                     prefs.getString(ROLE_STATS_SNAPSHOT_PREFIX + region, null),
-                    allowWinRateOnly = acceptsWinOnly
+                    allowWinRateOnly = false
                 )
                 val at = prefs.getLong("timestamp_$region", 0)
                 val isChina = region == MetaRegion.CHINA
                 val previousTiers = if (isChina) {
                     decodeTierSnapshots(prefs.getString(CHINA_PREVIOUS_TIERS_KEY, null))["default"].orEmpty()
                 } else emptyMap()
-                val movements = when {
-                    isChina -> decodeMovementSnapshots(prefs.getString(CHINA_MOVEMENTS_KEY, null))["default"]
-                    MetaRegion.isWrTrueMeta(region) -> emptyMap()
-                    else -> PatchTierMovementStore.snapshot()
-                }
+                val movements = if (isChina) {
+                    decodeMovementSnapshots(prefs.getString(CHINA_MOVEMENTS_KEY, null))["default"]
+                } else PatchTierMovementStore.snapshot()
                 WildRiftRepository.applyRegionalTierList(region, tiers, stats, roleStats = roleStats,
                     previousTiers = previousTiers, checkedAt = at,
                     history = decodeHistory(prefs.getString("rate_history_v2", null)),
@@ -372,13 +367,9 @@ object BestBuildWrScraper {
                         return@withContext
                     }
                 }
-                val activeSources = when {
-                    requested == MetaRegion.CHINA -> CHINA_SCRAPING_SOURCES
-                    MetaRegion.isWrTrueMeta(requested) -> WR_TRUE_META_SCRAPING_SOURCES.filter {
-                        it.region == requested
-                    }
-                    else -> GLOBAL_SCRAPING_SOURCES
-                }
+                val activeSources = if (requested == MetaRegion.CHINA) {
+                    CHINA_SCRAPING_SOURCES
+                } else GLOBAL_SCRAPING_SOURCES
                 val activeKeys = activeSources.map { "${it.region.lowercase(Locale.ROOT)}_${it.id}" }.toSet()
                 val knownIds = WildRiftRepository.baseChampionsList.flatMap {
                     listOf(it.id, it.name, it.ddragonId).filter(String::isNotBlank)
@@ -560,68 +551,6 @@ object BestBuildWrScraper {
                     }
                     key to status
                 }
-                if (MetaRegion.isWrTrueMeta(requested)) {
-                    val result = results.singleOrNull()
-                    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    val previousTiers = runCatching {
-                        val json = JSONObject(prefs.getString("snapshot_$requested", null).orEmpty())
-                        json.keys().asSequence().associateWith { json.getString(it) }
-                    }.getOrDefault(emptyMap())
-                    val previousStats = decodeStats(
-                        prefs.getString(STATS_SNAPSHOT_PREFIX + requested, null)
-                    ).filterValues { it.isUsable() }
-                    val previousRoleStats = decodeRoleStats(
-                        prefs.getString(ROLE_STATS_SNAPSHOT_PREFIX + requested, null),
-                        allowWinRateOnly = true
-                    )
-                    val freshTiers = result?.tiers.orEmpty()
-                    val freshStats = result?.stats.orEmpty().filterValues { it.isUsable() }
-                    val freshRoleStats = result?.roleStats.orEmpty()
-                    val successNow = result?.status?.isHealthy == true &&
-                        freshStats.isNotEmpty() && (freshTiers.isNotEmpty() || previousTiers.isNotEmpty())
-
-                    if (successNow) {
-                        val merged = GlobalTierConsensus.mergeSnapshot(previousTiers, freshTiers)
-                        val movements = PatchTierMovement.update(previousTiers, merged, emptyMap())
-                        val checked = started
-                        val changedIds = (previousTiers.keys + merged.keys + previousStats.keys + freshStats.keys).toSet()
-                            .count { id ->
-                                previousTiers[id] != merged[id] || previousStats[id] != freshStats[id]
-                            }
-                        _freshness.value = _freshness.value.copy(
-                            tiersCheckedAt = checked,
-                            ratesCheckedAt = checked,
-                            lastChangedAt = if (changedIds > 0 || _freshness.value.lastChangedAt == 0L) {
-                                checked
-                            } else _freshness.value.lastChangedAt,
-                            unchangedChecks = if (changedIds > 0) 0 else _freshness.value.unchangedChecks + 1,
-                            tierCount = merged.size,
-                            statsCount = freshStats.size,
-                            updatedChampionCount = freshStats.size,
-                            changedChampions = changedIds
-                        )
-                        WildRiftRepository.applyRegionalTierList(
-                            requested,
-                            merged,
-                            freshStats,
-                            roleStats = freshRoleStats,
-                            previousStats = previousStats,
-                            previousRoleStats = previousRoleStats,
-                            previousTiers = previousTiers,
-                            checkedAt = checked,
-                            patchMovements = movements
-                        )
-                        cache = JSONObject(merged)
-                        statsCache = encodeStats(freshStats)
-                        roleStatsCache = encodeRoleStats(freshRoleStats)
-                        success = true
-                    }
-                    message = if (success) {
-                        "${MetaRegion.label(requested)} actualizada (${freshStats.size}/${WildRiftRepository.baseChampionsList.size} tasas de victoria)"
-                    } else {
-                        "Sin actualizar; conservando datos de ${MetaRegion.label(requested)}."
-                    }
-                } else {
                 val validSources = results.filter { it.status.isHealthy }
                 val fusedTiers = GlobalTierConsensus.fuse(validSources.map { it.tiers })
                 val saved = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -727,8 +656,6 @@ object BestBuildWrScraper {
                 }
                 message = if (success) "Categorías y estadísticas completas actualizadas (${validSources.size}/${GLOBAL_SCRAPING_SOURCES.size} fuentes)"
                     else "Sin actualizar; conservando datos."
-                }
-
             }
 
             if (success) {

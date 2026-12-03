@@ -186,6 +186,9 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         COACH_DEBUG_KEYSTORE_BASE64: ${{ secrets.COACH_DEBUG_KEYSTORE_BASE64 }}
         COACH_SIGNING_CERT_SHA256: ${{ vars.COACH_SIGNING_CERT_SHA256 }}
+        COACH_SIGNING_KEY_ALIAS: ${{ vars.COACH_SIGNING_KEY_ALIAS }}
+        STORE_PASSWORD: ${{ secrets.COACH_STORE_PASSWORD }}
+        KEY_PASSWORD: ${{ secrets.COACH_KEY_PASSWORD }}
         COACH_REQUIRE_PERSISTENT_SIGNING: 'true'
         COACH_ALLOW_EPHEMERAL_TEST_SIGNING: 'false'
       run: python3 .github/scripts/restore-private-signing.py
@@ -216,10 +219,10 @@ jobs:
         CI: 'true'
         # Every validation and delivery uses the persistent production identity.
         COACH_ALLOW_EPHEMERAL_TEST_SIGNING: 'false'
-        COACH_SIGNING_KEY_ALIAS: androiddebugkey
+        COACH_SIGNING_KEY_ALIAS: ${{ vars.COACH_SIGNING_KEY_ALIAS }}
         KEYSTORE_PATH: ${{ github.workspace }}/github.keystore
-        STORE_PASSWORD: android
-        KEY_PASSWORD: android
+        STORE_PASSWORD: ${{ secrets.COACH_STORE_PASSWORD }}
+        KEY_PASSWORD: ${{ secrets.COACH_KEY_PASSWORD }}
       run: |
         rm -rf app/build/outputs/apk/ || true
         # Build the production APK first. Packaging the release APK and the
