@@ -394,25 +394,27 @@ internal fun ComprehensiveFeedbackCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        if (primaryRole.isNotBlank()) {
-                            val roleText = buildString {
-                                append(tr("Rol Principal:"))
-                                append(" ")
-                                append(tr(primaryRoleLabel))
+                        if (primaryRole.isNotBlank() || secondaryRole.isNotBlank()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                if (primaryRole.isNotBlank()) {
+                                    Text(
+                                        text = com.example.util.tr("${tr("Rol Principal:")} ${tr(primaryRoleLabel)}"),
+                                        color = TextMuted,
+                                        fontSize = 9.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                                 if (secondaryRole.isNotBlank()) {
-                                    append(" • ")
-                                    append(tr("Rol Secundario:"))
-                                    append(" ")
-                                    append(tr(secondaryRoleLabel))
+                                    Text(
+                                        text = com.example.util.tr("${tr("Rol Secundario:")} ${tr(secondaryRoleLabel)}"),
+                                        color = TextMuted,
+                                        fontSize = 9.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
-                            Text(
-                                text = com.example.util.tr(roleText),
-                                color = TextMuted,
-                                fontSize = 9.5.sp,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
                         }
                     }
                     if (reporter != null && onManageUser != null) {
@@ -636,50 +638,27 @@ internal fun ComprehensiveFeedbackCard(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     if (isBugOrSupport) {
-                        // Opciones de Reportes / Soporte: Pendiente | Leído | Solucionado
+                        // El estado pasa a Leído automáticamente cuando responde el staff.
+                        // No se permite devolver manualmente un ticket procesado a Pendiente.
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            StatusActionButton(
-                                label = tr("Pendiente"),
-                                icon = Icons.Default.HourglassEmpty,
-                                isSelected = currentStatus == FeedbackRepository.STATUS_PENDING,
-                                activeColor = Color(0xFFFFB300),
-                                modifier = Modifier.weight(1f),
-                                onClick = { onSelectStatus(FeedbackRepository.STATUS_PENDING) }
-                            )
-                            StatusActionButton(
-                                label = tr("Leído"),
-                                icon = Icons.Default.Visibility,
-                                isSelected = currentStatus == FeedbackRepository.STATUS_READ,
-                                activeColor = HextechCyan,
-                                modifier = Modifier.weight(1f),
-                                onClick = { onSelectStatus(FeedbackRepository.STATUS_READ) }
-                            )
                             StatusActionButton(
                                 label = com.example.util.localizedString(com.example.R.string.support_close_conversation),
                                 icon = Icons.Default.CheckCircle,
                                 isSelected = currentStatus == FeedbackRepository.STATUS_SOLVED || currentStatus == FeedbackRepository.STATUS_COMPLETED,
                                 activeColor = HextechGreen,
-                                modifier = Modifier.weight(1.1f),
+                                modifier = Modifier.fillMaxWidth(),
                                 onClick = { onSelectStatus(FeedbackRepository.STATUS_SOLVED) }
                             )
                         }
                     } else {
-                        // Opciones de Sugerencias / Builds: Pendiente | Aceptada | Rechazada
+                        // Sugerencias / Builds: el estado solo avanza a una decisión final.
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            StatusActionButton(
-                                label = tr("Pendiente"),
-                                icon = Icons.Default.HourglassEmpty,
-                                isSelected = currentStatus == FeedbackRepository.STATUS_PENDING,
-                                activeColor = Color(0xFFFFB300),
-                                modifier = Modifier.weight(1f),
-                                onClick = { onSelectStatus(FeedbackRepository.STATUS_PENDING) }
-                            )
                             StatusActionButton(
                                 label = tr("Aceptada"),
                                 icon = Icons.Default.Check,
@@ -932,8 +911,8 @@ internal fun ComprehensiveFeedbackCard(
             text = com.example.data.SupportLanguageDetector.flag(report.language),
             fontSize = 15.sp,
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 8.dp, bottom = 8.dp)
+                .align(Alignment.TopEnd)
+                .padding(end = 8.dp, top = 8.dp)
                 .background(HextechDarkBg.copy(alpha = 0.88f), RoundedCornerShape(6.dp))
                 .padding(horizontal = 4.dp, vertical = 2.dp)
                 .testTag("support_language_flag_${report.language}")

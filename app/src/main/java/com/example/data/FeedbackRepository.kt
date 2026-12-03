@@ -187,21 +187,21 @@ object FeedbackRepository {
     /**
      * Guarda el estado de un reporte/sugerencia de forma persistente.
      */
-    fun setFeedbackStatus(
+    private fun persistFeedbackStatus(
         context: Context,
         report: FeedbackReport,
         newStatus: String
     ) {
+        val normalizedStatus = SupportTicketPresentation.status(newStatus)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val editor = prefs.edit()
         val id = report.id
         val compositeKey = if (report.createdAt != null) "${report.title}_${report.createdAt}" else null
 
-        if (!id.isNullOrBlank()) editor.putString(PREF_STATUS_PREFIX + id, newStatus)
-        if (!compositeKey.isNullOrBlank()) editor.putString(PREF_STATUS_PREFIX + compositeKey, newStatus)
+        if (!id.isNullOrBlank()) editor.putString(PREF_STATUS_PREFIX + id, normalizedStatus)
+        if (!compositeKey.isNullOrBlank()) editor.putString(PREF_STATUS_PREFIX + compositeKey, normalizedStatus)
 
-        // Sincronizar también con legacy completedIds
-        val isDone = newStatus == STATUS_SOLVED || newStatus == STATUS_ACCEPTED || newStatus == STATUS_COMPLETED
+        val isDone = normalizedStatus == STATUS_SOLVED || normalizedStatus == STATUS_ACCEPTED || normalizedStatus == STATUS_COMPLETED
         val currentSet = prefs.getStringSet(KEY_COMPLETED_IDS, emptySet())?.toMutableSet() ?: mutableSetOf()
         if (isDone) {
             if (!id.isNullOrBlank()) currentSet.add(id)
@@ -210,8 +210,17 @@ object FeedbackRepository {
             if (!id.isNullOrBlank()) currentSet.remove(id)
             if (!compositeKey.isNullOrBlank()) currentSet.remove(compositeKey)
         }
-        editor.putStringSet(KEY_COMPLETED_IDS, currentSet)
-        editor.apply()
+        editor.putStringSet(KEY_COMPLETED_IDS, currentSet).apply()
+    }
+
+    fun setFeedbackStatus(
+        context: Context,
+        report: FeedbackReport,
+        newStatus: String
+    ) {
+        if (!SupportConversationPolicy.canStaffChangeStatus(getReportStatus(context, report), newStatus)) return
+        val id = report.id
+        persistFeedbackStatus(context, report, newStatus)
 
         // Sincronizar en la nube en segundo plano si hay un ID disponible
         if (!id.isNullOrBlank()) {
@@ -219,6 +228,28 @@ object FeedbackRepository {
                 updateFeedbackStatusInCloud(id, newStatus)
             }
         }
+    }
+
+    /** Updates the canonical status first; the UI changes only after the shared write succeeds. */
+    suspend fun setFeedbackStatusAndSync(
+        context: Context,
+        report: FeedbackReport,
+        newStatus: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val requestedStatus = SupportTicketPresentation.status(newStatus)
+        val currentStatus = getReportStatus(context, report)
+        if (!SupportConversationPolicy.canStaffChangeStatus(currentStatus, requestedStatus)) {
+            return@withContext Result.failure(IllegalStateException("Un mensaje procesado no puede volver a pendiente"))
+        }
+        val id = report.id
+        if (id.isNullOrBlank()) {
+            persistFeedbackStatus(context, report, requestedStatus)
+            return@withContext Result.success(Unit)
+        }
+        val cloudResult = updateFeedbackStatusInCloud(id, requestedStatus)
+        if (cloudResult.isFailure) return@withContext cloudResult
+        persistFeedbackStatus(context, report, requestedStatus)
+        Result.success(Unit)
     }
 
     /**
