@@ -60,5 +60,6 @@
   "Escribe aquí la respuesta para el usuario…": "Escreva aqui a resposta para o usuário…",
   "¿Quieres enviar esta respuesta al usuario?": "Deseja enviar esta resposta ao usuário?",
   "Respuesta enviada": "Resposta enviada",
-  "No se pudo enviar la respuesta": "Não foi possível enviar a resposta"
+  "No se pudo enviar la respuesta": "Não foi possível enviar a resposta",
+  "Un mensaje procesado no puede volver a pendiente": "Uma mensagem processada não pode voltar para pendente"
 }

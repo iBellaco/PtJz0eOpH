@@ -55,6 +55,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.FeedbackRepository
 import com.example.data.SupportConversationPolicy
+import com.example.data.SupportTicketPresentation
 import com.example.model.RolePanel
 import com.example.model.RolePanelAccess
 import com.example.ui.theme.HextechCardBorder
@@ -212,8 +213,27 @@ fun ModeratorSupportDialog(onDismiss: () -> Unit) {
                             report = report,
                             currentStatus = statusMap[reportKey] ?: FeedbackRepository.STATUS_PENDING,
                             onSelectStatus = { newStatus ->
-                                statusMap = statusMap + (reportKey to newStatus)
-                                FeedbackRepository.setFeedbackStatus(context, report, newStatus)
+                                val previousStatus = statusMap[reportKey] ?: FeedbackRepository.STATUS_PENDING
+                                if (!SupportConversationPolicy.canStaffChangeStatus(previousStatus, newStatus)) {
+                                    Toast.makeText(
+                                        context,
+                                        com.example.util.appTr("Un mensaje procesado no puede volver a pendiente"),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    scope.launch {
+                                        val result = FeedbackRepository.setFeedbackStatusAndSync(context, report, newStatus)
+                                        if (result.isSuccess) {
+                                            statusMap = statusMap + (reportKey to SupportTicketPresentation.status(newStatus))
+                                        } else {
+                                            Toast.makeText(
+                                                context,
+                                                com.example.util.appTr("No se pudo sincronizar el estado"),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                }
                             },
                             onReply = if (SupportConversationPolicy.isClosed(statusMap[reportKey].orEmpty())) null else ({ selectedReport = report }),
                             onReviewVerification = null,
