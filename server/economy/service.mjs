@@ -1,12 +1,105 @@
+import {createHash} from 'node:crypto';
 import {FieldValue} from 'firebase-admin/firestore';
 import {getAuth} from 'firebase-admin/auth';
-import {allowedAccount, balance, cashRedemption, deadline, ensure, fingerprint, hasSponsorRole, integer, premiumPurchase, sponsorPrice, validateInput, DAY} from './policy.mjs';
+import {allowedAccount, balance, cashRedemption, deadline, ensure, essenceProduct, fingerprint, hasSponsorRole, integer, premiumPurchase, sponsorPrice, validateInput, DAY} from './policy.mjs';
+import {consumeEssencePurchase, verifyEssencePurchase} from './google-play.mjs';
 
 const serverTime = () => FieldValue.serverTimestamp();
 const adminActions = new Set(['REDEEM', 'RESOLVE', 'SPONSOR_RESOLVE', 'ADJUST', 'PREMIUM_GRANT', 'PREMIUM_REMOVE', 'ROLE', 'CLEANUP']);
 const receipt = (id, now, source, planName, amount, status = 'Completado', days = 0) => ({id, timestamp: now, durationMillis: days * DAY, source, planName, amount, status});
 function visible(account, uid) {
   return {uid, role: account.role ?? 'free', secondaryRole: account.secondaryRole ?? '', blueEssence: balance(account, 'BLUE'), orangeEssence: balance(account, 'ORANGE'), premiumUntil: deadline(account.premiumUntil), subscriptionPlan: account.subscriptionPlan ?? ''};
+}
+function purchaseTokenHash(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+async function executeEssencePurchase(db, auth, input, now, digest) {
+  const product = essenceProduct(input.productId);
+  const uid = auth.uid;
+  const packageName = input.packageName;
+  const tokenHash = purchaseTokenHash(input.purchaseToken);
+  const purchaseRef = db.doc(`google_play_purchases/${tokenHash}`);
+  let purchase;
+  try {
+    purchase = await verifyEssencePurchase({packageName, productId: input.productId, purchaseToken: input.purchaseToken});
+  } catch (error) {
+    // A repeated callback can arrive after Google has already consumed the
+    // token. The idempotency record is the trusted source in that case.
+    const stored = await purchaseRef.get();
+    if (!stored.exists || stored.get('userId') !== uid) throw error;
+    const profileSnapshot = await db.doc(`users/${uid}`).get();
+    const deletionSnapshot = await db.doc(`account_deletions/${uid}`).get();
+    const account = profileSnapshot.data();
+    allowedAccount(account, deletionSnapshot.data());
+    return {ok: true, account: visible(account, uid), replay: true, verificationPending: true};
+  }
+  ensure(purchase.productId === undefined || purchase.productId === input.productId,
+    'failed-precondition', 'La compra no corresponde al producto solicitado');
+  ensure(Number(purchase.purchaseState) === 0, 'failed-precondition', 'La compra de Google Play no está completada');
+  if (Number(purchase.consumptionState) === 1) {
+    const stored = await purchaseRef.get();
+    if (stored.exists && stored.get('userId') === uid) {
+      const profileSnapshot = await db.doc(`users/${uid}`).get();
+      const deletionSnapshot = await db.doc(`account_deletions/${uid}`).get();
+      const account = profileSnapshot.data();
+      allowedAccount(account, deletionSnapshot.data());
+      return {ok: true, account: visible(account, uid), replay: true};
+    }
+    ensure(false, 'already-exists', 'La compra de Google Play ya fue consumida');
+  }
+
+  const operationRef = db.doc(`users/${uid}/economy_operations/${input.id}`);
+  const historyRef = db.doc(`users/${uid}/subscription_history/${input.id}`);
+  const settlement = await db.runTransaction(async tx => {
+    const profile = db.doc(`users/${uid}`);
+    const accountDoc = await tx.get(profile);
+    const deletionDoc = await tx.get(db.doc(`account_deletions/${uid}`));
+    const existingPurchase = await tx.get(purchaseRef);
+    const previous = await tx.get(operationRef);
+    const account = accountDoc.data();
+    allowedAccount(account, deletionDoc.data());
+    if (previous.exists) {
+      ensure(previous.get('fingerprint') === digest && previous.get('actorUid') === auth.uid,
+        'already-exists', 'El identificador ya pertenece a otra operación');
+      return {ok: true, account: visible(account, uid), replay: true, shouldConsume: false};
+    }
+    if (existingPurchase.exists) {
+      ensure(existingPurchase.get('userId') === uid, 'already-exists', 'La compra ya pertenece a otra cuenta');
+      return {
+        ok: true,
+        account: visible(account, uid),
+        replay: true,
+        shouldConsume: existingPurchase.get('status') !== 'CONSUMED'
+      };
+    }
+    const field = product.currency === 'BLUE' ? 'blueEssence' : 'orangeEssence';
+    const abbreviation = product.currency === 'BLUE' ? 'EA' : 'EN';
+    const amount = integer(balance(account, product.currency) + product.amount);
+    const record = receipt(input.id, now, 'GOOGLE_PLAY_ESSENCE', `Compra de ${product.label}`, `+${product.amount} ${abbreviation}`);
+    const metadata = {
+      kind: 'GOOGLE_PLAY_ESSENCE', productId: input.productId, currency: product.currency,
+      amount: product.amount, orderId: purchase.orderId ?? '', purchaseTokenHash: tokenHash
+    };
+    tx.update(profile, {[field]: amount, lastEconomyOperation: input.id});
+    tx.create(operationRef, {id: input.id, userId: uid, actorUid: auth.uid, action: input.action,
+      fingerprint: digest, timestamp: now, createdAt: serverTime(), receipt: record, ...metadata});
+    tx.create(historyRef, record);
+    tx.create(purchaseRef, {purchaseTokenHash: tokenHash, productId: input.productId, packageName,
+      userId: uid, operationId: input.id, orderId: purchase.orderId ?? '', currency: product.currency,
+      amount: product.amount, status: 'GRANTED_PENDING_CONSUME', createdAt: serverTime(), timestamp: now});
+    return {ok: true, account: visible({...account, [field]: amount}, uid), replay: false, shouldConsume: true};
+  });
+  if (settlement.shouldConsume) {
+    try {
+      await consumeEssencePurchase({packageName, productId: input.productId, purchaseToken: input.purchaseToken});
+      await purchaseRef.set({status: 'CONSUMED', consumedAt: serverTime()}, {merge: true});
+    } catch (error) {
+      console.error('Google Play essence consume pending:', error.code ?? error.message ?? 'unknown');
+      await purchaseRef.set({status: 'CONSUME_PENDING', consumeError: String(error.message ?? 'unknown'), lastConsumeAttemptAt: serverTime()}, {merge: true});
+    }
+  }
+  const {shouldConsume, ...result} = settlement;
+  return result;
 }
 function publicSponsorNotice(id, data) {
   const allowed = ['title', 'content', 'videoUrl', 'videoUrlEs', 'videoUrlPt', 'expandedImageUrl', 'expandedImageUrlEs', 'expandedImageUrlPt', 'externalUrl', 'titleColor', 'contentColor',
@@ -66,6 +159,7 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
     const batch = db.batch(); for (const doc of expired) batch.delete(doc.ref); if (expired.length) await batch.commit();
     return {ok: true, count: expired.length};
   }
+  if (input.action === 'PURCHASE_ESSENCE') return executeEssencePurchase(db, auth, input, now, digest);
   return db.runTransaction(async tx => {
     const operatorDoc = await tx.get(operator), operatorDeletion = await tx.get(db.doc(`account_deletions/${auth.uid}`));
     allowedAccount(operatorDoc.data(), operatorDeletion.data());
