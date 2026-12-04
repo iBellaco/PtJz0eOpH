@@ -36,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.data.DraftBuildPolicy
 import com.example.data.WildRiftItemsData
@@ -82,8 +81,8 @@ private data class DraftBuildChoiceContext(
 
 /**
  * The only build shown in the draft belongs to the player's confirmed champion.
- * It opens in a dedicated window so the player can inspect visual catalog assets
- * without expanding a wall of text in the live draft surface.
+ * It expands inside the current Compose window so the floating service does not
+ * create an Activity-backed dialog window when the player opens the build.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -190,13 +189,12 @@ private fun DraftBuildDialog(
     val runeChoices = remember(plan, role, language) { plan.runes.map { runeChoice(it, plan, language) } }
     val spellChoices = remember(plan, role, language) { plan.spells.map { spellChoice(it, role, plan, language) } }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp).testTag("draft_build_dialog"),
-            shape = RoundedCornerShape(18.dp),
-            color = HextechSurface,
-            border = BorderStroke(1.5.dp, HextechGold.copy(alpha = 0.9f))
-        ) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp).testTag("draft_build_dialog"),
+        shape = RoundedCornerShape(18.dp),
+        color = HextechSurface,
+        border = BorderStroke(1.5.dp, HextechGold.copy(alpha = 0.9f))
+    ) {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -271,7 +269,6 @@ private fun DraftBuildDialog(
                     }
                 }
             }
-        }
     }
 
     selectedChoice?.let {
@@ -364,8 +361,7 @@ private fun DraftBuildChoiceDialog(
     language: String,
     onDismiss: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
+    Surface(
             modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp).testTag("draft_build_element_dialog"),
             shape = RoundedCornerShape(16.dp),
             color = HextechSurface,
@@ -422,7 +418,6 @@ private fun DraftBuildChoiceDialog(
                     )
                 }
             }
-        }
     }
 }
 
