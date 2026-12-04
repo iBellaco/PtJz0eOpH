@@ -29,6 +29,7 @@ OVERRIDES = {
  'kindred':['Hoja del rey arruinado','Verdugo de Krakens','El final'],
  'amumu':['Tormento de Liandry','Égida de fuego solar','Coraza dual purpúrea'],
  'malphite':['Guantelete de hielo','Égida de fuego solar','Coraza dual purpúrea'],
+ 'reksai':['Fuerza de trinidad','Cuchilla negra','Baile de la muerte'],
 }
 
 def read(path): return json.loads(path.read_text())
@@ -48,7 +49,7 @@ def main(check=False):
     builds=read(ASSETS/'champions_creator_builds.json')
     paths=[RAW/f'champions_part{i}.json' for i in (1,2)]
     parts=[read(p) for p in paths]; champions={c['id']:c for part in parts for c in part}
-    assert len(champions)==143 and len(builds)==302
+    assert len(champions)==144 and len(builds)==304
     assert set(PROFILES)==set(champions), 'Every champion needs an authored coaching profile'
     translations=read(ASSETS/'translations_pt.json')
     phrases=read(ASSETS/'build_catalog_translations_pt.json')
@@ -148,7 +149,7 @@ def main(check=False):
     output(ASSETS/'champions_creator_builds.json',builds,check)
     output(ASSETS/'translations_pt.json',translations,check)
     for path,part in zip(paths,parts): output(path,part,check)
-    print('BUILD_REFRESH: 143 champions, 302 lane builds; catalog-backed effects and bilingual champion-specific advice')
+    print('BUILD_REFRESH: 144 champions, 304 lane builds; catalog-backed effects and bilingual champion-specific advice')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');main(parser.parse_args().check)
