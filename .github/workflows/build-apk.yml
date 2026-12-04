@@ -82,6 +82,11 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: python3 .github/scripts/find-validated-apk.py
+    - name: Require a validated artifact on main
+      if: github.ref == 'refs/heads/main' && steps.validated.outputs.run_id == ''
+      run: |
+        echo 'No se encontró un APK validado con el mismo contenido. main solo entrega artefactos; la validación debe completarse en coach-validacion.'
+        exit 1
     - name: Check access to the persistent signing identity
       if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/coach-validacion'
       env:
@@ -755,7 +760,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   build-and-release:
-    if: always() && inputs.target_portuguese_run == ''
+    if: always() && inputs.target_portuguese_run == '' && (github.ref != 'refs/heads/main' || needs.find-validated-apk.result == 'success')
     needs:
     - find-validated-apk
     - security-auth-tests
