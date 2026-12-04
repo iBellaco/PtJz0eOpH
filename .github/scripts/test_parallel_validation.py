@@ -155,9 +155,13 @@ class ParallelValidationTest(unittest.TestCase):
                         spanish_script.index('verify-account-deletion-device.py'))
 
     def test_release_summary_and_cleanup_wait_for_both_jobs(self):
+        expected_if = {
+            'build-and-release': "always() && inputs.target_portuguese_run == '' && (github.ref != 'refs/heads/main' || needs.find-validated-apk.result == 'success')",
+            'workflow-report': "always() && inputs.target_portuguese_run == ''",
+        }
         for job in ['build-and-release', 'workflow-report']:
             self.assertTrue({'core-tests', 'rendered-audit'}.issubset(self.jobs[job]['needs']))
-            self.assertEqual("always() && inputs.target_portuguese_run == ''", self.jobs[job]['if'])
+            self.assertEqual(expected_if[job], self.jobs[job]['if'])
         env = self.step('build-and-release', 'Require all validations to pass')['env']
         self.assertEqual('${{ needs.core-tests.result }}', env['CORE_RESULT'])
         self.assertEqual('${{ needs.rendered-audit.result }}', env['RENDERED_RESULT'])

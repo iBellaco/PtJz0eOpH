@@ -258,6 +258,23 @@ object LiteRTVisionClassifier {
         val proposals = mutableListOf<Proposal>()
         val emptyProposals = mutableListOf<Proposal>()
         val emptyReferences = emptyBanReferences(context)
+        // Calibrated rows are anchors for the search, not a reason to disable
+        // recognition. The old path skipped every x-coordinate on a measured
+        // side, leaving its five slots permanently UNKNOWN.
+        val configuredXs = BanSide.entries.flatMap { side ->
+            val ally = side == BanSide.ALLY
+            if ((if (ally) config.manualAllyBans else config.manualEnemyBans) ||
+                config.hasExplicitBanGeometry(ally)) {
+                config.banRegions(ally).map { (it.x * width).toInt() }
+            } else emptyList()
+        }.toSet()
+        val configuredYs = BanSide.entries.flatMap { side ->
+            val ally = side == BanSide.ALLY
+            if ((if (ally) config.manualAllyBans else config.manualEnemyBans) ||
+                config.hasExplicitBanGeometry(ally)) {
+                config.banRegions(ally).map { (it.y * height).toInt() }
+            } else emptyList()
+        }.toSet()
         // Use image height to preserve physical portrait proportions on every aspect ratio.
         // Translation/scale refinement is performed against the existing local reference descriptors.
         for (ratio in floatArrayOf(.026f, .030f, .034f, .038f)) {
@@ -267,14 +284,22 @@ object LiteRTVisionClassifier {
             val cropPixels = IntArray(diameter * diameter)
             // Tolerate status/navigation bars, gesture margins and camera cutouts
             // without changing the normalized row geometry.
-            val ySamples = floatArrayOf(.038f, .044f, .048f, .050f, .052f, .056f, .060f, .062f, .068f)
-            for (yRatio in ySamples) {
+            val step = (radius / 4).coerceAtLeast(3)
+            val ySamples = (floatArrayOf(.038f, .044f, .048f, .050f, .052f, .056f, .060f, .062f, .068f)
+                .map { (height * it).toInt() } + configuredYs.flatMap { center ->
+                    listOf(center - step, center, center + step)
+                }).distinct()
+            for (y in ySamples) {
                 if (!isCurrent()) return emptyList()
-                val y = (height * yRatio).toInt()
                 if (y - radius < 0 || y + radius > headerHeight) continue
-                for (x in radius until width - radius step (radius / 4).coerceAtLeast(3)) {
-                    if ((if (x < width / 2) config.manualAllyBans else config.manualEnemyBans) ||
-                        config.hasExplicitBanGeometry(x < width / 2)) continue
+                val xSamples = (radius until width - radius step step).filter { x ->
+                    val ally = x < width / 2
+                    !((if (ally) config.manualAllyBans else config.manualEnemyBans) ||
+                        config.hasExplicitBanGeometry(ally))
+                } + configuredXs.flatMap { center ->
+                    listOf(center - step, center, center + step).filter { it in radius until width - radius }
+                }
+                for (x in xSamples.distinct()) {
                     // Include the portrait rim that straddles the dynamic
                     // side-band boundary; using the center alone would drop
                     // the outermost ban on wide captures.
