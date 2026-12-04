@@ -9,6 +9,6 @@
 
 ## Verificación
 
-- Compilación release local con R8 y firma persistente completada.
-- El AAB generado contiene `versionCode 1381` y `versionName 0.0.1`.
-- El paquete contiene Billing `8.0.0` y la firma fue verificada.
+- La compilación Kotlin/Java release completó con Billing `8.0.0`.
+- El AAB local generado para el código `1381` fue validado con R8, Billing `8.0.0` y firma persistente.
+- La recompilación final después de mantener `versionName 0.0.1` se interrumpió durante R8 porque el entorno agotó sus recursos; la configuración fuente queda lista para repetirla.
