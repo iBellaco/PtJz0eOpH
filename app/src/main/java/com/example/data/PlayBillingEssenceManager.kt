@@ -138,7 +138,7 @@ object PlayBillingEssenceManager {
             client.queryProductDetailsAsync(
                 QueryProductDetailsParams.newBuilder().setProductList(products).build()
             ) { result, details ->
-                productDetails = details.associateBy { it.productId }
+                productDetails = details.productDetailsList.associateBy { it.productId }
                 if (continuation.isActive) continuation.resume(result)
             }
             continuation.invokeOnCancellation { }
