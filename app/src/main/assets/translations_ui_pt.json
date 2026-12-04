@@ -737,5 +737,9 @@
   "Eliminar cuenta": "Excluir conta",
   "Planes": "Planos",
   "Cerrar sesión": "Sair",
-  "Esta sección está temporalmente desactivada": "Esta seção está temporariamente desativada"
+  "Esta sección está temporalmente desactivada": "Esta seção está temporariamente desativada",
+  "Compra única verificada por Google Play. Las esencias se acreditan después de validar el pago.": "Compra única verificada pelo Google Play. As essências são creditadas após a validação do pagamento.",
+  "¡Compra confirmada! Se añadieron {0}.": "Compra confirmada! Foram adicionados {0}.",
+  "No se pudo completar la compra.": "Não foi possível concluir a compra.",
+  "Comprar en Google Play": "Comprar no Google Play"
 }

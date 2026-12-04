@@ -36,12 +36,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
-import com.example.ui.theme.DangerRed
+import com.example.data.EssenceProduct
+import com.example.data.EssenceProductCatalog
+import com.example.data.PlayBillingEssenceManager
 import com.example.ui.theme.HextechCyan
 import com.example.ui.theme.HextechGold
 import com.example.util.SubscriptionManager
 import kotlinx.coroutines.launch
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun BuyEssenceDialog(
     isAdmin: Boolean,
@@ -57,33 +60,11 @@ fun BuyEssenceDialog(
     val blueEssenceBalance by SubscriptionManager.blueEssence.collectAsState()
     val orangeEssenceBalance by SubscriptionManager.orangeEssence.collectAsState()
 
-    val bluePacks = listOf(
-        Triple("10 EA", 10L, "$1.00 USD"),
-        Triple("20 EA", 20L, "$2.00 USD"),
-        Triple("30 EA", 30L, "$3.00 USD"),
-        Triple("40 EA", 40L, "$4.00 USD"),
-        Triple("50 EA", 50L, "$5.00 USD"),
-        Triple("60 EA", 60L, "$6.00 USD"),
-        Triple("70 EA", 70L, "$7.00 USD"),
-        Triple("80 EA", 80L, "$8.00 USD"),
-        Triple("90 EA", 90L, "$9.00 USD"),
-        Triple("100 EA", 100L, "$10.00 USD"),
-        Triple("250 EA", 250L, "$25.00 USD"),
-        Triple("500 EA", 500L, "$50.00 USD"),
-        Triple("1,000 EA", 1000L, "$100.00 USD")
-    )
-
-    // Esencia Naranja: 1$ por 1 esencia
-    val orangePacks = listOf(
-        Triple("1 EN", 1L, "$1.00 USD"),
-        Triple("5 EN", 5L, "$5.00 USD"),
-        Triple("10 EN", 10L, "$10.00 USD"),
-        Triple("25 EN", 25L, "$25.00 USD"),
-        Triple("50 EN", 50L, "$50.00 USD"),
-        Triple("100 EN", 100L, "$100.00 USD")
-    )
-
-    val currentPacks = if (selectedCurrency == "BLUE") bluePacks else orangePacks
+    val currentPacks: List<EssenceProduct> = if (selectedCurrency == "BLUE") {
+        EssenceProductCatalog.blue
+    } else {
+        EssenceProductCatalog.orange
+    }
     val isOrange = selectedCurrency == "ORANGE"
     val accentColor = if (isOrange) HextechGold else HextechCyan
     val currentIconRes = if (isOrange) R.drawable.ic_orange_essence else R.drawable.ic_blue_essence
@@ -219,51 +200,21 @@ fun BuyEssenceDialog(
 
                 Divider(color = Color(0xFF1E293B), modifier = Modifier.padding(vertical = 10.dp))
 
-                // Estado de mantenimiento para no administradores
-                if (!isAdmin) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
-                        color = DangerRed.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, DangerRed.copy(alpha = 0.5f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = DangerRed,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = com.example.util.tr("En mantenimiento: Las compras de $currentCurrencyName están temporalmente deshabilitadas por mantenimiento técnico."),
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                } else {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
-                        color = accentColor.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f))
-                    ) {
-                        Text(
-                            text = com.example.util.tr(if (isOrange) "👑 Modo Administrador: Recarga de Esencia Naranja ($1 USD = 1 EN)" else "👑 Modo Administrador: Recarga de Esencia Azul sin restricciones."),
-                            color = accentColor,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = accentColor.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
+                ) {
+                    Text(
+                        text = com.example.util.tr("Compra única verificada por Google Play. Las esencias se acreditan después de validar el pago."),
+                        color = accentColor,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
                 }
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Selección de paquetes scrollable
                 LazyColumn(
@@ -300,14 +251,14 @@ fun BuyEssenceDialog(
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Text(
-                                        text = com.example.util.tr(pack.first),
+                                        text = com.example.util.tr(pack.label),
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 14.sp
                                     )
                                 }
                                 Text(
-                                    text = com.example.util.tr(pack.third),
+                                    text = com.example.util.tr(pack.displayPrice),
                                     color = accentColor,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp
@@ -322,41 +273,39 @@ fun BuyEssenceDialog(
                 // Botón de Comprar
                 HextechAnimatedButton(
                     onClick = {
-                        if (isAdmin) {
-                            isPurchasing = true
-                            scope.launch {
-                                val pack = currentPacks[selectedPackIndex.coerceIn(0, currentPacks.lastIndex)]
-                                runCatching {
-                                    if (isOrange) SubscriptionManager.addOrangeEssence(pack.second)
-                                    else SubscriptionManager.addBlueEssence(pack.second)
-                                }.onSuccess {
-                                    Toast.makeText(context, com.example.util.appTr("¡Recarga de ${pack.first} aplicada exitosamente!"), Toast.LENGTH_LONG).show()
+                        isPurchasing = true
+                        scope.launch {
+                            val pack = currentPacks[selectedPackIndex.coerceIn(0, currentPacks.lastIndex)]
+                            PlayBillingEssenceManager.purchase(context, pack.productId)
+                                .onSuccess {
+                                    Toast.makeText(context, com.example.util.appTr("¡Compra confirmada! Se añadieron ${pack.label}."), Toast.LENGTH_LONG).show()
                                     onDismiss()
-                                }.onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
-                                isPurchasing = false
-
-                            }
+                                }
+                                .onFailure {
+                                    Toast.makeText(context, it.message ?: com.example.util.appTr("No se pudo completar la compra."), Toast.LENGTH_LONG).show()
+                                }
+                            isPurchasing = false
                         }
                     },
-                    enabled = isAdmin && !isPurchasing,
+                    enabled = !isPurchasing,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(10.dp),
-                    backgroundColor = if (isAdmin) accentColor else Color(0xFF334155),
-                    borderColor = if (isAdmin) HextechGold else Color.Transparent,
-                    glowColor = if (isAdmin) accentColor else Color.Transparent,
-                    enableShimmer = isAdmin && !isPurchasing,
-                    enablePulse = isAdmin && !isPurchasing
+                    backgroundColor = accentColor,
+                    borderColor = HextechGold,
+                    glowColor = accentColor,
+                    enableShimmer = !isPurchasing,
+                    enablePulse = !isPurchasing
                 ) {
                     if (isPurchasing) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White)
                     } else {
-                        Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp), tint = if (isAdmin) Color(0xFF0F172A) else Color.Gray)
+                        Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color(0xFF0F172A))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = com.example.util.tr(if (isAdmin) "Comprar (Sin Restricciones)" else "Comprar (En Mantenimiento)"),
-                            color = if (isAdmin) Color(0xFF0F172A) else Color.Gray,
+                            text = com.example.util.tr("Comprar en Google Play"),
+                            color = Color(0xFF0F172A),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.5.sp
                         )
