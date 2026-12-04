@@ -1038,6 +1038,16 @@ object AvatarCatalog {
             description = "Renekton es una terrorífica criatura Ascendida movida por la ira y procedente de los desiertos ..."
         ),
         AvatarItem(
+            id = "reksai",
+            name = "Rek'Sai",
+            title = "La Excavadora del Vacío",
+            region = "Shurima",
+            rarity = "Raro",
+            imageUrl = "file:///android_asset/champions/reksai.png",
+            borderHex = "#C8AA6E",
+            description = "Rek'Sai es una criatura despiadada del Vacío que excava túneles bajo Shurima para emboscar y devorar a sus presas."
+        ),
+        AvatarItem(
             id = "rengar",
             name = "Rengar",
             title = "El Acechador Orgulloso",

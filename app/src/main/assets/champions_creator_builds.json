@@ -41726,5 +41726,299 @@
     "ratingSum": 50,
     "voteCount": 10,
     "coachAdvice": "Diagnóstico del error/situación: Sylas · Jungla. Entrar con H3 antes de identificar el control rival deja a Sylas sin ruta de salida ni tiempo para consumir su pasiva.\nDecisión Soberano: Conecta H1 para preparar el intercambio y alterna habilidad con ataque de Arranque de petricita.\nMicro y Macro detalle: Reserva H3 para responder al control y roba con H4 la definitiva que cambie la siguiente pelea. Elige el campamento de salida por el siguiente objetivo y por la ruta que permite ejecutar esta secuencia, no por perseguir al primer rival.\nRegla aplicable: Pasiva entre habilidades; H3 disponible antes de entrar."
+  },
+  {
+    "id": "reksai_jungle_9e5af5e4",
+    "championId": "reksai",
+    "championName": "Rek'Sai",
+    "buildTitle": "Build Jungla • Criterio Coach",
+    "role": "Jungla",
+    "coreItems": [
+      "Fuerza de trinidad",
+      "Cuchilla negra",
+      "Baile de la muerte"
+    ],
+    "situationalItems": [
+      "Calibrador de Sterak",
+      "Ángel de la guarda",
+      "Fauces de Malmortius",
+      "Colmillo de serpiente",
+      "Recuerdos de Lord Dominik",
+      "Malla de espinas",
+      "Fuerza de la naturaleza"
+    ],
+    "runes": "Conquistador, Triunfo, Leyenda: Linaje, Golpe de Gracia, Impacto Repentino",
+    "spells": [
+      "Aplastar",
+      "Destello"
+    ],
+    "coreItemsWithDesc": [
+      {
+        "itemName": "Fuerza de trinidad",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Fuerza de trinidad. Tu secuencia debe dejar espacio para ataques entre habilidades y para moverte después del impacto.\nDecisión Soberano: No gastes varias habilidades seguidas si puedes intercalar un ataque y conservar la salida.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Cuchilla negra",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Cuchilla negra. La armadura rival exige varias aplicaciones de daño físico, no una sola entrada de daño mágico.\nDecisión Soberano: Mantén aplicaciones físicas sobre el mismo objetivo antes de esperar la reducción completa de armadura.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Baile de la muerte",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Baile de la muerte. Necesitas sobrevivir al daño de respuesta hasta conseguir la eliminación que permite continuar.\nDecisión Soberano: Elige un derribo alcanzable y una salida; diferir daño no convierte una entrada aislada en segura.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "situationalItemsWithDesc": [
+      {
+        "itemName": "Calibrador de Sterak",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Calibrador de Sterak. La ráfaga rival llega cuando ya estás comprometido en el alcance cuerpo a cuerpo.\nDecisión Soberano: Conserva tu habilidad de respuesta para usarla durante la protección; no vuelvas a entrar con el escudo agotado.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Ángel de la guarda",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Ángel de la guarda. La entrada puede terminar en muerte, pero solo existe valor si tus aliados pueden cubrir el punto de regreso.\nDecisión Soberano: Comprueba quién protegerá la reaparición antes de entrar; resucitar aislado no abre una segunda rotación.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Fauces de Malmortius",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Fauces de Malmortius. La ráfaga mágica interrumpe tu daño físico antes de completar el intercambio.\nDecisión Soberano: Aprovecha la protección para cerrar tu secuencia o retirarte; no para volver a recibir toda la rotación mágica.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Colmillo de serpiente",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Colmillo de serpiente. Los escudos visibles absorben tu ventana de daño contra el objetivo prioritario.\nDecisión Soberano: Aplica daño durante el escudo que necesitas reducir; no adelantes esta compra por un escudo que no decide la pelea.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Recuerdos de Lord Dominik",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Recuerdos de Lord Dominik. La vida adicional y la armadura de los objetivos alcanzables están absorbiendo tus ataques.\nDecisión Soberano: Elige penetración por el rival que realmente bloquea tu daño; no por un tanque al que nunca necesitas golpear.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Malla de espinas",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Malla de espinas. La tarea de esta compra es responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nDecisión Soberano: Responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Fuerza de la naturaleza",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Fuerza de la naturaleza. La tarea de esta compra es sostener la entrada contra aplicaciones mágicas repetidas y salir cuando termine tu recurso defensivo.\nDecisión Soberano: Sostener la entrada contra aplicaciones mágicas repetidas y salir cuando termine tu recurso defensivo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "coreRunes": [
+      {
+        "runeName": "Conquistador",
+        "iconUrl": "file:///android_asset/runes/conqueror.png",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Conquistador. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Mantén la cadena de ataques y habilidades sobre una pelea sostenible; retirarte después de un golpe no aprovecha el combate largo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Triunfo",
+        "iconUrl": "file:///android_asset/runes/triumph.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Triunfo. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Busca un primer derribo alcanzable y usa la recuperación para reposicionar antes de perseguir el segundo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Leyenda: Linaje",
+        "iconUrl": "file:///android_asset/runes/legend_bloodline.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Leyenda: Linaje. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Recupera vida con ataques seguros entre disputas; no confíes en el robo de vida durante control enemigo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Golpe de Gracia",
+        "iconUrl": "file:///android_asset/runes/coup_de_grace.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Golpe de Gracia. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Concentra el cierre sobre el blanco debilitado alcanzable; no cruces la primera línea por un remate inseguro.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Impacto Repentino",
+        "iconUrl": "file:///android_asset/runes/sudden_impact.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Impacto Repentino. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Aplica el daño después del desplazamiento o de salir del sigilo; solo usa esta elección si tu campeón activa esa condición de forma habitual.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "situationalRunes": [],
+    "coreSpells": [
+      {
+        "spellName": "Aplastar",
+        "iconUrl": "file:///android_asset/spells/smite.webp",
+        "description": ""
+      },
+      {
+        "spellName": "Destello",
+        "iconUrl": "file:///android_asset/spells/flash.webp",
+        "description": ""
+      }
+    ],
+    "situationalSpells": [
+      {
+        "spellName": "Fantasmal",
+        "iconUrl": "file:///android_asset/spells/ghost.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Fantasmal. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Actívalo antes del recorrido de persecución o retirada y usa tu control para que el rival no corte la cadena.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "spellName": "Limpiar",
+        "iconUrl": "file:///android_asset/spells/cleanse.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Limpiar. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Responde al control que realmente niega tu salida; confirma que el efecto observado sea eliminable antes de confiar en este hechizo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "bootsT2Item": {
+      "itemName": "Grebas codiciosas",
+      "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Grebas codiciosas. La tarea de esta compra es recuperar vida con daño seguro de ataques y habilidades antes de volver a disputar el alcance del rival.\nDecisión Soberano: Recuperar vida con daño seguro de ataques y habilidades antes de volver a disputar el alcance del rival.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+    },
+    "bootsT3Item": {
+      "itemName": "Botas inmortales",
+      "description": "Diagnóstico del error/situación: Rek'Sai · Jungla · Botas inmortales. La tarea de esta compra es sostener tu presencia cerca del objetivo sin entregar la salida por perseguir un impacto adicional.\nDecisión Soberano: Sostener tu presencia cerca del objetivo sin entregar la salida por perseguir un impacto adicional.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+    },
+    "situationalBootsT2Item": {
+      "itemName": "Botas de mercurio",
+      "description": "Contra daño mágico y controles de masas que te impiden mantenerte en la primera línea."
+    },
+    "situationalBootsT3Item": {
+      "itemName": "Trituradoras encadenadas",
+      "description": "Contra daño mágico y controles de masas que te impiden mantenerte en la primera línea."
+    },
+    "creatorName": "Coach (Criterio Táctico)",
+    "creatorIsAdmin": false,
+    "ratingSum": 0.0,
+    "voteCount": 0,
+    "coachAdvice": "Diagnóstico del error/situación: Rek'Sai · Jungla. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Furia revisada antes de emerger.\nMicro y Macro detalle: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar. Elige el campamento de salida por el siguiente objetivo y por la ruta que permite ejecutar esta secuencia, no por perseguir al primer rival.\nRegla aplicable: Furia revisada; H2 detecta, H3 emerge y H4 remata al marcado.",
+    "creatorUserId": "",
+    "creatorAvatarId": null,
+    "creatorRankBorder": "NONE",
+    "timestamp": 0
+  },
+  {
+    "id": "reksai_top_9e5af5e4",
+    "championId": "reksai",
+    "championName": "Rek'Sai",
+    "buildTitle": "Build Línea de Barón (Flex) • Criterio Coach",
+    "role": "Línea de Barón (Flex)",
+    "coreItems": [
+      "Fuerza de trinidad",
+      "Cuchilla negra",
+      "Baile de la muerte"
+    ],
+    "situationalItems": [
+      "Calibrador de Sterak",
+      "Ángel de la guarda",
+      "Fauces de Malmortius",
+      "Colmillo de serpiente",
+      "Recuerdos de Lord Dominik",
+      "Malla de espinas",
+      "Fuerza de la naturaleza"
+    ],
+    "runes": "Conquistador, Triunfo, Leyenda: Velocidad, Último Esfuerzo, Revestimiento de Huesos",
+    "spells": [
+      "Destello",
+      "Prender"
+    ],
+    "coreItemsWithDesc": [
+      {
+        "itemName": "Fuerza de trinidad",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Fuerza de trinidad. Tu secuencia debe dejar espacio para ataques entre habilidades y para moverte después del impacto.\nDecisión Soberano: No gastes varias habilidades seguidas si puedes intercalar un ataque y conservar la salida.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Cuchilla negra",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Cuchilla negra. La armadura rival exige varias aplicaciones de daño físico, no una sola entrada de daño mágico.\nDecisión Soberano: Mantén aplicaciones físicas sobre el mismo objetivo antes de esperar la reducción completa de armadura.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Baile de la muerte",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Baile de la muerte. Necesitas sobrevivir al daño de respuesta hasta conseguir la eliminación que permite continuar.\nDecisión Soberano: Elige un derribo alcanzable y una salida; diferir daño no convierte una entrada aislada en segura.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "situationalItemsWithDesc": [
+      {
+        "itemName": "Calibrador de Sterak",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Calibrador de Sterak. La ráfaga rival llega cuando ya estás comprometido en el alcance cuerpo a cuerpo.\nDecisión Soberano: Conserva tu habilidad de respuesta para usarla durante la protección; no vuelvas a entrar con el escudo agotado.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Ángel de la guarda",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Ángel de la guarda. La entrada puede terminar en muerte, pero solo existe valor si tus aliados pueden cubrir el punto de regreso.\nDecisión Soberano: Comprueba quién protegerá la reaparición antes de entrar; resucitar aislado no abre una segunda rotación.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Fauces de Malmortius",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Fauces de Malmortius. La ráfaga mágica interrumpe tu daño físico antes de completar el intercambio.\nDecisión Soberano: Aprovecha la protección para cerrar tu secuencia o retirarte; no para volver a recibir toda la rotación mágica.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Colmillo de serpiente",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Colmillo de serpiente. Los escudos visibles absorben tu ventana de daño contra el objetivo prioritario.\nDecisión Soberano: Aplica daño durante el escudo que necesitas reducir; no adelantes esta compra por un escudo que no decide la pelea.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Recuerdos de Lord Dominik",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Recuerdos de Lord Dominik. La vida adicional y la armadura de los objetivos alcanzables están absorbiendo tus ataques.\nDecisión Soberano: Elige penetración por el rival que realmente bloquea tu daño; no por un tanque al que nunca necesitas golpear.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Malla de espinas",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Malla de espinas. La tarea de esta compra es responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nDecisión Soberano: Responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "itemName": "Fuerza de la naturaleza",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Fuerza de la naturaleza. La tarea de esta compra es sostener la entrada contra aplicaciones mágicas repetidas y salir cuando termine tu recurso defensivo.\nDecisión Soberano: Sostener la entrada contra aplicaciones mágicas repetidas y salir cuando termine tu recurso defensivo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "coreRunes": [
+      {
+        "runeName": "Conquistador",
+        "iconUrl": "file:///android_asset/runes/conqueror.png",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Conquistador. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Mantén la cadena de ataques y habilidades sobre una pelea sostenible; retirarte después de un golpe no aprovecha el combate largo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Triunfo",
+        "iconUrl": "file:///android_asset/runes/triumph.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Triunfo. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Busca un primer derribo alcanzable y usa la recuperación para reposicionar antes de perseguir el segundo.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Leyenda: Velocidad",
+        "iconUrl": "file:///android_asset/offline_images/first_strike_rune.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Leyenda: Velocidad. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Acumula velocidad de habilidades con súbditos, monstruos y derribos; conserva maná o energía para aprovechar una segunda rotación de H1/H2/H3.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Último Esfuerzo",
+        "iconUrl": "file:///android_asset/runes/last_stand.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Último Esfuerzo. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Continúa con poca vida solo si puedes usar tu herramienta defensiva y cerrar el objetivo antes de su respuesta.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "runeName": "Revestimiento de Huesos",
+        "iconUrl": "file:///android_asset/runes/bone_plating.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Revestimiento de Huesos. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Evita perder la protección a un golpe menor antes de la ráfaga rival; cambia distancia mientras vuelve a estar disponible.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "situationalRunes": [],
+    "coreSpells": [
+      {
+        "spellName": "Destello",
+        "iconUrl": "file:///android_asset/spells/flash.webp",
+        "description": ""
+      },
+      {
+        "spellName": "Prender",
+        "iconUrl": "file:///android_asset/spells/ignite.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Prender. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Sincroniza daño y heridas graves con el intento rival de curarse durante tu ventana de remate.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "situationalSpells": [
+      {
+        "spellName": "Fantasmal",
+        "iconUrl": "file:///android_asset/spells/ghost.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Fantasmal. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Actívalo antes del recorrido de persecución o retirada y usa tu control para que el rival no corte la cadena.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      },
+      {
+        "spellName": "Barrera",
+        "iconUrl": "file:///android_asset/spells/barrier.webp",
+        "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Barrera. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Actívala cuando llegue la ráfaga que no puedes esquivar y aprovecha la protección para terminar tu secuencia o salir.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+      }
+    ],
+    "bootsT2Item": {
+      "itemName": "Grebas codiciosas",
+      "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Grebas codiciosas. La tarea de esta compra es recuperar vida con daño seguro de ataques y habilidades antes de volver a disputar el alcance del rival.\nDecisión Soberano: Recuperar vida con daño seguro de ataques y habilidades antes de volver a disputar el alcance del rival.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+    },
+    "bootsT3Item": {
+      "itemName": "Botas inmortales",
+      "description": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón · Botas inmortales. La tarea de esta compra es sostener tu presencia cerca del objetivo sin entregar la salida por perseguir un impacto adicional.\nDecisión Soberano: Sostener tu presencia cerca del objetivo sin entregar la salida por perseguir un impacto adicional.\nMicro y Macro detalle: Furia revisada antes de emerger.\nRegla aplicable: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar."
+    },
+    "situationalBootsT2Item": {
+      "itemName": "Botas de mercurio",
+      "description": "Contra daño mágico y controles de masas que te impiden mantenerte en la primera línea."
+    },
+    "situationalBootsT3Item": {
+      "itemName": "Trituradoras encadenadas",
+      "description": "Contra daño mágico y controles de masas que te impiden mantenerte en la primera línea."
+    },
+    "creatorName": "Coach (Criterio Táctico)",
+    "creatorIsAdmin": false,
+    "ratingSum": 0.0,
+    "voteCount": 0,
+    "coachAdvice": "Diagnóstico del error/situación: Rek'Sai · Línea de Barón. Entrar sin furia suficiente convierte H3 en un mordisco corto y deja sin curación la siguiente ventana bajo tierra.\nDecisión Soberano: Furia revisada antes de emerger.\nMicro y Macro detalle: Usa H2 para detectar movimiento y reserva H4 para el objetivo marcado que no puede escapar. El intercambio termina antes de perder la ruta a tu torre; prepara la compra con una oleada que alcance la torre rival.\nRegla aplicable: Furia revisada; H2 detecta, H3 emerge y H4 remata al marcado.",
+    "creatorUserId": "",
+    "creatorAvatarId": null,
+    "creatorRankBorder": "NONE",
+    "timestamp": 0
   }
 ]

@@ -270,7 +270,7 @@ class MetaRegionRegressionTest {
     }
 
     @Test fun `tier cards and details match for every published lane in the complete roster`() {
-        assertEquals(143, WildRiftRepository.champions.size)
+        assertEquals(144, WildRiftRepository.champions.size)
         WildRiftRepository.champions.forEach { champion ->
             publishedChampionRoles(champion).forEach { role ->
                 val card = tierDisplayedStats(champion, role)

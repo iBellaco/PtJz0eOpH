@@ -99,7 +99,7 @@ class OfflinePortugueseAuditTest {
             }
         }
         inspect(builds)
-        assertEquals(302, builds.length())
+        assertEquals(304, builds.length())
         assertTrue(descriptions > 3000)
     }
 
