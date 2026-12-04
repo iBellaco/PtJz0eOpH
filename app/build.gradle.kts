@@ -24,8 +24,8 @@ android {
     applicationId = "com.wrcoach"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1378
-    versionName = "0.0.1.1378"
+    versionCode = 1380
+    versionName = "0.0.1.1380"
     ndk {
       abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
     }
@@ -176,6 +176,7 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   implementation(libs.coil.compose)
   implementation(libs.mlkit.text.recognition)
+  implementation(libs.androidx.billing.ktx)
   implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)

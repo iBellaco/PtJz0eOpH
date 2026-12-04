@@ -13,6 +13,27 @@ const plans = {
   EIGHTEEN_MONTHS: {days: 545, BLUE: 1580, ORANGE: 138, label: '1 año y 6 meses'},
   TWO_YEARS: {days: 730, BLUE: 2050, ORANGE: 175, label: '2 años'}
 };
+export const essenceProducts = Object.freeze({
+  essence_blue_10: {currency: 'BLUE', amount: 10, label: '10 EA'},
+  essence_blue_20: {currency: 'BLUE', amount: 20, label: '20 EA'},
+  essence_blue_30: {currency: 'BLUE', amount: 30, label: '30 EA'},
+  essence_blue_40: {currency: 'BLUE', amount: 40, label: '40 EA'},
+  essence_blue_50: {currency: 'BLUE', amount: 50, label: '50 EA'},
+  essence_blue_60: {currency: 'BLUE', amount: 60, label: '60 EA'},
+  essence_blue_70: {currency: 'BLUE', amount: 70, label: '70 EA'},
+  essence_blue_80: {currency: 'BLUE', amount: 80, label: '80 EA'},
+  essence_blue_90: {currency: 'BLUE', amount: 90, label: '90 EA'},
+  essence_blue_100: {currency: 'BLUE', amount: 100, label: '100 EA'},
+  essence_blue_250: {currency: 'BLUE', amount: 250, label: '250 EA'},
+  essence_blue_500: {currency: 'BLUE', amount: 500, label: '500 EA'},
+  essence_blue_1000: {currency: 'BLUE', amount: 1000, label: '1,000 EA'},
+  essence_orange_1: {currency: 'ORANGE', amount: 1, label: '1 EN'},
+  essence_orange_5: {currency: 'ORANGE', amount: 5, label: '5 EN'},
+  essence_orange_10: {currency: 'ORANGE', amount: 10, label: '10 EN'},
+  essence_orange_25: {currency: 'ORANGE', amount: 25, label: '25 EN'},
+  essence_orange_50: {currency: 'ORANGE', amount: 50, label: '50 EN'},
+  essence_orange_100: {currency: 'ORANGE', amount: 100, label: '100 EN'}
+});
 const contracts = new Set(['txlaq63xg1nazckpwkhvzw7csemlmeqcdj', '0xdac17f958d2ee523a2206206994597c13d831ec7', '0x55d398326f99059ff775485246999027b3197955']);
 export function integer(value, min = 0, max = Number.MAX_SAFE_INTEGER) {
   ensure(Number.isSafeInteger(value) && value >= min && value <= max, 'invalid-argument', 'Cantidad no válida'); return value;
@@ -37,6 +58,11 @@ export function hasSponsorRole(account, admin = false) {
 export function balance(account, currency) {
   ensure(['BLUE', 'ORANGE'].includes(currency), 'invalid-argument', 'Moneda no válida');
   return integer(account[currency === 'BLUE' ? 'blueEssence' : 'orangeEssence'] ?? 0);
+}
+export function essenceProduct(productId) {
+  const product = essenceProducts[productId];
+  ensure(product && typeof productId === 'string', 'invalid-argument', 'Producto de Esencia no válido');
+  return product;
 }
 export function premiumPurchase(account, plan, currency, now, admin = false) {
   const price = plans[plan]; ensure(price && ['BLUE', 'ORANGE'].includes(currency), 'invalid-argument', 'Plan no válido');
@@ -106,11 +132,17 @@ export function validateInput(input) {
     PURCHASE: ['plan', 'currency', 'language'], REDEEM: ['amount', 'network', 'wallet', 'binanceEmail', 'expectedFee'],
     RESOLVE: ['redemptionId', 'paid'], ADJUST: ['uid', 'amount', 'currency', 'addition', 'notify', 'title', 'customBody'],
     PREMIUM_GRANT: ['uid', 'days', 'extend'], PREMIUM_REMOVE: ['uid'], ROLE: ['uid', 'role'],
-    SPONSOR: ['notice', 'expectedCost'], SPONSOR_RESOLVE: ['sponsorId', 'approved', 'queuedRequestId'], SUBSCRIBE: ['creatorUid'], UNSUBSCRIBE: ['creatorUid'], CLEANUP: []
+    SPONSOR: ['notice', 'expectedCost'], SPONSOR_RESOLVE: ['sponsorId', 'approved', 'queuedRequestId'], SUBSCRIBE: ['creatorUid'], UNSUBSCRIBE: ['creatorUid'], CLEANUP: [],
+    PURCHASE_ESSENCE: ['productId', 'purchaseToken', 'packageName', 'language']
   };
   ensure(fields[input.action] && Object.keys(input).every(k => ['action', 'id', ...fields[input.action]].includes(k)), 'invalid-argument', 'Operación no válida');
   ensure(typeof input.id === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(input.id), 'invalid-argument', 'Identificador no válido');
   if (input.uid !== undefined) ensure(typeof input.uid === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(input.uid), 'invalid-argument', 'Usuario no válido');
   if (input.language !== undefined) ensure(['es', 'pt'].includes(input.language), 'invalid-argument', 'Idioma no válido');
+  if (input.action === 'PURCHASE_ESSENCE') {
+    ensure(typeof input.productId === 'string' && /^[a-z0-9_]{1,64}$/.test(input.productId), 'invalid-argument', 'Producto de Esencia no válido');
+    ensure(typeof input.purchaseToken === 'string' && input.purchaseToken.length >= 1 && input.purchaseToken.length <= 4096, 'invalid-argument', 'Token de compra no válido');
+    ensure(input.packageName === 'com.wrcoach', 'invalid-argument', 'Aplicación no válida');
+  }
   return input;
 }
