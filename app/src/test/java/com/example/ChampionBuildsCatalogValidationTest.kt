@@ -30,9 +30,9 @@ class ChampionBuildsCatalogValidationTest {
             json.decodeFromString<List<Champion>>(file.readText())
         }
 
-        assertEquals("Champion catalog must contain exactly 143 champions", 143, champions.size)
-        assertEquals("Official build catalog must contain exactly 302 lane builds", 302, builds.size)
-        assertEquals("All 143 champions must have official builds", 143, builds.map { it.championId }.distinct().size)
+        assertEquals("Champion catalog must contain exactly 144 champions", 144, champions.size)
+        assertEquals("Official build catalog must contain exactly 304 lane builds", 304, builds.size)
+        assertEquals("All 144 champions must have official builds", 144, builds.map { it.championId }.distinct().size)
 
         val expectedBuildKeys = champions.flatMap { champion ->
             val primary = "${champion.id.lowercase()}|${champion.primaryRole.displayName.lowercase()}"

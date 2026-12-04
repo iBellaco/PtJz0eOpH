@@ -50,10 +50,10 @@ class ChampionNameResolverRegressionTest {
         }
     }
 
-    @Test fun all142DisplayNamesResolveToTheRealCatalogEntryAndPortrait() {
+    @Test fun all144DisplayNamesResolveToTheRealCatalogEntryAndPortrait() {
         val catalog = WildRiftRepository.champions.toList()
-        assertEquals(143, catalog.size)
-        assertEquals(143, catalog.map { it.id }.distinct().size)
+        assertEquals(144, catalog.size)
+        assertEquals(144, catalog.map { it.id }.distinct().size)
         for (champion in catalog) {
             assertFalse("Internal identifier shown as name: ${champion.id}", champion.name.contains('_'))
             for (text in listOf(champion.name, champion.name.uppercase(java.util.Locale.ROOT))) {

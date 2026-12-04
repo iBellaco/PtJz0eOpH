@@ -4450,6 +4450,56 @@
     "cooldown": "120/100/80s"
   },
   {
+    "championId": "reksai",
+    "championName": "Rek'Sai",
+    "slot": "P",
+    "slotName": "Pasiva",
+    "name": "Furia de Xer'Sai",
+    "description": "Los ataques básicos y los impactos de habilidades de Rek'Sai generan Furia. Al estar bajo tierra, Rek'Sai consume Furia durante unos seg para curarse un porcentaje de su vida máxima.",
+    "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/passive/RekSai_Passive.png",
+    "cooldown": ""
+  },
+  {
+    "championId": "reksai",
+    "championName": "Rek'Sai",
+    "slot": "1",
+    "slotName": "Habilidad 1",
+    "name": "Ira de la Reina / Rastreadora",
+    "description": "Durante un breve periodo, los siguientes ataques de Rek'Sai obtienen velocidad de ataque y daño físico adicionales. Si Rek'Sai completa un ataque, la duración se reinicia. Bajo tierra: Rek'Sai dispara un proyectil del Vacío en la dirección objetivo que detona contra el primer enemigo al que impacta, lo que inflige daño mágico a los enemigos cercanos y los revela por unos seg. Si esta habilidad impacta a un campeón, genera Furia.",
+    "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiQ.png",
+    "cooldown": ""
+  },
+  {
+    "championId": "reksai",
+    "championName": "Rek'Sai",
+    "slot": "2",
+    "slotName": "Habilidad 2",
+    "name": "Excavar / Emerger",
+    "description": "Rek'Sai se mete bajo tierra, lo que le otorga nuevas habilidades y velocidad de movimiento adicional. No puede usar ataques básicos y su alcance de visión se reduce, pero detecta a los enemigos cercanos en movimiento mediante un sentido sísmico, lo que los revela como anillos en el suelo. Bajo tierra: Rek'Sai puede volver a activar la habilidad para desenterrarse, lo que lanza por los aires y daña a los enemigos cercanos.",
+    "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiW.png",
+    "cooldown": ""
+  },
+  {
+    "championId": "reksai",
+    "championName": "Rek'Sai",
+    "slot": "3",
+    "slotName": "Habilidad 3",
+    "name": "Mordedura feroz / Túnel",
+    "description": "Rek'Sai muerde salvajemente a un objetivo, lo que le inflige daño físico de forma predeterminada y daño verdadero si tiene el máximo de Furia. Bajo tierra: Rek'Sai se lanza hacia adelante para crear un túnel transitable de larga duración que puede reutilizar mientras permanezca.",
+    "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiE.png",
+    "cooldown": ""
+  },
+  {
+    "championId": "reksai",
+    "championName": "Rek'Sai",
+    "slot": "4",
+    "slotName": "Definitiva",
+    "name": "Impulso del Vacío",
+    "description": "Rek'Sai marca a los campeones enemigos a los que daña de forma pasiva durante unos seg. Al activar Impulso del Vacío, Rek'Sai se entierra y se vuelve inalcanzable. Un momento después, emerge cerca de su presa, se abalanza y la corta, lo que inflige daño físico más un porcentaje de la vida máxima del objetivo.",
+    "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiR.png",
+    "cooldown": ""
+  },
+  {
     "championId": "rengar",
     "championName": "Rengar",
     "slot": "P",

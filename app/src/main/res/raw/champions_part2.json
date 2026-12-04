@@ -3715,6 +3715,218 @@
     "banRateDelta": -0.25
   },
   {
+    "id": "reksai",
+    "name": "Rek'Sai",
+    "title": "La Excavadora del Vacío",
+    "ddragonId": "RekSai",
+    "avatarUrl": "file:///android_asset/champions/reksai.png",
+    "primaryRole": "JUNGLE",
+    "secondaryRoles": [
+      "TOP"
+    ],
+    "tier": "SIN DATOS",
+    "winrate": 0,
+    "pickRate": 0,
+    "banRate": 0,
+    "damageType": "PHYSICAL",
+    "summary": "En la cima de la pirámide de los depredadores, Rek'Sai es un ente del Vacío despiadado que excava túneles por debajo del terreno para emboscar y devorar a presas ignorantes. Su insaciable hambre ha sembrado la destrucción en regiones enteras del antiguo imperio de Shurima.",
+    "advantageAgainst": [
+      "Lee Sin",
+      "Nunu y Willump",
+      "Amumu"
+    ],
+    "counteredBy": [
+      "Graves",
+      "Kindred",
+      "Rammus"
+    ],
+    "synergies": [
+      "Galio",
+      "Orianna",
+      "Yasuo"
+    ],
+    "tacticalAdvice": "Revisa la Furia antes de emerger; usa H2 para detectar movimiento, H3 para crear la ruta y H4 sobre el objetivo marcado.",
+    "recommendedRunes": "Conquistador, Triunfo, Leyenda: Tenacidad, Golpe de Gracia, Último Esfuerzo",
+    "runeTreeDetails": "Precisión / Dominación: Conquistador • Triunfo • Leyenda: Tenacidad • Golpe de Gracia • Último Esfuerzo",
+    "primaryRuneIconUrl": "file:///android_asset/runes/conqueror.png",
+    "recommendedSpells": [
+      "Destello",
+      "Castigo"
+    ],
+    "spellsIcons": [],
+    "coreItems": [
+      "Fuerza de trinidad",
+      "Cuchilla negra",
+      "Baile de la muerte"
+    ],
+    "coreItemsIcons": [
+      "file:///android_asset/offline_images/1475e9776e1486a548893bcbfba5b0ce.webp",
+      "file:///android_asset/offline_images/c98e3aff8b69a404445bcedab6bc9b96.webp",
+      "file:///android_asset/offline_images/5069d1174a4d1b3b70d631d7bb61731e.webp"
+    ],
+    "situationalItems": [
+      "Calibrador de Sterak",
+      "Ángel de la guarda",
+      "Fauces de Malmortius",
+      "Colmillo de serpiente",
+      "Recuerdos de Lord Dominik",
+      "Malla de espinas",
+      "Fuerza de la naturaleza"
+    ],
+    "situationalItemsIcons": [
+      "file:///android_asset/offline_images/919bc13bc2461bb522082722e34a456d.webp",
+      "file:///android_asset/offline_images/a9e382435db8c5b4d3dada562fa99d42.webp",
+      "file:///android_asset/offline_images/fde3101c1b0cf8002454b75c285cd1fe.webp",
+      "file:///android_asset/offline_images/9056fe258a17cfe13919ec1b3e222f4a.webp",
+      "file:///android_asset/offline_images/22544e382529f38069d660a78e6df20e.png",
+      "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
+      "file:///android_asset/offline_images/3e9ae4d161ed330f5ba83c71d2b2a637.webp"
+    ],
+    "skillOrder": "Habilidad 1 > Habilidad 3 > Habilidad 2 (Priorizar Definitiva)",
+    "skills": [
+      {
+        "slot": "P",
+        "slotName": "Pasiva",
+        "name": "FURIA DE XER'SAI",
+        "namePt": "FÚRIA DOS XER'SAI",
+        "description": "Los ataques básicos y los impactos de habilidades de Rek'Sai generan Furia. Al estar bajo tierra, Rek'Sai consume Furia durante unos seg para curarse un porcentaje de su vida máxima.",
+        "descriptionPt": "Os Ataques básicos e os acertos de Habilidade de Rek'Sai geram Fúria. Enquanto escavada: Rek'Sai consome Fúria ao longo de alguns segundos para receber cura com base em um percentual da Vida máxima dela.",
+        "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/passive/RekSai_Passive.png",
+        "cooldown": ""
+      },
+      {
+        "slot": "1",
+        "slotName": "Habilidad 1",
+        "name": "IRA DE LA REINA / RASTREADORA",
+        "namePt": "IRA DA RAINHA / SONDAR PRESAS",
+        "description": "Durante un breve periodo, los siguientes ataques de Rek'Sai obtienen velocidad de ataque y daño físico adicionales. Si Rek'Sai completa un ataque, la duración se reinicia. Bajo tierra: Rek'Sai dispara un proyectil del Vacío en la dirección objetivo que detona contra el primer enemigo al que impacta, lo que inflige daño mágico a los enemigos cercanos y los revela por unos seg. Si esta habilidad impacta a un campeón, genera Furia.",
+        "descriptionPt": "Por um breve período, os próximos Ataques de Rek'Sai recebem Velocidade de Ataque e Dano Físico adicionais. Se Rek'Sai concluir um ataque, a duração é redefinida. Enquanto escavada: Rek'Sai dispara um projétil do Vazio em uma direção-alvo que explode no primeiro inimigo atingido, causando Dano Mágico a inimigos próximos e revelando-os por alguns segundos. Se esta Habilidade atingir um Campeão, gera Fúria.",
+        "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiQ.png",
+        "cooldown": ""
+      },
+      {
+        "slot": "2",
+        "slotName": "Habilidad 2",
+        "name": "EXCAVAR / EMERGER",
+        "namePt": "ESCAVAR / EMERGIR",
+        "description": "Rek'Sai se mete bajo tierra, lo que le otorga nuevas habilidades y velocidad de movimiento adicional. No puede usar ataques básicos y su alcance de visión se reduce, pero detecta a los enemigos cercanos en movimiento mediante un sentido sísmico, lo que los revela como anillos en el suelo. Bajo tierra: Rek'Sai puede volver a activar la habilidad para desenterrarse, lo que lanza por los aires y daña a los enemigos cercanos.",
+        "descriptionPt": "A Rek'Sai se enterra no chão, recebendo novas Habilidades e um aumento de Velocidade de Movimento. Ela não pode usar Ataques básicos e tem um alcance de visão menor, mas detecta inimigos próximos por meio de um sentido sísmico, que mostra a movimentação deles como anéis no chão. Enquanto escavada: Rek'Sai pode ativar a Habilidade novamente para emergir, arremessando ao ar e causando dano a inimigos próximos.",
+        "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiW.png",
+        "cooldown": ""
+      },
+      {
+        "slot": "3",
+        "slotName": "Habilidad 3",
+        "name": "MORDEDURA FEROZ / TÚNEL",
+        "namePt": "MORDIDA FEROZ / TÚNEL",
+        "description": "Rek'Sai muerde salvajemente a un objetivo, lo que le inflige daño físico de forma predeterminada y daño verdadero si tiene el máximo de Furia. Bajo tierra: Rek'Sai se lanza hacia adelante para crear un túnel transitable de larga duración que puede reutilizar mientras permanezca.",
+        "descriptionPt": "Rek'Sai morde um alvo de forma selvagem, causando Dano Físico. Caso esteja com o máximo de Fúria, também causa Dano Verdadeiro. Enquanto escavada: Rek'Sai avança para criar um túnel atravessável de longa duração que ela pode reutilizar enquanto ele permanecer no mapa.",
+        "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiE.png",
+        "cooldown": ""
+      },
+      {
+        "slot": "4",
+        "slotName": "Definitiva",
+        "name": "IMPULSO DEL VACÍO",
+        "namePt": "INVESTIDA DO VAZIO",
+        "description": "Rek'Sai marca a los campeones enemigos a los que daña de forma pasiva durante unos seg. Al activar Impulso del Vacío, Rek'Sai se entierra y se vuelve inalcanzable. Un momento después, emerge cerca de su presa, se abalanza y la corta, lo que inflige daño físico más un porcentaje de la vida máxima del objetivo.",
+        "descriptionPt": "Rek'Sai marca passivamente Campeões inimigos aos quais causa dano por alguns segundos. Ao ativar a Investida do Vazio, ela desaparece sob o chão e se torna inalvejável. Um momento depois, emerge perto da presa, avança e a retalha, causando Dano Físico e uma porcentagem da Vida máxima do alvo.",
+        "iconUrl": "https://ddragon.leagueoflegends.com/cdn/14.20.1/img/spell/RekSaiR.png",
+        "cooldown": ""
+      }
+    ],
+    "isRanged": false,
+    "isFrontline": true,
+    "wildRiftFireUrl": "https://www.wildriftfire.com/guide/reksai",
+    "wrMetaUrl": "https://wr-meta.com/champion/reksai/",
+    "wildRiftCoreUrl": "https://wildrift.leagueoflegends.com/es-mx/champions/reksai/",
+    "bestBuildWrUrl": "https://bestbuildwr.com/champion/reksai",
+    "spells": [],
+    "primaryRunes": [
+      "Conquistador"
+    ],
+    "build2Runes": "Conquistador,Triunfo,Leyenda: Tenacidad,Golpe de Gracia,Último Esfuerzo",
+    "build2Spells": [],
+    "builds": [
+      {
+        "id": "reksai_jungle",
+        "title": "Build Jungla • Criterio Coach",
+        "role": "jungle",
+        "coreItems": [
+          "Fuerza de trinidad",
+          "Cuchilla negra",
+          "Baile de la muerte"
+        ],
+        "items": [
+          "Fuerza de trinidad",
+          "Cuchilla negra",
+          "Baile de la muerte"
+        ],
+        "situationalItems": [
+          "Calibrador de Sterak",
+          "Ángel de la guarda",
+          "Fauces de Malmortius",
+          "Colmillo de serpiente",
+          "Recuerdos de Lord Dominik",
+          "Malla de espinas",
+          "Fuerza de la naturaleza"
+        ],
+        "bootBase": "Grebas codiciosas",
+        "bootUpgrade": "Botas inmortales",
+        "situationalBoots": [
+          "Botas de mercurio"
+        ],
+        "runes": "Conquistador, Triunfo, Leyenda: Linaje, Golpe de Gracia, Impacto Repentino",
+        "spells": [
+          "Aplastar",
+          "Destello"
+        ]
+      },
+      {
+        "id": "reksai_top",
+        "title": "Build Línea de Barón (Línea Flex) • Criterio Coach",
+        "role": "top",
+        "coreItems": [
+          "Fuerza de trinidad",
+          "Cuchilla negra",
+          "Baile de la muerte"
+        ],
+        "items": [
+          "Fuerza de trinidad",
+          "Cuchilla negra",
+          "Baile de la muerte"
+        ],
+        "situationalItems": [
+          "Calibrador de Sterak",
+          "Ángel de la guarda",
+          "Fauces de Malmortius",
+          "Colmillo de serpiente",
+          "Recuerdos de Lord Dominik",
+          "Malla de espinas",
+          "Fuerza de la naturaleza"
+        ],
+        "bootBase": "Grebas codiciosas",
+        "bootUpgrade": "Botas inmortales",
+        "situationalBoots": [
+          "Botas de mercurio"
+        ],
+        "runes": "Conquistador, Triunfo, Leyenda: Velocidad, Último Esfuerzo, Revestimiento de Huesos",
+        "spells": [
+          "Destello",
+          "Prender"
+        ]
+      }
+    ],
+    "hasRegionalStats": false,
+    "cnTier": "",
+    "winrateDelta": 0,
+    "pickRateDelta": 0,
+    "banRateDelta": 0,
+    "namePt": "Rek'Sai",
+    "titlePt": "A Escavadora do Vazio",
+    "itemSwaps": []
+  },
+  {
     "id": "rengar",
     "name": "Rengar",
     "title": "El Acechador Orgulloso",
