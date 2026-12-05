@@ -1411,13 +1411,13 @@ fun NoticeMediaFullscreenDialog(
                 ) {
                     Button(
                         onClick = { openLinkAction() },
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                         shape = RoundedCornerShape(24.dp),
                         contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
                     ) {
                         Text(
                             text = tr("Abrir enlace"),
-                            color = HextechDarkBg,
+                            color = HextechGoldContent,
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold
                         )

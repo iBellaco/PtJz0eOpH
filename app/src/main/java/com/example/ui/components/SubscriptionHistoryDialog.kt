@@ -799,7 +799,7 @@ fun HistoryEssenceBalanceBar(
                     },
                 shape = RoundedCornerShape(8.dp),
                 color = HextechGold,
-                contentColor = HextechDarkBg
+                contentColor = HextechGoldContent
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

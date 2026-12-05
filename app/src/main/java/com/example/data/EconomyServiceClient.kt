@@ -28,7 +28,7 @@ class EconomyUnconfirmedException : IllegalStateException(com.google.firebase.Fi
 object EconomyServiceClient {
     /** Keep administrative resolutions independent from the legacy user queue slot. */
     private fun usesIndependentRequestDocument(action: String): Boolean = action in setOf(
-        "SPONSOR", "SPONSOR_RESOLVE", "RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE",
+        "PURCHASE", "SPONSOR", "SPONSOR_RESOLVE", "RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE",
         "PURCHASE_ESSENCE"
     )
 

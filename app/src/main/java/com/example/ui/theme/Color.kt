@@ -21,11 +21,13 @@ val HextechSurfaceVariant: Color get() = if (AppThemeManager.isOledMode) {
 val HextechCardBorder: Color get() = if (AppThemeManager.isOledMode) AppThemeManager.currentTheme.cardBorder.copy(alpha = 0.95f) else AppThemeManager.currentTheme.cardBorder
 
 val HextechGold: Color get() = AppThemeManager.readableAccent(AppThemeManager.currentTheme.secondary)
+val HextechGoldContent: Color get() = AppThemeManager.readableOn(HextechGold)
 val HextechGoldLight: Color get() = AppThemeManager.readableAccent(AppThemeManager.currentTheme.secondaryLight)
 val HextechGoldDark: Color get() = AppThemeManager.currentTheme.secondaryDark
 val HextechGoldGlow: Color get() = AppThemeManager.currentTheme.secondaryGlow
 
 val HextechCyan: Color get() = AppThemeManager.readableAccent(AppThemeManager.currentTheme.primary)
+val HextechCyanContent: Color get() = AppThemeManager.readableOn(HextechCyan)
 val HextechCyanLight: Color get() = AppThemeManager.readableAccent(AppThemeManager.currentTheme.primaryLight)
 val HextechBlue: Color get() = AppThemeManager.currentTheme.primaryDark
 val HextechBlueGlow: Color get() = AppThemeManager.currentTheme.primaryGlow

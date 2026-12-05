@@ -17,6 +17,29 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34], application=Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DraftRingAlignmentTest {
+    @Test fun xiaomiStaticEnemySlotsIgnorePortraitRingChanges() {
+        val base = requireNotNull(VisionCalibrationConfig.measuredDefaultForCapture(
+            "Xiaomi", "24122RKC7G", 1280, 576))
+        val frame = Bitmap.createBitmap(1280, 576, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = android.graphics.Canvas(frame)
+            canvas.drawColor(android.graphics.Color.rgb(10, 15, 30))
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                style = android.graphics.Paint.Style.STROKE
+                strokeWidth = 4f
+                color = android.graphics.Color.RED
+            }
+            for (slot in 0..4) canvas.drawCircle(1120f, 576 * base.enemySlotYRatios[slot],
+                576 * base.getSlotDiameter(false, slot) / 2, paint)
+            val aligned = DraftRingAlignment.align(frame, base, null, alignEnemy = false)
+            val stable = com.example.service.screen.DraftGeometryStability().update(
+                aligned, enemyMeasured = false, baseline = base, frameHeight = frame.height)
+            assertEquals(base.enemySlotXRatios, stable.enemySlotXRatios)
+            assertEquals(base.enemySlotYRatios, stable.enemySlotYRatios)
+            assertEquals(base.enemySlotDiameterRatios, stable.enemySlotDiameterRatios)
+        } finally { frame.recycle() }
+    }
+
     @Test fun marginalScaleEvidenceDoesNotReplaceTheNativeResampledPortraits() {
         val source = javaClass.getResourceAsStream("/portraits/draft-ten-selected.jpg").use {
             BitmapFactory.decodeStream(it)!!

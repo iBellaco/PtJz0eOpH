@@ -90,40 +90,37 @@ internal object MeasuredDeviceCalibrationDefaults {
     /**
      * Vision Draft calibration supplied from the Xiaomi 24122RKC7G capture.
      *
-     * The ban circles are intentionally manual: the source evidence places
-     * each circle independently, so they must not be redistributed by the
-     * adaptive header detector. The 1920x864 and 1280x576 entries are capture
+     * The new 1280x576 draft capture shows both ban rows on one horizontal
+     * line at uniform spacing. Enemy pick portraits remain in a fixed column.
+     * The 1920x864 and 1280x576 entries are capture
      * aliases from the same phone, not resolution-based profiles shared with
      * another device.
      */
     private val xiaomi24122rkc7gReference = VisionCalibrationConfig().copy(
-        allyAvatarCenterX = .11662696f,
-        enemyAvatarCenterX = .9165625f,
+        allyAvatarCenterX = .11875f,
+        enemyAvatarCenterX = .909375f,
         avatarDiameterRatio = .11f,
-        allySlotXRatios = List(5) { .11662696f },
+        allySlotXRatios = List(5) { .0921875f },
         allySlotYRatios = listOf(.188f, .324f, .458f, .591f, .725f),
         allySlotDiameterRatios = listOf(.105f, .105f, .105f, .105f, .1f),
-        enemySlotXRatios = List(5) { .9165625f },
-        enemySlotYRatios = listOf(.18861003f, .32380405f, .4560159f, .58822775f, .71944547f),
+        enemySlotXRatios = List(5) { .909375f },
+        enemySlotYRatios = listOf(.1875f, .31944445f, .453125f, .5868056f, .7204861f),
         enemySlotDiameterRatios = List(5) { .107f },
-        // These are the independently measured centers saved with the Xiaomi
-        // capture. Keep the uneven row: it is the source evidence for this
-        // exact model and must not be replaced by a uniform interpolation.
-        allyBanXRatios = listOf(.06875f, .087500006f, .13f, .1725f, .21499999f),
-        allyBanYRatios = listOf(.05277778f, .06388889f, .05138889f, .043055557f, .05138889f),
-        allyBanDiameterRatios = List(5) { .061111107f },
+        allyBanXRatios = listOf(.078125f, .1140625f, .15f, .1859375f, .221875f),
+        allyBanYRatios = List(5) { .052083332f },
+        allyBanDiameterRatios = List(5) { .0625f },
         manualAllyBans = true,
         measuredBanGeometry = true,
-        enemyBanXRatios = listOf(.785f, .82125f, .856875f, .8925f, .93f),
-        enemyBanYRatios = listOf(.05138889f, .05138889f, .05138889f, .047222223f, .05277778f),
-        enemyBanDiameterRatios = List(5) { .058333334f },
+        enemyBanXRatios = listOf(.778125f, .8140625f, .85f, .8859375f, .921875f),
+        enemyBanYRatios = List(5) { .052083332f },
+        enemyBanDiameterRatios = List(5) { .0625f },
         manualEnemyBans = true,
-        topAvatarYRatio = .045f,
-        topAvatarDiameterRatio = .072f,
-        topAlly5XRatio = .16712953f,
-        topEnemy5XRatio = .9741347f,
-        topAllyXRatios = listOf(.028f, .063f, .098f, .133f, .16712953f),
-        topEnemyXRatios = listOf(.834f, .869f, .904f, .939f, .9741347f)
+        topAvatarYRatio = .052083332f,
+        topAvatarDiameterRatio = .0625f,
+        topAlly5XRatio = .221875f,
+        topEnemy5XRatio = .921875f,
+        topAllyXRatios = listOf(.078125f, .1140625f, .15f, .1859375f, .221875f),
+        topEnemyXRatios = listOf(.778125f, .8140625f, .85f, .8859375f, .921875f)
     )
 
     /**
@@ -256,16 +253,30 @@ internal object MeasuredDeviceCalibrationDefaults {
         Profile("Samsung", "SM-S938B", 1280, 590, samsungSmS938bReference)
     )
 
-    /** Restore the saved Xiaomi row only when it still has the incorrect shipped interpolation. */
+    /** Replace only the untouched factory Xiaomi profile (or its old interpolated row). */
     fun restoreBanRow(saved: VisionCalibrationConfig, measured: VisionCalibrationConfig?): VisionCalibrationConfig {
+        if (measured !== xiaomi24122rkc7gReference) return saved
+        val legacy = xiaomi24122rkc7gReference.copy(
+            allyAvatarCenterX = .11662696f, enemyAvatarCenterX = .9165625f,
+            allySlotXRatios = List(5) { .11662696f },
+            enemySlotXRatios = List(5) { .9165625f },
+            enemySlotYRatios = listOf(.18861003f, .32380405f, .4560159f, .58822775f, .71944547f),
+            allyBanXRatios = listOf(.06875f, .087500006f, .13f, .1725f, .21499999f),
+            allyBanYRatios = listOf(.05277778f, .06388889f, .05138889f, .043055557f, .05138889f),
+            allyBanDiameterRatios = List(5) { .061111107f },
+            enemyBanXRatios = listOf(.785f, .82125f, .856875f, .8925f, .93f),
+            enemyBanYRatios = listOf(.05138889f, .05138889f, .05138889f, .047222223f, .05277778f),
+            enemyBanDiameterRatios = List(5) { .058333334f },
+            topAvatarYRatio = .045f, topAvatarDiameterRatio = .072f,
+            topAlly5XRatio = .16712953f, topEnemy5XRatio = .9741347f,
+            topAllyXRatios = listOf(.028f, .063f, .098f, .133f, .16712953f),
+            topEnemyXRatios = listOf(.834f, .869f, .904f, .939f, .9741347f)
+        )
+        if (saved == legacy) return measured
         val incorrectInterpolatedXs = List(5) { .06875f + it * (.21499999f - .06875f) / 4f }
         val incorrectInterpolatedYs = List(5) { 30f / 576f }
-        if (measured !== xiaomi24122rkc7gReference || !saved.manualAllyBans ||
-            saved.allyBanXRatios != incorrectInterpolatedXs ||
-            saved.allyBanYRatios != incorrectInterpolatedYs ||
-            saved.allyBanDiameterRatios != xiaomi24122rkc7gReference.allyBanDiameterRatios) return saved
-        return saved.copy(allyBanXRatios = xiaomi24122rkc7gReference.allyBanXRatios,
-            allyBanYRatios = xiaomi24122rkc7gReference.allyBanYRatios)
+        return if (saved == legacy.copy(allyBanXRatios = incorrectInterpolatedXs,
+                allyBanYRatios = incorrectInterpolatedYs)) measured else saved
     }
 
     fun forCapture(

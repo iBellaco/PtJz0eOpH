@@ -268,7 +268,7 @@ fun AvatarSelectionBottomSheet(
                     onClick = { selectedCategory = "Avatares" },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (selectedCategory == "Avatares") HextechGold else Color.Transparent,
-                        contentColor = if (selectedCategory == "Avatares") HextechDarkBg else TextSecondary
+                        contentColor = if (selectedCategory == "Avatares") HextechGoldContent else TextSecondary
                     ),
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp),
@@ -282,7 +282,7 @@ fun AvatarSelectionBottomSheet(
                     onClick = { selectedCategory = "Marcos" },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (selectedCategory == "Marcos") HextechGold else Color.Transparent,
-                        contentColor = if (selectedCategory == "Marcos") HextechDarkBg else TextSecondary
+                        contentColor = if (selectedCategory == "Marcos") HextechGoldContent else TextSecondary
                     ),
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp),
@@ -484,7 +484,7 @@ fun AvatarSelectionBottomSheet(
                                             Icon(
                                                 Icons.Default.Check,
                                                 contentDescription = com.example.util.trNullable("Equipado"),
-                                                tint = HextechDarkBg,
+                                                tint = HextechGoldContent,
                                                 modifier = Modifier.size(12.dp)
                                             )
                                         }
@@ -797,9 +797,9 @@ fun AvatarSelectionBottomSheet(
                     enableShimmer = true,
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Icon(Icons.Default.Diamond, contentDescription = null, tint = HextechDarkBg, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Diamond, contentDescription = null, tint = HextechGoldContent, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr("Desbloquear con Premium"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                    Text(tr("Desbloquear con Premium"), color = HextechGoldContent, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

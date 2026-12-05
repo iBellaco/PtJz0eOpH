@@ -254,7 +254,7 @@ fun MatchupPreviewDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(42.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechDarkBg),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(tr("Entendido, volver al Draft"), fontWeight = FontWeight.Bold, fontSize = 12.5.sp)

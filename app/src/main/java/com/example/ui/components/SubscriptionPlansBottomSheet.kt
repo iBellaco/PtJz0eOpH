@@ -130,7 +130,7 @@ fun EssencePlanOptions(blue: Long, orange: Long, enabled: Boolean = true,
                         Text(tr("{0} días de Premium").replace("{0}", plan.days.toString()), color = TextSecondary)
                         Button(onClick = { onChoose(plan, EssenceCurrency.BLUE) }, enabled = enabled && blue >= plan.blueCost,
                             modifier = Modifier.fillMaxWidth().testTag("premium_${plan.name}_BLUE"),
-                            shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechDarkBg)) { Text("${plan.blueCost} ${tr("Esencias Azules")}") }
+                            shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechCyanContent)) { Text("${plan.blueCost} ${tr("Esencias Azules")}") }
                         SavingsBadge(plan, EssenceCurrency.BLUE)
                         if (orange > 0) {
                             OutlinedButton(onClick = { onChoose(plan, EssenceCurrency.ORANGE) }, enabled = enabled && orange >= plan.orangeCost,
@@ -203,6 +203,9 @@ private fun SavingsBadge(plan: EssencePremiumPlan, currency: EssenceCurrency) {
 }
 
 internal fun economyFailure(error: Throwable?): String = when {
+    error is com.example.data.EconomyPendingException -> error.message ?: "La solicitud sigue pendiente."
+    error is com.example.data.EconomyReviewException -> error.message ?: "La solicitud requiere revisión."
+    error is com.example.data.EconomyUnconfirmedException -> error.message ?: "Consulta el estado antes de reintentar."
     generateSequence(error) { it.cause }.any { it is com.google.firebase.firestore.FirebaseFirestoreException && it.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED } ->
         "No se pudo autorizar la operación. No se descontaron esencias."
     error?.message?.contains("Esencias insuficientes") == true -> "Esencias insuficientes"

@@ -208,11 +208,11 @@ fun PrivacyPolicyDialog(
                             modifier = Modifier.weight(1.1f),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = HextechGold)
+                            colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent)
                         ) {
                             Text(
                                 text = localizedString(R.string.legal_aceptar_y_entrar),
-                                color = HextechDarkBg,
+                                color = HextechGoldContent,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
                                 maxLines = 1
@@ -223,12 +223,12 @@ fun PrivacyPolicyDialog(
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
                             text = localizedString(R.string.legal_cerrar),
-                            color = HextechDarkBg,
+                            color = HextechGoldContent,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )

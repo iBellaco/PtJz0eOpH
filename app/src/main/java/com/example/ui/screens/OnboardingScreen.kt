@@ -244,7 +244,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         .fillMaxWidth()
                         .height(52.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isLastPage) HextechGold else HextechCyan
+                        containerColor = if (isLastPage) HextechGold else HextechCyan,
+                        contentColor = if (isLastPage) HextechGoldContent else HextechCyanContent
                     ),
                     shape = RoundedCornerShape(14.dp),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
@@ -255,7 +256,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     ) {
                         Text(
                             text = if (isLastPage) localizedString(R.string.onboarding_comenzar_ahora) else localizedString(R.string.onboarding_siguiente),
-                            color = HextechDarkBg,
+                            color = if (isLastPage) HextechGoldContent else HextechCyanContent,
                             fontWeight = FontWeight.Black,
                             fontSize = 15.sp
                         )
@@ -263,7 +264,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         Icon(
                             imageVector = if (isLastPage) Icons.Default.CheckCircle else Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
-                            tint = HextechDarkBg,
+                            tint = if (isLastPage) HextechGoldContent else HextechCyanContent,
                             modifier = Modifier.size(18.dp)
                         )
                     }

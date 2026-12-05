@@ -6,6 +6,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DraftGeometryStabilityTest {
+    @Test fun xiaomiSelectedAllyColumnSurvivesEmptySlotStabilization() {
+        val base = requireNotNull(VisionCalibrationConfig.measuredDefaultForCapture(
+            "Xiaomi", "24122RKC7G", 1280, 576))
+        val filter = DraftGeometryStability()
+        val stable = filter.update(base, enemyMeasured = false, baseline = base, frameHeight = 576)
+        assertEquals(.11875f, stable.allyAvatarCenterX, .000001f)
+        assertEquals(List(5) { .0921875f }, stable.allySlotXRatios)
+        assertEquals(base.enemySlotXRatios, stable.enemySlotXRatios)
+    }
+
     @Test fun overlappingRimsCannotMoveEitherGridOrPreventAnIndependentHorizontalPreselection() {
         val base = VisionCalibrationConfig()
         val filter = DraftGeometryStability()

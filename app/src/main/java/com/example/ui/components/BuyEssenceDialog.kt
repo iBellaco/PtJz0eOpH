@@ -41,6 +41,7 @@ import com.example.data.EssenceProductCatalog
 import com.example.data.PlayBillingEssenceManager
 import com.example.ui.theme.HextechCyan
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.AppThemeManager
 import com.example.util.SubscriptionManager
 import kotlinx.coroutines.launch
 
@@ -306,11 +307,11 @@ fun BuyEssenceDialog(
                     if (isPurchasing) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White)
                     } else {
-                        Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color(0xFF0F172A))
+                        Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp), tint = AppThemeManager.readableOn(accentColor))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = com.example.util.tr("Comprar en Google Play"),
-                            color = Color(0xFF0F172A),
+                            color = AppThemeManager.readableOn(accentColor),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.5.sp
                         )

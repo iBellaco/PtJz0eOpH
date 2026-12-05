@@ -306,7 +306,13 @@ object SupportReplyManager {
                     ))
                 }
                 if (!snapshot.exists()) data["createdAt"] = Timestamp.now()
-                transaction.set(ref, data, com.google.firebase.firestore.SetOptions.merge())
+                val canonicalData = if (auditId == null) data else data.filterKeys { it in setOf(
+                    "conversation", "adminReply", "lastAdminReply", "repliedBy", "repliedEmail", "repliedAt",
+                    "lastMessageAt", "lastReplyRole", "lastReplySenderRole", "status", "isCompleted",
+                    "isRead", "userRead", "hasNewAdminReply", "hasNewReply", "staffRead", "userCanReply",
+                    "lastModeratorActionId"
+                ) }
+                transaction.set(ref, canonicalData, com.google.firebase.firestore.SetOptions.merge())
                 StaffWriteResult(
                     ownerUid = owner,
                     mirrorData = data + mapOf("content" to data.getValue("description"), "timestamp" to entry.timestampMillis),

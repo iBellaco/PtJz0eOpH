@@ -69,8 +69,10 @@ import com.example.model.RuneItem
 import com.example.ui.components.AppAssetImage
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
 import com.example.ui.theme.TextMuted
@@ -301,7 +303,7 @@ internal fun RunesTab() {
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechCyan,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechCyanContent
                         )
                     )
                 }
@@ -560,7 +562,7 @@ internal fun RunesTab() {
             confirmButton = {
                 Button(
                     onClick = { selectedRune = null },
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechDarkBg),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechCyanContent),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(tr("Cerrar"), fontWeight = FontWeight.Bold)

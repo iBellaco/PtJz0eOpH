@@ -1400,9 +1400,9 @@ fun ChampionBuildCreatorDialog(
                             }
                             onDismiss()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold)
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent)
                     ) {
-                        Text(com.example.util.tr(if (existingRecord != null) "Actualizar Build" else "Publicar Build"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                        Text(com.example.util.tr(if (existingRecord != null) "Actualizar Build" else "Publicar Build"), color = HextechGoldContent, fontWeight = FontWeight.Bold)
                     }
                 }
             }

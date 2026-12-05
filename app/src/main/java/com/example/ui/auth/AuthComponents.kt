@@ -294,7 +294,7 @@ fun AuthPrimaryButton(
     ) {
         if (isLoading) {
             CircularProgressIndicator(
-                color = HextechDarkBg,
+                color = HextechCyanContent,
                 modifier = Modifier.size(24.dp),
                 strokeWidth = 2.5.dp
             )
@@ -304,7 +304,7 @@ fun AuthPrimaryButton(
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.5.sp,
-                    color = HextechDarkBg
+                    color = HextechCyanContent
                 )
             )
         }

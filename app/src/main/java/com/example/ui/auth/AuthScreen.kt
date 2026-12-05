@@ -352,6 +352,15 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                 // Top-Center: Blue Essence & Orange Essence side-by-side badges
                 val currentBlueEssence by SubscriptionManager.blueEssence.collectAsState()
                 val currentOrangeEssence by SubscriptionManager.orangeEssence.collectAsState()
+                val primaryRole by SubscriptionManager.userRole.collectAsState()
+                val secondaryRole by SubscriptionManager.secondaryRole.collectAsState()
+                val adminClaim by AuthManager.isAdminClaim.collectAsState()
+                val normalizedRoles = setOf(primaryRole, secondaryRole)
+                    .map { it.trim().lowercase(java.util.Locale.ROOT) }
+                val canSeeOrangeEssence = currentOrangeEssence > 0 || adminClaim || normalizedRoles.any {
+                    it in setOf("creador", "creator", "streamer", "moderador", "moderator", "patrocinador", "sponsor", "admin", "administrador") ||
+                        it in setOf("creador_lvl2", "creador_lvl3", "creador_lvl4", "creador_lvl5", "creator_lvl2", "creator_lvl3", "creator_lvl4", "creator_lvl5")
+                }
                 var blueBounce by remember { mutableStateOf(false) }
                 val blueScale by animateFloatAsState(
                     targetValue = if (blueBounce && !com.example.ui.components.LocalCoachButtonAnimation.current) 1.08f else 1f,
@@ -409,7 +418,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     }
 
                     // Orange Essence compact badge
-                    Surface(
+                    if (canSeeOrangeEssence) Surface(
                         modifier = Modifier
                             .height(38.dp)
                             .graphicsLayer {
@@ -962,7 +971,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     Icon(
                         imageVector = Icons.Default.Build,
                         contentDescription = null,
-                        tint = HextechDarkBg,
+                        tint = HextechGoldContent,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -970,7 +979,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                         text = tr("Creador"),
                         modifier = Modifier.weight(1f, fill = false),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        color = HextechDarkBg,
+                        color = HextechGoldContent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1001,7 +1010,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     Icon(
                         imageVector = Icons.Default.SupportAgent,
                         contentDescription = null,
-                        tint = HextechDarkBg,
+                        tint = HextechCyanContent,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1009,7 +1018,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                         text = tr("Panel de Soporte y Moderación"),
                         modifier = Modifier.weight(1f, fill = false),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        color = HextechDarkBg,
+                        color = HextechCyanContent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )

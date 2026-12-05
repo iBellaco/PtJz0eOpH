@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -126,6 +128,7 @@ fun HextechAnimatedButton(
     backgroundBrush: Brush? = null,
     borderColor: Color = HextechGold,
     glowColor: Color = HextechCyan,
+    contentColor: Color = AppThemeManager.readableOn(backgroundColor),
     shape: Shape = RoundedCornerShape(12.dp),
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     scaleDown: Float = 0.92f,
@@ -136,7 +139,11 @@ fun HextechAnimatedButton(
     if (LocalCoachButtonAnimation.current) {
         CoachActionBox(onClick = onClick, modifier = modifier, enabled = enabled,
             shape = shape, background = backgroundColor, borderColor = borderColor, padding = contentPadding, backgroundBrush = backgroundBrush,
-            content = { Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically, content = content) })
+            content = {
+                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                    Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically, content = content)
+                }
+            })
         return
     }
 
@@ -242,12 +249,14 @@ fun HextechAnimatedButton(
             }
         }
 
-        Row(
-            modifier = Modifier.padding(contentPadding),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-            content = content
-        )
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            Row(
+                modifier = Modifier.padding(contentPadding),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                content = content
+            )
+        }
     }
 }
 

@@ -63,6 +63,7 @@ import com.example.data.SupportMessageEntry
 import com.example.data.SupportReplyManager
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
 import com.example.ui.theme.HextechSurface
@@ -275,12 +276,12 @@ fun SupportReplyDialog(
                             },
                             enabled = !isSending,
                             modifier = Modifier.weight(1.2f).testTag("support_reply_send"),
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = HextechCyan)
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechCyanContent)
                         ) {
-                            if (isSending) CircularProgressIndicator(modifier = Modifier.size(16.dp), color = HextechDarkBg, strokeWidth = 2.dp)
-                            else Icon(Icons.Default.Send, contentDescription = null, tint = HextechDarkBg, modifier = Modifier.size(15.dp))
+                            if (isSending) CircularProgressIndicator(modifier = Modifier.size(16.dp), color = HextechCyanContent, strokeWidth = 2.dp)
+                            else Icon(Icons.Default.Send, contentDescription = null, tint = HextechCyanContent, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(5.dp))
-                            Text(tr("Enviar"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                            Text(tr("Enviar"), color = HextechCyanContent, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

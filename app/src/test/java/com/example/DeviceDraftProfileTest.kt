@@ -166,25 +166,43 @@ class DeviceDraftProfileTest {
 
         assertEquals(physical, aligned)
         assertEquals(physical, literal)
-        assertEquals(listOf(.06875f, .087500006f, .13f, .1725f, .21499999f), physical.allyBanXRatios)
-        assertEquals(listOf(.05277778f, .06388889f, .05138889f, .043055557f, .05138889f), physical.allyBanYRatios)
-        assertEquals(listOf(.785f, .82125f, .856875f, .8925f, .93f), physical.enemyBanXRatios)
-        val interpolated = physical.copy(
+        assertEquals(listOf(.078125f, .1140625f, .15f, .1859375f, .221875f), physical.allyBanXRatios)
+        assertEquals(List(5) { .052083332f }, physical.allyBanYRatios)
+        assertEquals(listOf(.778125f, .8140625f, .85f, .8859375f, .921875f), physical.enemyBanXRatios)
+        val oldProfile = physical.copy(
+            allyAvatarCenterX = .11662696f, enemyAvatarCenterX = .9165625f,
+            allySlotXRatios = List(5) { .11662696f },
+            enemySlotXRatios = List(5) { .9165625f },
+            enemySlotYRatios = listOf(.18861003f, .32380405f, .4560159f, .58822775f, .71944547f),
+            allyBanXRatios = listOf(.06875f, .087500006f, .13f, .1725f, .21499999f),
+            allyBanYRatios = listOf(.05277778f, .06388889f, .05138889f, .043055557f, .05138889f),
+            allyBanDiameterRatios = List(5) { .061111107f },
+            enemyBanXRatios = listOf(.785f, .82125f, .856875f, .8925f, .93f),
+            enemyBanYRatios = listOf(.05138889f, .05138889f, .05138889f, .047222223f, .05277778f),
+            enemyBanDiameterRatios = List(5) { .058333334f },
+            topAvatarYRatio = .045f, topAvatarDiameterRatio = .072f,
+            topAlly5XRatio = .16712953f, topEnemy5XRatio = .9741347f,
+            topAllyXRatios = listOf(.028f, .063f, .098f, .133f, .16712953f),
+            topEnemyXRatios = listOf(.834f, .869f, .904f, .939f, .9741347f)
+        )
+        assertEquals(physical, com.example.service.screen.MeasuredDeviceCalibrationDefaults.restoreBanRow(oldProfile, literal))
+        val interpolated = oldProfile.copy(
             allyBanXRatios = List(5) { .06875f + it * (.21499999f - .06875f) / 4f },
             allyBanYRatios = List(5) { 30f / 576f }
         )
         assertEquals(physical, com.example.service.screen.MeasuredDeviceCalibrationDefaults.restoreBanRow(interpolated, literal))
         val custom = interpolated.adjustBanSlot(true, 1, deltaX = .005f)
         assertEquals(custom, com.example.service.screen.MeasuredDeviceCalibrationDefaults.restoreBanRow(custom, literal))
-        assertEquals(listOf(.05138889f, .05138889f, .05138889f, .047222223f, .05277778f), physical.enemyBanYRatios)
+        assertEquals(List(5) { .052083332f }, physical.enemyBanYRatios)
         assertTrue(physical.manualAllyBans)
         assertTrue(physical.manualEnemyBans)
         assertEquals(listOf(.188f, .324f, .458f, .591f, .725f), physical.allySlotYRatios)
-        assertEquals(listOf(.18861003f, .32380405f, .4560159f, .58822775f, .71944547f), physical.enemySlotYRatios)
-        assertEquals(.11662696f, physical.allyAvatarCenterX, 0.000001f)
-        assertEquals(.9165625f, physical.enemyAvatarCenterX, 0.000001f)
-        assertEquals(.16712953f, physical.topAllyXRatios.last(), 0.000001f)
-        assertEquals(.9741347f, physical.topEnemyXRatios.last(), 0.000001f)
+        assertEquals(listOf(.1875f, .31944445f, .453125f, .5868056f, .7204861f), physical.enemySlotYRatios)
+        assertEquals(.11875f, physical.allyAvatarCenterX, 0.000001f)
+        assertEquals(List(5) { .0921875f }, physical.allySlotXRatios)
+        assertEquals(.909375f, physical.enemyAvatarCenterX, 0.000001f)
+        assertEquals(.221875f, physical.topAllyXRatios.last(), 0.000001f)
+        assertEquals(.921875f, physical.topEnemyXRatios.last(), 0.000001f)
         assertNull(VisionCalibrationConfig.measuredDefaultForCapture("Xiaomi", "24122RKC7G", 2400, 1081))
         assertNull(VisionCalibrationConfig.measuredDefaultForCapture("Xiaomi", "24122DPC0AG", 2400, 1080))
     }

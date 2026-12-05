@@ -345,6 +345,27 @@ try {
     await assertSucceeds(close.commit());
     assert.equal((await getDoc(doc(user, 'support_reports', id))).data().status, 'SOLVED');
   });
+  await test('moderator audit cannot change unrelated ticket fields', async () => {
+    const id = 'moderator-field-guard';
+    await assertSucceeds(setDoc(doc(user, 'support_reports', id), ticket(id)));
+    const history = (await getDoc(doc(moderator, 'support_reports', id))).data().conversation;
+    const entry = { id: 'guard-reply', senderRole: 'SUPPORT', senderUid: 'mod', text: 'Respuesta', timestampMillis: 501 };
+    for (const [auditId, extra] of [
+      ['guard-private', { adminOnly: true }],
+      ['guard-title', { title: 'Texto alterado' }],
+      ['guard-balance', { orangeEssence: 999 }],
+      ['guard-completed', { isCompleted: true }]
+    ]) {
+      const batch = writeBatch(moderator);
+      batch.update(doc(moderator, 'support_reports', id), { conversation: [...history, entry], status: 'READ', userCanReply: true, lastModeratorActionId: auditId, ...extra });
+      batch.set(doc(moderator, `moderator_activity/mod/events/${auditId}`), { actorUid: 'mod', targetUid: 'user', reportId: id, action: 'SUPPORT_REPLY', value: entry.id, createdAt: serverTimestamp() });
+      await assertFails(batch.commit());
+    }
+    const status = writeBatch(moderator);
+    status.update(doc(moderator, 'support_reports', id), { status: 'SOLVED', isCompleted: false, lastModeratorActionId: 'guard-status' });
+    status.set(doc(moderator, 'moderator_activity/mod/events/guard-status'), { actorUid: 'mod', targetUid: 'user', reportId: id, action: 'SUPPORT_STATUS', value: 'SOLVED', createdAt: serverTimestamp() });
+    await assertFails(status.commit());
+  });
   await test('moderators cannot replace history or send another system greeting', async () => {
     const ref = doc(moderator, 'support_reports', 'ticket'), history = (await getDoc(doc(admin, 'support_reports', 'ticket'))).data().conversation;
     await assertFails(updateDoc(ref, { conversation: [...history, { id:'fake-system',senderRole:'SYSTEM',senderUid:'mod',text:greeting }] }));

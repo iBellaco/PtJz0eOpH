@@ -113,8 +113,10 @@ import com.example.ui.theme.DangerRed
 import com.example.ui.theme.DangerRedSurface
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechGoldLight
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
@@ -556,7 +558,7 @@ fun DraftAnalysisTab(
                         ) {
                             Text(
                                 text = com.example.util.tr("PRO"),
-                                color = HextechDarkBg,
+                                color = HextechGoldContent,
                                 fontSize = 7.sp,
                                 fontWeight = FontWeight.Black
                             )
@@ -1258,7 +1260,7 @@ fun DraftAnalysisTab(
                             )
                             Button(
                                 onClick = { onPickRecommendation(topPick.champion) },
-                                colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechDarkBg),
+                                colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                                 shape = RoundedCornerShape(8.dp),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                             ) {
@@ -1693,7 +1695,7 @@ internal fun DraftChampionPickerSheet(
                     label = { Text(tr("Todos"), fontSize = 11.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = HextechCyan,
-                        selectedLabelColor = HextechDarkBg
+                        selectedLabelColor = HextechCyanContent
                     )
                 )
                 LaneRole.entries.forEach { role ->
@@ -1711,7 +1713,7 @@ internal fun DraftChampionPickerSheet(
                         label = { Text(com.example.util.tr(role.shortName), fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechCyan,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechCyanContent
                         )
                     )
                 }

@@ -74,6 +74,7 @@ import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
 import com.example.ui.theme.TextMuted
@@ -417,7 +418,7 @@ internal fun SavedDraftCard(
                         onClick = onLoad,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = HextechGold,
-                            contentColor = HextechDarkBg
+                            contentColor = HextechGoldContent
                         ),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -582,7 +583,7 @@ private fun DraftDetailInnerContent(
                     onClick = onLoad,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = HextechGold,
-                        contentColor = HextechDarkBg
+                        contentColor = HextechGoldContent
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ) {
@@ -828,7 +829,7 @@ private fun DraftDetailInnerContent(
                             onSaveNotes(userNotes)
                             isEditingNotes = false
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechDarkBg),
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(tr("Guardar Nota"), fontWeight = FontWeight.Bold, fontSize = 11.5.sp)

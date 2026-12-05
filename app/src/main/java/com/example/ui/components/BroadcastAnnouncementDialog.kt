@@ -283,9 +283,9 @@ fun AdminBroadcastAnnouncementDialog(
                     }
                 },
                 enabled = !isPublishing,
-                colors = ButtonDefaults.buttonColors(containerColor = HextechGold)
+                colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent)
             ) {
-                Text(com.example.util.tr(if (isPublishing) "Publicando..." else "Publicar"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                Text(com.example.util.tr(if (isPublishing) "Publicando..." else "Publicar"), color = HextechGoldContent, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

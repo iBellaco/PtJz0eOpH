@@ -78,8 +78,10 @@ import com.example.ui.components.ChampionAvatar
 import com.example.ui.components.RateChangeBadge
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
@@ -388,7 +390,7 @@ fun ChampionsCatalogTab(
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechGold,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechGoldContent
                         )
                     )
 
@@ -415,7 +417,7 @@ fun ChampionsCatalogTab(
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechCyan,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechCyanContent
                         )
                     )
                     LaneRole.entries.forEach { role ->
@@ -441,7 +443,7 @@ fun ChampionsCatalogTab(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechCyan,
-                                selectedLabelColor = HextechDarkBg
+                                selectedLabelColor = HextechCyanContent
                             )
                         )
                     }

@@ -213,13 +213,13 @@ fun TutorialScreen(onFinish: () -> Unit) {
                             onFinish()
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                     shape = RoundedCornerShape(20.dp),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
                 ) {
                     Text(
                         text = com.example.util.tr(if (pagerState.currentPage < pages.size - 1) tr("Siguiente") else tr("¡Empezar!")),
-                        color = HextechDarkBg,
+                        color = HextechGoldContent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )

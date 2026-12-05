@@ -207,11 +207,11 @@ fun GlobalAnnouncementDialog(
                         .fillMaxWidth()
                         .height(46.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = AppThemeManager.readableOn(accentColor))
                 ) {
                     Text(
                         text = com.example.util.tr("Entendido"),
-                        color = HextechDarkBg,
+                        color = AppThemeManager.readableOn(accentColor),
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )

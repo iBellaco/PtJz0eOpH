@@ -107,8 +107,11 @@ import com.example.model.LaneRole
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.AppThemeManager
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
 import com.example.ui.theme.TextMuted
@@ -783,7 +786,7 @@ fun DraftHistoryScreen(
                                 },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = HextechCyan,
-                                    selectedLabelColor = HextechDarkBg
+                                    selectedLabelColor = HextechCyanContent
                                 )
                             )
 
@@ -819,7 +822,7 @@ fun DraftHistoryScreen(
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = HextechGold,
-                                        selectedLabelColor = HextechDarkBg
+                                        selectedLabelColor = HextechGoldContent
                                     )
                                 )
                             }
@@ -1014,7 +1017,7 @@ fun DraftHistoryScreen(
                             label = { Text(tr("Todas las Colas"), fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechCyan,
-                                selectedLabelColor = HextechDarkBg
+                                selectedLabelColor = HextechCyanContent
                             )
                         )
                         FilterChip(
@@ -1023,7 +1026,7 @@ fun DraftHistoryScreen(
                             label = { Text(com.example.util.tr("⚔️ " + tr("Partidas Normales")), fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechGold,
-                                selectedLabelColor = HextechDarkBg
+                                selectedLabelColor = HextechGoldContent
                             )
                         )
                         FilterChip(
@@ -1050,7 +1053,7 @@ fun DraftHistoryScreen(
                             label = { Text(com.example.util.tr(tr("Todos") + " ($totalCount)"), fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechCyan,
-                                selectedLabelColor = HextechDarkBg
+                                selectedLabelColor = HextechCyanContent
                             )
                         )
                         FilterChip(
@@ -1059,7 +1062,7 @@ fun DraftHistoryScreen(
                             label = { Text(com.example.util.tr("⏳ " + tr("En espera") + " ($pendingCount)"), fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechGold,
-                                selectedLabelColor = HextechDarkBg
+                                selectedLabelColor = HextechGoldContent
                             )
                         )
                         FilterChip(
@@ -1296,7 +1299,7 @@ fun DraftHistoryScreen(
                             showCreateProfileDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechDarkBg),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(tr("Crear Perfil"), fontWeight = FontWeight.Bold)
@@ -1453,7 +1456,7 @@ fun DraftHistoryScreen(
                             profileToEdit = null
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechDarkBg),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(tr("Guardar"), fontWeight = FontWeight.Bold)
@@ -1693,7 +1696,7 @@ fun DraftHistoryScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechDarkBg),
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1834,7 +1837,7 @@ fun DraftHistoryScreen(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (importMergeMode) HextechCyan else DangerRed,
-                        contentColor = if (importMergeMode) HextechDarkBg else Color.White
+                        contentColor = if (importMergeMode) HextechCyanContent else AppThemeManager.readableOn(DangerRed)
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ) {

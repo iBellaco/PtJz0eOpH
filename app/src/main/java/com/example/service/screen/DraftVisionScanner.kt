@@ -573,6 +573,7 @@ object DraftVisionScanner {
     private var activeCaptureDimensions: Pair<Int, Int>? = null
     private var activeFrameRelativeProfile = false
     private var alignMeasuredSlots = false
+    private var fixedEnemySlotGeometry = false
     private var globalCalibrationConfig = VisionCalibrationConfig()
     @Synchronized
     internal fun configForFrame(bitmap: Bitmap, refreshGeometry: Boolean = false): VisionCalibrationConfig {
@@ -594,6 +595,9 @@ object DraftVisionScanner {
             // Older reports also saved untouched factory coordinates. Those still need ring alignment.
             activeFrameRelativeProfile = measured != null && selected.samePickGeometry(measured)
             alignMeasuredSlots = activeFrameRelativeProfile
+            fixedEnemySlotGeometry = activeFrameRelativeProfile &&
+                android.os.Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true) &&
+                android.os.Build.MODEL.equals("24122RKC7G", ignoreCase = true)
             calibrationSourceFlow.value = when {
                 profileConfig != null -> "perfil guardado (${profile})"
                 activeFrameRelativeProfile -> "perfil medido por dispositivo (${profile})"
@@ -636,9 +640,13 @@ object DraftVisionScanner {
             // Always measure against the viewport baseline. Feeding the previous
             // estimate back as the baseline compounds 0.8/1.2 scale corrections.
             var enemyMeasured = false
+            val keepEnemySlotsFixed = alignMeasuredSlots && fixedEnemySlotGeometry
             val measured = DraftRingAlignment.align(bitmap, base,
                 overlayForFrame(bitmap.width, bitmap.height), showCalibrationBoxes.value,
-                previous = alignedConfigFlow.value, onEnemyMeasured = { enemyMeasured = true }, bounds = activeViewport)
+                previous = alignedConfigFlow.value, onEnemyMeasured = { enemyMeasured = true },
+                bounds = activeViewport, alignEnemy = !keepEnemySlotsFixed)
+            // Enemy portraits occupy fixed screen slots during selection. Their
+            // appearance changes, but a ring fit must not move the crop column.
             alignedConfigFlow.value = geometryStability.update(measured, enemyMeasured, base, bitmap.height)
         }
         if (refresh) lastAlignmentAt = android.os.SystemClock.elapsedRealtime()

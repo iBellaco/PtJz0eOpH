@@ -88,7 +88,7 @@ jobs:
         echo 'No se encontró un APK validado con el mismo contenido. main solo entrega artefactos; la validación debe completarse en coach-validacion.'
         exit 1
     - name: Check access to the persistent signing identity
-      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/coach-validacion'
+      if: github.ref == 'refs/heads/main'
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         COACH_DEBUG_KEYSTORE_BASE64: ${{ secrets.COACH_DEBUG_KEYSTORE_BASE64 }}
@@ -185,7 +185,7 @@ jobs:
         gradle-version: 9.3.1
         cache-disabled: false
         cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
-    - name: Restore persistent debug keystore
+    - name: Prepare signing keystore
       id: signing
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -194,8 +194,11 @@ jobs:
         COACH_SIGNING_KEY_ALIAS: ${{ vars.COACH_SIGNING_KEY_ALIAS }}
         STORE_PASSWORD: ${{ secrets.COACH_STORE_PASSWORD }}
         KEY_PASSWORD: ${{ secrets.COACH_KEY_PASSWORD }}
-        COACH_REQUIRE_PERSISTENT_SIGNING: 'true'
-        COACH_ALLOW_EPHEMERAL_TEST_SIGNING: 'false'
+        # main requires the persistent production identity. Validation
+        # branches generate a disposable keystore because no release storage
+        # is used for validation artifacts.
+        COACH_REQUIRE_PERSISTENT_SIGNING: ${{ github.ref == 'refs/heads/main' && 'true' || 'false' }}
+        COACH_ALLOW_EPHEMERAL_TEST_SIGNING: ${{ github.ref != 'refs/heads/main' && 'true' || 'false' }}
       run: python3 .github/scripts/restore-private-signing.py
     - name: Verify restored signing file
       run: |
@@ -222,8 +225,8 @@ jobs:
     - name: Build obfuscated release APK
       env:
         CI: 'true'
-        # Every validation and delivery uses the persistent production identity.
-        COACH_ALLOW_EPHEMERAL_TEST_SIGNING: 'false'
+        # Only main delivers with the persistent production identity.
+        COACH_ALLOW_EPHEMERAL_TEST_SIGNING: ${{ github.ref != 'refs/heads/main' && 'true' || 'false' }}
         KEYSTORE_PATH: ${{ github.workspace }}/github.keystore
       run: |
         rm -rf app/build/outputs/apk/ || true

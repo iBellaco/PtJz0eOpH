@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import com.example.model.Champion
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechGreen
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.TextPrimary
@@ -54,7 +55,7 @@ fun TierListExportButton(champions: List<Champion>, modifier: Modifier = Modifie
         },
         modifier = modifier.wrapContentWidth().height(48.dp).then(Modifier.testTag("tier_list_export")),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechDarkBg)
+        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent)
     ) {
         Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
         Text(tr("Descargar tier list"), fontSize = 10.sp)

@@ -70,8 +70,10 @@ import com.example.model.WildRiftItem
 import com.example.ui.components.AppAssetImage
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechGoldLight
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
@@ -242,7 +244,7 @@ internal fun ItemsCatalogTab() {
                 FilterChip(selected = selectedLevel == level, onClick = { selectedLevel = level },
                     modifier = Modifier.testTag("catalog_level_$index"),
                     label = { Text(tr(level ?: "Todos"), fontSize = 11.sp) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HextechGold, selectedLabelColor = HextechDarkBg))
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HextechGold, selectedLabelColor = HextechGoldContent))
             }
         }
 
@@ -333,7 +335,7 @@ internal fun ItemsCatalogTab() {
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechCyan,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechCyanContent
                         )
                     )
                 }
@@ -595,7 +597,7 @@ internal fun selectedRuneItemModal(
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(tr("Cerrar"), color = HextechDarkBg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(tr("Cerrar"), color = HextechCyanContent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }

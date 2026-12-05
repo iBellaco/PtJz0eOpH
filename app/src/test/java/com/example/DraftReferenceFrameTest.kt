@@ -37,7 +37,9 @@ class DraftReferenceFrameTest {
             val aligned = scanner.configForFrame(frame)
             assertEquals(92f, aligned.getAllySlotX(0) * frame.width, 6f)
             val measured = scanner.calibrationConfig
-            assertEquals(.11662696f, measured.getAllySlotX(0), .0001f)
+            assertEquals(.0921875f, measured.getAllySlotX(0), .0001f)
+            assertEquals(.11875f, measured.allyAvatarCenterX, .0001f)
+            assertEquals(.909375f, aligned.getEnemySlotX(0), .0001f)
             assertEquals(measured.banRegions(true), aligned.banRegions(true))
             val bansEdited = measured.adjustBanSlot(true, 2, deltaY = .005f)
             scanner.updateCalibration(context, bansEdited)
