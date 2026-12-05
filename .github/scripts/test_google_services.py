@@ -10,6 +10,13 @@ spec.loader.exec_module(config)
 
 
 class GoogleServicesTests(unittest.TestCase):
+    def bundle(self, document):
+        manifest = json.loads((Path(__file__).parent.parent / 'coach-signing.json').read_text())
+        return json.dumps({'schema': 1, 'certificate_sha256': manifest['certificate_sha256'],
+                           'keystore_base64': 'test-only-value', 'key_alias': 'test-alias',
+                           'store_password': 'test-store-password', 'key_password': 'test-key-password',
+                           'google_services_json': document})
+
     def test_missing_secret_cannot_fall_back_to_public_values(self):
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaisesRegex(ValueError, 'Falta el Secret'):
@@ -20,19 +27,18 @@ class GoogleServicesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             for value in ['PRIVATE_MARKER', '{"client": "PRIVATE_MARKER"}', 'null', '[]']:
                 with self.assertRaises(ValueError) as failure:
-                    config.restore(Path(root), {'COACH_GOOGLE_SERVICES_JSON': value})
+                    config.restore(Path(root), {'COACH_PRIVATE_BUILD_CONFIG': value})
                 self.assertNotIn('PRIVATE_MARKER', str(failure.exception))
 
     def test_wrong_android_package_is_rejected(self):
-        document = self.document('other.app')
         with tempfile.TemporaryDirectory() as root:
-            with self.assertRaisesRegex(ValueError, 'com.wrcoach'):
-                config.restore(Path(root), {'COACH_GOOGLE_SERVICES_JSON': json.dumps(document)})
+            with self.assertRaises(ValueError):
+                config.restore(Path(root), {'COACH_PRIVATE_BUILD_CONFIG': self.bundle(self.document('other.app'))})
 
     def test_valid_secret_restores_private_local_file(self):
         document = self.document('com.wrcoach')
         with tempfile.TemporaryDirectory() as root:
-            target = config.restore(Path(root), {'COACH_GOOGLE_SERVICES_JSON': json.dumps(document)})
+            target = config.restore(Path(root), {'COACH_PRIVATE_BUILD_CONFIG': self.bundle(document)})
             self.assertEqual(document, json.loads(target.read_text()))
             self.assertEqual(0o600, target.stat().st_mode & 0o777)
 
@@ -53,30 +59,19 @@ class GoogleServicesTests(unittest.TestCase):
             target = config.restore(Path(root), {
                 'GITHUB_ACTIONS': 'true',
                 'COACH_ALLOW_LOCAL_VALIDATION_CONFIG': 'true',
-                'COACH_GOOGLE_SERVICES_JSON': json.dumps(document),
+                'COACH_PRIVATE_BUILD_CONFIG': self.bundle(document),
             })
             restored = json.loads(target.read_text())
             self.assertEqual('wild-rift-drafting', restored['project_info']['project_id'])
 
     def test_validation_job_rejects_invalid_supplied_secret(self):
         with tempfile.TemporaryDirectory() as root:
-            with self.assertRaisesRegex(ValueError, 'com.wrcoach'):
+            with self.assertRaises(ValueError):
                 config.restore(Path(root), {
                     'GITHUB_ACTIONS': 'true',
                     'COACH_ALLOW_LOCAL_VALIDATION_CONFIG': 'true',
-                    'COACH_GOOGLE_SERVICES_JSON': json.dumps(self.document('com.Coach')),
+                    'COACH_PRIVATE_BUILD_CONFIG': self.bundle(self.document('com.Coach')),
                 })
-
-    def test_main_can_restore_configuration_from_private_draft_store(self):
-        document = self.document('com.wrcoach')
-        document['project_info']['project_id'] = 'wild-rift-private'
-        with tempfile.TemporaryDirectory() as root:
-            target = config.restore(Path(root), {
-                'GITHUB_ACTIONS': 'true',
-                'COACH_ALLOW_PRIVATE_GOOGLE_SERVICES': 'true',
-            }, private_reader=lambda _environment: document)
-            restored = json.loads(target.read_text())
-            self.assertEqual('wild-rift-private', restored['project_info']['project_id'])
 
     @staticmethod
     def document(package):

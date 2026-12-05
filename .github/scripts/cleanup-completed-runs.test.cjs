@@ -27,7 +27,7 @@ const cleanup = require('./cleanup-completed-runs.cjs');
   await cleanup({ github, context, core: { info() {} } });
   assert.deepEqual(deleted.sort((a, b) => a - b), [1, 2, 21]);
   assert.equal(releaseDeleted.length, 13);
-  assert.ok(!releaseDeleted.includes(470516825), 'private signing draft remains protected by stable tag');
+  assert.ok(releaseDeleted.includes(470516825), 'obsolete signing draft is removed');
   assert.ok(releaseDeleted.includes(1000));
   assert.ok(!releaseDeleted.includes(1001), 'uploading release remains intact');
   assert.ok(releaseDeleted.includes(1002), 'abandoned old draft is removed');
