@@ -971,7 +971,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     Icon(
                         imageVector = Icons.Default.Build,
                         contentDescription = null,
-                        tint = HextechDarkBg,
+                        tint = HextechGoldContent,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -979,7 +979,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                         text = tr("Creador"),
                         modifier = Modifier.weight(1f, fill = false),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        color = HextechDarkBg,
+                        color = HextechGoldContent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1010,7 +1010,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                     Icon(
                         imageVector = Icons.Default.SupportAgent,
                         contentDescription = null,
-                        tint = HextechDarkBg,
+                        tint = HextechCyanContent,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1018,7 +1018,7 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
                         text = tr("Panel de Soporte y Moderación"),
                         modifier = Modifier.weight(1f, fill = false),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        color = HextechDarkBg,
+                        color = HextechCyanContent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )

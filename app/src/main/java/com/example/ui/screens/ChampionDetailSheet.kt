@@ -96,7 +96,9 @@ import com.example.ui.theme.AllyBlue
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
 import com.example.ui.theme.TextMuted
@@ -371,7 +373,7 @@ fun ChampionDetailSheet(
                                     .background(HextechGold)
                                     .padding(horizontal = 3.dp, vertical = 0.5.dp)
                             ) {
-                                Text(com.example.util.tr("PRO"), color = HextechDarkBg, fontSize = 6.5.sp, fontWeight = FontWeight.Black)
+                                Text(com.example.util.tr("PRO"), color = HextechGoldContent, fontSize = 6.5.sp, fontWeight = FontWeight.Black)
                             }
                         }
                     }
@@ -601,7 +603,7 @@ fun ChampionDetailSheet(
                                     .testTag("champion_server_${region.lowercase(java.util.Locale.ROOT)}"),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = HextechCyan,
-                                    selectedLabelColor = HextechDarkBg,
+                                    selectedLabelColor = HextechCyanContent,
                                     containerColor = HextechSurfaceVariant.copy(alpha = 0.72f),
                                     labelColor = TextPrimary
                                 ),
@@ -633,7 +635,7 @@ fun ChampionDetailSheet(
                                         .testTag("champion_china_elo_${option.id}"),
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = HextechGold,
-                                        selectedLabelColor = HextechDarkBg,
+                                        selectedLabelColor = HextechGoldContent,
                                         containerColor = HextechSurfaceVariant.copy(alpha = 0.72f),
                                         labelColor = TextPrimary
                                     ),

@@ -130,7 +130,7 @@ fun EssencePlanOptions(blue: Long, orange: Long, enabled: Boolean = true,
                         Text(tr("{0} días de Premium").replace("{0}", plan.days.toString()), color = TextSecondary)
                         Button(onClick = { onChoose(plan, EssenceCurrency.BLUE) }, enabled = enabled && blue >= plan.blueCost,
                             modifier = Modifier.fillMaxWidth().testTag("premium_${plan.name}_BLUE"),
-                            shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechDarkBg)) { Text("${plan.blueCost} ${tr("Esencias Azules")}") }
+                            shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechCyanContent)) { Text("${plan.blueCost} ${tr("Esencias Azules")}") }
                         SavingsBadge(plan, EssenceCurrency.BLUE)
                         if (orange > 0) {
                             OutlinedButton(onClick = { onChoose(plan, EssenceCurrency.ORANGE) }, enabled = enabled && orange >= plan.orangeCost,

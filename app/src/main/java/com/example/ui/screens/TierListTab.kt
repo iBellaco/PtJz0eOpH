@@ -10,7 +10,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.example.ui.components.coachClickable
@@ -83,8 +82,10 @@ import com.example.ui.components.TierMovementBadge
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
 import com.example.ui.theme.AppTheme
@@ -150,9 +151,7 @@ private fun AnimatedMetaChip(
         label = "regionContainerColor"
     )
     val labelColor by animateColorAsState(
-        targetValue = if (selected) {
-            if (containerColor.luminance() > 0.55f) Color(0xFF111827) else theme.textPrimary
-        } else theme.textSecondary,
+        targetValue = if (selected) AppThemeManager.readableOn(containerColor) else theme.textSecondary,
         animationSpec = spring(stiffness = 420f),
         label = "regionLabelColor"
     )
@@ -498,14 +497,14 @@ fun TierListTab(
                                             .background(HextechGold)
                                             .padding(horizontal = 2.5.dp, vertical = 0.5.dp)
                                     ) {
-                                        Text(com.example.util.tr("PRO"), color = HextechDarkBg, fontSize = 7.sp, fontWeight = FontWeight.Black)
+                                        Text(com.example.util.tr("PRO"), color = HextechGoldContent, fontSize = 7.sp, fontWeight = FontWeight.Black)
                                     }
                                 }
                             }
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechCyan,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechCyanContent
                         ),
                         leadingIcon = {
                             if (showFavoritesOnly) {
@@ -521,7 +520,7 @@ fun TierListTab(
                         label = { Text(com.example.util.tr(if (isOverlay) tr("Todas") else tr("Todas las Líneas")), fontSize = if (isOverlay) 10.sp else 11.5.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechCyan,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechCyanContent
                         )
                     )
                     LaneRole.entries.forEach { role ->
@@ -538,7 +537,7 @@ fun TierListTab(
                             label = { Text(tr(role.shortName), fontSize = if (isOverlay) 10.sp else 11.5.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechCyan,
-                                selectedLabelColor = HextechDarkBg
+                                selectedLabelColor = HextechCyanContent
                             )
                         )
                     }
@@ -592,7 +591,7 @@ fun TierListTab(
                             label = { Text(tr(sortOpt.shortLabel), fontSize = if (isOverlay) 9.5.sp else 10.5.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechGold,
-                                selectedLabelColor = HextechDarkBg
+                                selectedLabelColor = HextechGoldContent
                             )
                         )
                     }

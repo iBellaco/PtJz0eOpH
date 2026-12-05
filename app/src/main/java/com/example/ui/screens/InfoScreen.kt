@@ -244,12 +244,12 @@ fun InfoScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Icon(Icons.Default.Star, contentDescription = null, tint = HextechDarkBg, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Star, contentDescription = null, tint = HextechGoldContent, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(localizedString(R.string.info_apoyar_el_proyecto_donaciones), color = HextechDarkBg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(localizedString(R.string.info_apoyar_el_proyecto_donaciones), color = HextechGoldContent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
 
                     OutlinedButton(

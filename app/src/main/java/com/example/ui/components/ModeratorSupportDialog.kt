@@ -60,6 +60,7 @@ import com.example.model.RolePanel
 import com.example.model.RolePanelAccess
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
 import com.example.ui.theme.HextechSurface
@@ -161,7 +162,7 @@ fun ModeratorSupportDialog(onDismiss: () -> Unit) {
                             .background(Brush.linearGradient(listOf(HextechCyan, Color(0xFF2563EB))), RoundedCornerShape(9.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.SupportAgent, contentDescription = null, tint = HextechDarkBg, modifier = Modifier.size(23.dp))
+                        Icon(Icons.Default.SupportAgent, contentDescription = null, tint = HextechCyanContent, modifier = Modifier.size(23.dp))
                     }
                     Spacer(Modifier.size(10.dp))
                     Column {

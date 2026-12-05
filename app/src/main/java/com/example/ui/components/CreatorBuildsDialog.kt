@@ -572,12 +572,12 @@ fun CreatorBuildsDialog(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().testTag("creator_create_build"),
-                colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = null, tint = HextechDarkBg, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Add, contentDescription = null, tint = HextechGoldContent, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(tr("Crear Nueva Build Oficial"), color = HextechDarkBg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(tr("Crear Nueva Build Oficial"), color = HextechGoldContent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
 
             // Filtros de categoría y creador activo
@@ -1281,7 +1281,7 @@ fun CreatorProfileDialog(
                                     showSubscribeConfirm = true
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                            colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(0.65f)
                         ) {
@@ -1293,7 +1293,7 @@ fun CreatorProfileDialog(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = com.example.util.tr(tr("Suscribirse") + " (${CreatorSubscriptionManager.SUBSCRIPTION_EN_COST} EN)"),
-                                color = HextechDarkBg,
+                                color = HextechGoldContent,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
                                 maxLines = 1
@@ -1579,12 +1579,13 @@ fun CreatorProfileDialog(
                                             }
                                         },
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFFFF8C00)
+                                            containerColor = Color(0xFFFF8C00),
+                                            contentColor = AppThemeManager.readableOn(Color(0xFFFF8C00))
                                         ),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Text(com.example.util.tr("Confirmar (${CreatorSubscriptionManager.SUBSCRIPTION_EN_COST} EN)"), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = HextechDarkBg)
+                                        Text(com.example.util.tr("Confirmar (${CreatorSubscriptionManager.SUBSCRIPTION_EN_COST} EN)"), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = AppThemeManager.readableOn(Color(0xFFFF8C00)))
                                     }
                                 }
                             }

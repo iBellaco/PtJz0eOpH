@@ -529,12 +529,12 @@ fun SponsorCpmPanelDialog(
                         },
                         enabled = canSubmit,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("sponsor_new_ad"),
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = HextechDarkBg, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Add, contentDescription = null, tint = HextechGoldContent, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(tr("Nuevo Anuncio"), color = HextechDarkBg, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(tr("Nuevo Anuncio"), color = HextechGoldContent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
 
@@ -653,11 +653,12 @@ fun SponsorCpmPanelDialog(
                                 shape = RoundedCornerShape(6.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isSelected) parsedColor else HextechSurfaceVariant
+                                    containerColor = if (isSelected) parsedColor else HextechSurfaceVariant,
+                                    contentColor = if (isSelected) AppThemeManager.readableOn(parsedColor) else TextPrimary
                                 ),
                                 border = BorderStroke(1.dp, parsedColor)
                             ) {
-                                Text(com.example.util.tr(name), color = if (isSelected) HextechDarkBg else parsedColor, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                                Text(com.example.util.tr(name), color = if (isSelected) AppThemeManager.readableOn(parsedColor) else parsedColor, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -963,7 +964,7 @@ fun SponsorCpmPanelDialog(
                                 label = { Text(tr(scopeLabel), fontSize = 9.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = HextechGold,
-                                    selectedLabelColor = HextechDarkBg
+                                    selectedLabelColor = HextechGoldContent
                                 )
                             )
                         }
@@ -1100,7 +1101,7 @@ fun SponsorCpmPanelDialog(
                                     }
                                 },
                                 label = { Text(com.example.util.tr(unitLabel), fontSize = 10.sp) },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HextechGold, selectedLabelColor = HextechDarkBg)
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HextechGold, selectedLabelColor = HextechGoldContent)
                             )
                         }
                     }
@@ -1217,14 +1218,14 @@ fun SponsorCpmPanelDialog(
 
                         showConfirmReviewDialog = true
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                     enabled = !isUploadingMedia
                 ) {
                     if (isUploadingMedia) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), color = HextechDarkBg, strokeWidth = 2.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), color = HextechGoldContent, strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(6.dp))
                     }
-                    Text(tr("Enviar a Revisión"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                    Text(tr("Enviar a Revisión"), color = HextechGoldContent, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

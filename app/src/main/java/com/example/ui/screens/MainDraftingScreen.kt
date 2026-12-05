@@ -132,6 +132,7 @@ import com.example.ui.theme.HextechCyan
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.isLightAppTheme
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechGoldLight
 import android.content.Intent
 import android.net.Uri
@@ -779,11 +780,11 @@ fun MainDraftingScreen(
                                         } catch (_: Exception) {}
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                                colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 modifier = Modifier.height(32.dp)
                             ) {
-                                Text(tr("Activar"), color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(tr("Activar"), color = HextechGoldContent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -885,9 +886,9 @@ fun MainDraftingScreen(
                             showPermissionDialog = false
                             SystemPermissionHelper.openOverlaySettings(context)
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold)
+                        colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent)
                     ) {
-                        Text(tr("Conceder Permiso"), color = HextechDarkBg, fontWeight = FontWeight.Bold)
+                        Text(tr("Conceder Permiso"), color = HextechGoldContent, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {

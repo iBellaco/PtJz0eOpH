@@ -262,13 +262,13 @@ fun ThemeCustomizationBottomSheet(
                                             Icon(
                                                 imageVector = Icons.Default.Lock,
                                                 contentDescription = com.example.util.trNullable("Premium"),
-                                                tint = HextechDarkBg,
+                                                tint = HextechGoldContent,
                                                 modifier = Modifier.size(10.dp)
                                             )
                                             Spacer(modifier = Modifier.width(2.dp))
                                             Text(
                                                 text = com.example.util.tr("PREMIUM"),
-                                                color = HextechDarkBg,
+                                                color = HextechGoldContent,
                                                 fontSize = 8.5.sp,
                                                 fontWeight = FontWeight.Black
                                             )
@@ -586,13 +586,13 @@ fun ThemeCustomizationBottomSheet(
                     Icon(
                         Icons.Default.Star,
                         contentDescription = null,
-                        tint = HextechDarkBg,
+                        tint = HextechGoldContent,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = tr("Desbloquear con Premium"),
-                        color = HextechDarkBg,
+                        color = HextechGoldContent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -870,13 +870,13 @@ private fun RegionVisualPreviewGridCard(
                                     Icon(
                                         imageVector = Icons.Default.Lock,
                                         contentDescription = com.example.util.trNullable("Premium"),
-                                        tint = HextechDarkBg,
+                                        tint = HextechGoldContent,
                                         modifier = Modifier.size(12.dp)
                                     )
                                     Spacer(modifier = Modifier.width(3.dp))
                                     Text(
                                         text = com.example.util.tr("PREMIUM"),
-                                        color = HextechDarkBg,
+                                        color = HextechGoldContent,
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Black
                                     )

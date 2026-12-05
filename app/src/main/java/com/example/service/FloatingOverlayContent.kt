@@ -431,7 +431,7 @@ internal fun FloatingOverlayContent(
         )
         if (result.isSuccess) {
             diagnosticAutoReportSent = true
-            AppLogger.i("AutomaticEvidence", "Diagnóstico enviado automáticamente tras tres minutos de Auto-Scan")
+            AppLogger.i("AutomaticEvidence", "Diagnóstico enviado automáticamente tras dos minutos de Auto-Scan")
         } else {
             AppLogger.w("AutomaticEvidence", "No se pudo enviar el diagnóstico automático: ${result.exceptionOrNull()?.javaClass?.simpleName}")
         }

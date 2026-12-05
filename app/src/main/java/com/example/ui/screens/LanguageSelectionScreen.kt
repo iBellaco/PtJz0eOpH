@@ -40,6 +40,7 @@ import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechGoldLight
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.TextMuted
@@ -123,11 +124,11 @@ fun LanguageSelectionScreen(
                 .fillMaxWidth()
                 .height(56.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = HextechGold)
+            colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent)
         ) {
             Text(
                 text = com.example.util.tr(buttonText),
-                color = HextechDarkBg,
+                color = HextechGoldContent,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp
             )

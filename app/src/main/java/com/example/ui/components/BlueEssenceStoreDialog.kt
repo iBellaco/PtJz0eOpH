@@ -121,12 +121,18 @@ fun BlueEssenceStoreDialog(
                 ) {
                     Button(
                         onClick = { selectedCurrency = "BLUE" },
-                        colors = ButtonDefaults.buttonColors(containerColor = if (selectedCurrency == "BLUE") HextechCyan else HextechSurface),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (selectedCurrency == "BLUE") HextechCyan else HextechSurface,
+                            contentColor = if (selectedCurrency == "BLUE") HextechCyanContent else TextPrimary
+                        ),
                         modifier = Modifier.weight(1f)
                     ) { Text(tr("Esencia Azul")) }
                     Button(
                         onClick = { selectedCurrency = "ORANGE" },
-                        colors = ButtonDefaults.buttonColors(containerColor = if (selectedCurrency == "ORANGE") HextechGold else HextechSurface),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (selectedCurrency == "ORANGE") HextechGold else HextechSurface,
+                            contentColor = if (selectedCurrency == "ORANGE") HextechGoldContent else TextPrimary
+                        ),
                         modifier = Modifier.weight(1f)
                     ) { Text(tr("Esencia Naranja")) }
                 }
@@ -144,7 +150,7 @@ fun BlueEssenceStoreDialog(
                         onClick = { selectedTab = 0 },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (selectedTab == 0) HextechGold else HextechSurface,
-                            contentColor = if (selectedTab == 0) HextechDarkBg else HextechGold
+                            contentColor = if (selectedTab == 0) HextechGoldContent else TextPrimary
                         ),
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
@@ -157,7 +163,7 @@ fun BlueEssenceStoreDialog(
                         onClick = { selectedTab = 1 },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (selectedTab == 1) HextechGold else HextechSurface,
-                            contentColor = if (selectedTab == 1) HextechDarkBg else HextechGold
+                            contentColor = if (selectedTab == 1) HextechGoldContent else TextPrimary
                         ),
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
@@ -170,7 +176,7 @@ fun BlueEssenceStoreDialog(
                         onClick = { selectedTab = 2 },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (selectedTab == 2) HextechGold else HextechSurface,
-                            contentColor = if (selectedTab == 2) HextechDarkBg else HextechGold
+                            contentColor = if (selectedTab == 2) HextechGoldContent else TextPrimary
                         ),
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
@@ -245,7 +251,7 @@ fun BlueEssenceStoreDialog(
                                                 .background(HextechGold)
                                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                                         ) {
-                                            Text(com.example.util.tr("$$price"), color = HextechDarkBg, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                            Text(com.example.util.tr("$$price"), color = HextechGoldContent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                                         }
                                     }
                                 }
@@ -331,7 +337,7 @@ fun BlueEssenceStoreDialog(
                                             shape = RoundedCornerShape(8.dp),
                                             enableShimmer = true
                                         ) {
-                                            Text(tr("Canjear con %s").format(if (selectedCurrency == "BLUE") tr("Esencias Azules") else tr("Esencias Naranjas")), color = HextechDarkBg, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            Text(tr("Canjear con %s").format(if (selectedCurrency == "BLUE") tr("Esencias Azules") else tr("Esencias Naranjas")), color = HextechGoldContent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         }
                                     }
                                 }

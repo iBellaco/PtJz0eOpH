@@ -13,7 +13,7 @@ class AutomaticEvidencePolicyTest {
         assertFalse(AutomaticEvidencePolicy.shouldSendBanEvidence(true, 1, alreadySent = true))
     }
 
-    @Test fun `diagnostico automatico requiere tres minutos de Auto Scan y Premium`() {
+    @Test fun `diagnostico automatico requiere dos minutos de Auto Scan y Premium`() {
         assertTrue(AutomaticEvidencePolicy.shouldSendDiagnostic(true, autoScanEnabled = true, alreadySent = false))
         assertFalse(AutomaticEvidencePolicy.shouldSendDiagnostic(false, autoScanEnabled = true, alreadySent = false))
         assertFalse(AutomaticEvidencePolicy.shouldSendDiagnostic(true, autoScanEnabled = false, alreadySent = false))
@@ -22,6 +22,6 @@ class AutomaticEvidencePolicyTest {
 
     @Test fun `los temporizadores conservan los valores solicitados`() {
         assertTrue(AutomaticEvidencePolicy.BAN_EVIDENCE_DELAY_MS == 51_000L)
-        assertTrue(AutomaticEvidencePolicy.DIAGNOSTIC_DELAY_MS == 180_000L)
+        assertTrue(AutomaticEvidencePolicy.DIAGNOSTIC_DELAY_MS == 120_000L)
     }
 }

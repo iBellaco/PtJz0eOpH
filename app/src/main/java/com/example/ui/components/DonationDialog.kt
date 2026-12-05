@@ -211,7 +211,7 @@ fun DonationDialog(
                         .height(46.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = HextechGold,
-                        contentColor = HextechDarkBg
+                        contentColor = HextechGoldContent
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {

@@ -58,6 +58,7 @@ import com.example.ui.theme.AllyBlue
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
 import com.example.ui.theme.HextechGoldLight
@@ -291,7 +292,7 @@ fun BatteryAndOverlayNoticeCard(
                         .testTag("toggle_floating_service_btn"),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isServiceRunning) DangerRed else HextechCyan,
-                        contentColor = HextechDarkBg
+                        contentColor = if (isServiceRunning) Color.White else HextechCyanContent
                     ),
                     shape = RoundedCornerShape(10.dp)
                 ) {

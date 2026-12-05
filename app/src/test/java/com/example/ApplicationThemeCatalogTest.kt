@@ -68,6 +68,16 @@ class ApplicationThemeCatalogTest {
     }
 
     @Test
+    fun `colored control foregrounds remain readable for every theme accent`() {
+        for (theme in AppTheme.entries) {
+            val primary = AppThemeManager.readableAccent(theme.primary, theme)
+            val secondary = AppThemeManager.readableAccent(theme.secondary, theme)
+            assertContrast("${theme.id} primary control", AppThemeManager.readableOn(primary), primary, 4.5f)
+            assertContrast("${theme.id} secondary control", AppThemeManager.readableOn(secondary), secondary, 4.5f)
+        }
+    }
+
+    @Test
     fun `regional text is adjusted when a palette would hide it`() {
         for (theme in AppTheme.entries) {
             for (background in listOf(theme.background, theme.surface, theme.surfaceVariant)) {

@@ -93,8 +93,11 @@ import com.example.ui.components.FormattedWildRiftText
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
+import com.example.ui.theme.AppThemeManager
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechGoldLight
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
@@ -355,7 +358,7 @@ fun PersonalTierListView(
                     label = { Text(tr("Todas las Colas"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = HextechGold,
-                        selectedLabelColor = HextechDarkBg
+                        selectedLabelColor = HextechGoldContent
                     )
                 )
 
@@ -365,7 +368,7 @@ fun PersonalTierListView(
                     label = { Text(tr("Clasificatoria Normal"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = HextechCyan,
-                        selectedLabelColor = HextechDarkBg
+                        selectedLabelColor = HextechCyanContent
                     )
                 )
 
@@ -395,7 +398,7 @@ fun PersonalTierListView(
                     label = { Text(tr("Todas las Líneas"), fontSize = 11.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = HextechGold,
-                        selectedLabelColor = HextechDarkBg
+                        selectedLabelColor = HextechGoldContent
                     )
                 )
 
@@ -406,7 +409,7 @@ fun PersonalTierListView(
                         label = { Text(tr(role.displayName), fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = HextechCyan,
-                            selectedLabelColor = HextechDarkBg
+                            selectedLabelColor = HextechCyanContent
                         )
                     )
                 }
@@ -988,7 +991,7 @@ private fun TierRowVisual(
                     ) {
                         Text(
                             text = com.example.util.tr(grade.label),
-                            color = HextechDarkBg,
+                            color = AppThemeManager.readableOn(badgeColor),
                             fontWeight = FontWeight.Black,
                             fontSize = 14.sp
                         )

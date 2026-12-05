@@ -392,10 +392,10 @@ fun FAQScreen(
             confirmButton = {
                 Button(
                     onClick = { selectedFaq = null },
-                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold),
+                    colors = ButtonDefaults.buttonColors(containerColor = HextechGold, contentColor = HextechGoldContent),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(tr("Entendido"), color = HextechDarkBg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(tr("Entendido"), color = HextechGoldContent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
         )

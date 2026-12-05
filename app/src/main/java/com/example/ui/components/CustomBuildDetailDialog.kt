@@ -308,7 +308,7 @@ fun CustomBuildDetailDialog(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = HextechGold,
-                                    contentColor = Color.Black
+                                    contentColor = HextechGoldContent
                                 )
                             ) {
                                 Row(
@@ -1015,12 +1015,13 @@ fun CustomBuildDetailDialog(
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFFF8C00)
+                                containerColor = Color(0xFFFF8C00),
+                                contentColor = AppThemeManager.readableOn(Color(0xFFFF8C00))
                             ),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(com.example.util.tr("Confirmar (${CreatorSubscriptionManager.SUBSCRIPTION_EN_COST} EN)"), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = HextechDarkBg)
+                            Text(com.example.util.tr("Confirmar (${CreatorSubscriptionManager.SUBSCRIPTION_EN_COST} EN)"), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = AppThemeManager.readableOn(Color(0xFFFF8C00)))
                         }
                     }
                 }

@@ -82,8 +82,10 @@ import com.example.data.FeedbackRepository
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
 import com.example.ui.theme.HextechCyan
+import com.example.ui.theme.HextechCyanContent
 import com.example.ui.theme.HextechDarkBg
 import com.example.ui.theme.HextechGold
+import com.example.ui.theme.HextechGoldContent
 import com.example.ui.theme.HextechSurface
 import com.example.ui.theme.HextechSurfaceVariant
 import com.example.ui.theme.TextMuted
@@ -296,7 +298,7 @@ fun SupportReportDialog(
                             label = { Text(tr("Soporte General"), fontSize = 11.sp, fontWeight = if (selectedTag == "SOPORTE") FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechCyan,
-                                selectedLabelColor = HextechDarkBg,
+                                selectedLabelColor = HextechCyanContent,
                                 containerColor = HextechSurface,
                                 labelColor = HextechCyan
                             ),
@@ -312,7 +314,7 @@ fun SupportReportDialog(
                             label = { Text(tr("Verificar perfil"), fontSize = 11.sp, fontWeight = if (selectedTag == "VERIFICAR") FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechCyan,
-                                selectedLabelColor = HextechDarkBg,
+                                selectedLabelColor = HextechCyanContent,
                                 containerColor = HextechSurface,
                                 labelColor = HextechCyan
                             ),
@@ -328,7 +330,7 @@ fun SupportReportDialog(
                             label = { Text(tr("Patrocinador"), fontSize = 11.sp, fontWeight = if (selectedTag == "PATROCINADOR") FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechGold,
-                                selectedLabelColor = HextechDarkBg,
+                                selectedLabelColor = HextechGoldContent,
                                 containerColor = HextechSurface,
                                 labelColor = HextechGold
                             ),
@@ -347,7 +349,7 @@ fun SupportReportDialog(
                             label = { Text(tr("Streamer"), fontSize = 11.sp, fontWeight = if (selectedTag == "STREAMER") FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechCyan,
-                                selectedLabelColor = HextechDarkBg,
+                                selectedLabelColor = HextechCyanContent,
                                 containerColor = HextechSurface,
                                 labelColor = HextechCyan
                             ),
@@ -360,7 +362,7 @@ fun SupportReportDialog(
                             label = { Text(tr("Premium"), fontSize = 11.sp, fontWeight = if (selectedTag == "PREMIUM") FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = HextechGold,
-                                selectedLabelColor = HextechDarkBg,
+                                selectedLabelColor = HextechGoldContent,
                                 containerColor = HextechSurface,
                                 labelColor = HextechGold
                             ),
@@ -814,13 +816,13 @@ fun SupportReportDialog(
                         if (isSubmitting) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = HextechDarkBg,
+                                color = HextechCyanContent,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = tr("Enviando reporte..."),
-                                color = HextechDarkBg,
+                                color = HextechCyanContent,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
@@ -828,13 +830,13 @@ fun SupportReportDialog(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
                                 contentDescription = null,
-                                tint = HextechDarkBg,
+                                tint = HextechCyanContent,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = tr("Enviar Reporte de Soporte"),
-                                color = HextechDarkBg,
+                                color = HextechCyanContent,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
