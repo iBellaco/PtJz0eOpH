@@ -189,10 +189,15 @@ class ParallelValidationTest(unittest.TestCase):
         self.assertNotIn('KEY_PASSWORD', build['env'])
         self.assertEqual("github.ref == 'refs/heads/main'", self.step('find-validated-apk',
             'Validate production version is newer than the last release')['if'])
-        restore = self.step('build-apk', 'Restore persistent debug keystore')['env']
-        self.assertEqual('true', restore['COACH_REQUIRE_PERSISTENT_SIGNING'])
-        self.assertEqual('false', restore['COACH_ALLOW_EPHEMERAL_TEST_SIGNING'])
-        self.assertEqual('false', build['env']['COACH_ALLOW_EPHEMERAL_TEST_SIGNING'])
+        restore = self.step('build-apk', 'Prepare signing keystore')['env']
+        self.assertEqual("${{ github.ref == 'refs/heads/main' && 'true' || 'false' }}",
+                         restore['COACH_REQUIRE_PERSISTENT_SIGNING'])
+        self.assertEqual("${{ github.ref != 'refs/heads/main' && 'true' || 'false' }}",
+                         restore['COACH_ALLOW_EPHEMERAL_TEST_SIGNING'])
+        self.assertEqual("${{ github.ref != 'refs/heads/main' && 'true' || 'false' }}",
+                         build['env']['COACH_ALLOW_EPHEMERAL_TEST_SIGNING'])
+        self.assertEqual("github.ref == 'refs/heads/main'",
+                         self.step('find-validated-apk', 'Check access to the persistent signing identity')['if'])
         self.assertEqual("github.ref == 'refs/heads/main'", self.step('build-and-release',
             'Verify the validated APK still carries the persistent signature')['if'])
         self.assertEqual("github.ref == 'refs/heads/main'", self.step('build-and-release',
