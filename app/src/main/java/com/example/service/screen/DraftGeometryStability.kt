@@ -68,7 +68,10 @@ internal class DraftGeometryStability {
         val nextEnemy = enemyGrid(candidate)
         val enemy = select(5, nextEnemy, enemyMeasured && separated(nextEnemy), enemyGrid(baseline))
         return candidate.copy(
-            allyAvatarCenterX = allyXs.first(), allySlotXRatios = allyXs,
+            allyAvatarCenterX = if (baseline.measuredBanGeometry &&
+                baseline.allySlotXRatios.any { abs(it - baseline.allyAvatarCenterX) >= .02f })
+                baseline.allyAvatarCenterX else allyXs.first(),
+            allySlotXRatios = allyXs,
             allySlotYRatios = ally.ys, allySlotDiameterRatios = ally.diameters,
             enemyAvatarCenterX = enemy.xs.first(), enemySlotXRatios = enemy.xs,
             enemySlotYRatios = enemy.ys, enemySlotDiameterRatios = enemy.diameters

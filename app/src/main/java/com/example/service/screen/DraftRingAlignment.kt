@@ -64,7 +64,8 @@ internal object DraftRingAlignment {
 
     fun align(bitmap: Bitmap, base: VisionCalibrationConfig, excluded: Rect?, ignoreDebugRings: Boolean = false,
               previous: VisionCalibrationConfig = base, onEnemyMeasured: (() -> Unit)? = null,
-              bounds: Rect = DraftFrameGeometry.contentBounds(bitmap)): VisionCalibrationConfig {
+              bounds: Rect = DraftFrameGeometry.contentBounds(bitmap),
+              alignEnemy: Boolean = true): VisionCalibrationConfig {
         if (bounds != Rect(0, 0, bitmap.width, bitmap.height)) {
             // Measure the game content before downsampling. On a square capture,
             // black bars otherwise consume most of the 720px processing budget
@@ -89,7 +90,7 @@ internal object DraftRingAlignment {
                 val mask = excluded?.let { Rect(it).takeIf { rect -> rect.intersect(bounds) }
                     ?.apply { offset(-bounds.left, -bounds.top) } }
                 return mapSlots(align(content, mapSlots(base, true), mask, ignoreDebugRings,
-                    mapSlots(previous, true), onEnemyMeasured, Rect(0, 0, content.width, content.height)), false)
+                    mapSlots(previous, true), onEnemyMeasured, Rect(0, 0, content.width, content.height), alignEnemy), false)
             } finally { content.recycle() }
         }
         if (bitmap.width > 1280 || bitmap.height > 720) {
@@ -100,7 +101,7 @@ internal object DraftRingAlignment {
                 val mask = excluded?.let { Rect(floor(it.left * scale).toInt(), floor(it.top * scale).toInt(),
                     ceil(it.right * scale).toInt(), ceil(it.bottom * scale).toInt()) }
                 return align(reduced, base, mask, ignoreDebugRings, previous, onEnemyMeasured,
-                    Rect(0, 0, reduced.width, reduced.height))
+                    Rect(0, 0, reduced.width, reduced.height), alignEnemy)
             } finally { reduced.recycle() }
         }
         val w = bitmap.width; val h = bitmap.height
@@ -363,7 +364,7 @@ internal object DraftRingAlignment {
                 .filter { nominal == null || it.meanCoverage() >= nominal.meanCoverage() + 4f }
             return alternatives.maxByOrNull { it.meanCoverage() } ?: nominal
         }
-        val ally = fitColumn(true); val enemy = fitColumn(false)
+        val ally = fitColumn(true); val enemy = if (alignEnemy) fitColumn(false) else null
         if (enemy != null) onEnemyMeasured?.invoke()
         return base.copy(
             allyAvatarCenterX = if (splitAllyGeometry) base.allyAvatarCenterX
