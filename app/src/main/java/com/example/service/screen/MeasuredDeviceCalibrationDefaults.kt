@@ -29,8 +29,8 @@ internal object MeasuredDeviceCalibrationDefaults {
         enemyAvatarCenterX = .959f,
         avatarDiameterRatio = .11f,
         allySlotXRatios = List(5) { .072f },
-        allySlotYRatios = listOf(.188f, .324f, .458f, .591f, .725f),
-        allySlotDiameterRatios = listOf(.11f, .11f, .11f, .11f, .105f),
+        allySlotYRatios = listOf(.188f, .324f, .457f, .590f, .722f),
+        allySlotDiameterRatios = List(5) { .11f },
         enemySlotXRatios = List(5) { .959f },
         enemySlotYRatios = listOf(.188f, .324f, .457f, .590f, .722f),
         enemySlotDiameterRatios = List(5) { .11f },
@@ -65,14 +65,14 @@ internal object MeasuredDeviceCalibrationDefaults {
         enemyAvatarCenterX = .9589764f,
         avatarDiameterRatio = .11f,
         allySlotXRatios = List(5) { .07296875f },
-        allySlotYRatios = listOf(.191541f, .32586777f, .45821923f, .589583f, .7219344f),
-        allySlotDiameterRatios = listOf(.11f, .11f, .11f, .11f, .105f),
+        allySlotYRatios = listOf(.188f, .324f, .457f, .590f, .722f),
+        allySlotDiameterRatios = List(5) { .11f },
         enemySlotXRatios = List(5) { .9589764f },
         enemySlotYRatios = listOf(.188f, .324f, .457f, .590f, .722f),
         enemySlotDiameterRatios = List(5) { .11f },
-        allyBanXRatios = listOf(.028930817f, .062893085f, .09937107f, .13710693f, .17358491f),
-        allyBanYRatios = listOf(.05138889f, .05f, .05138889f, .048611112f, .05f),
-        allyBanDiameterRatios = List(5) { .058333334f },
+        allyBanXRatios = List(5) { .028930817f + it * (.17358491f - .028930817f) / 4f },
+        allyBanYRatios = List(5) { .052f },
+        allyBanDiameterRatios = List(5) { .06f },
         manualAllyBans = false,
         measuredBanGeometry = true,
         enemyBanXRatios = listOf(.82589984f, .8629211f, .8999424f, .9369637f, .973985f),
@@ -101,7 +101,7 @@ internal object MeasuredDeviceCalibrationDefaults {
         enemyAvatarCenterX = .909375f,
         avatarDiameterRatio = .11f,
         allySlotXRatios = List(5) { .0921875f },
-        allySlotYRatios = listOf(.188f, .324f, .458f, .591f, .725f),
+        allySlotYRatios = listOf(.1875f, .31944445f, .453125f, .5868056f, .7204861f),
         allySlotDiameterRatios = listOf(.105f, .105f, .105f, .105f, .1f),
         enemySlotXRatios = List(5) { .909375f },
         enemySlotYRatios = listOf(.1875f, .31944445f, .453125f, .5868056f, .7204861f),
@@ -142,13 +142,13 @@ internal object MeasuredDeviceCalibrationDefaults {
         // Empty allied placeholders (the selected rows are aligned to
         // allyAvatarCenterX by DraftRingAlignment).
         allySlotXRatios = listOf(.09018748f, .08828125f, .08828125f, .08828125f, .08828125f),
-        allySlotYRatios = listOf(.1892361f, .32415208f, .45833334f, .5915132f, .7256944f),
+        allySlotYRatios = listOf(.188f, .324f, .457f, .59f, .722f),
         allySlotDiameterRatios = listOf(.105f, .105f, .105f, .105f, .1f),
         enemySlotXRatios = List(5) { .91421247f },
         enemySlotYRatios = listOf(.188f, .324f, .457f, .59f, .722f),
         enemySlotDiameterRatios = List(5) { .105f },
         allyBanXRatios = listOf(.074375f, .13f, .14625f, .1825f, .219375f),
-        allyBanYRatios = listOf(.05277778f, .056944445f, .05277778f, .05277778f, .05277778f),
+        allyBanYRatios = List(5) { .05f },
         allyBanDiameterRatios = List(5) { .06388889f },
         manualAllyBans = false,
         measuredBanGeometry = true,
@@ -177,8 +177,8 @@ internal object MeasuredDeviceCalibrationDefaults {
         enemyAvatarCenterX = .90703124f,
         avatarDiameterRatio = .11f,
         allySlotXRatios = List(5) { .12303629f },
-        allySlotYRatios = listOf(.188f, .324f, .458f, .591f, .725f),
-        allySlotDiameterRatios = listOf(.11f, .11f, .11f, .11f, .105f),
+        allySlotYRatios = listOf(.18950696f, .3253833f, .45826235f, .5911414f, .72302145f),
+        allySlotDiameterRatios = List(5) { .11f },
         enemySlotXRatios = List(5) { .90703124f },
         enemySlotYRatios = listOf(.18950696f, .3253833f, .45826235f, .5911414f, .72302145f),
         enemySlotDiameterRatios = List(5) { .11f },
@@ -188,7 +188,7 @@ internal object MeasuredDeviceCalibrationDefaults {
         manualAllyBans = true,
         measuredBanGeometry = true,
         enemyBanXRatios = listOf(.77501595f, .8100701f, .8470363f, .8833652f, .9203314f),
-        enemyBanYRatios = listOf(.05f, .048611112f, .048611112f, .05f, .05277778f),
+        enemyBanYRatios = List(5) { .052f },
         enemyBanDiameterRatios = List(5) { .06f },
         manualEnemyBans = true,
         topAvatarYRatio = .045f,
@@ -211,19 +211,19 @@ internal object MeasuredDeviceCalibrationDefaults {
         allyAvatarCenterX = .1140625f,
         enemyAvatarCenterX = .9164063f,
         avatarDiameterRatio = .11f,
-        allySlotXRatios = listOf(.1140625f, .1140625f, .06953125f, .06953125f, .06953125f),
-        allySlotYRatios = listOf(.1928934f, .32787907f, .42808804f, .5578877f, .6886633f),
-        allySlotDiameterRatios = listOf(.11f, .11f, .11f, .11f, .105f),
+        allySlotXRatios = List(5) { .1140625f },
+        allySlotYRatios = listOf(.18819442f, .32350618f, .45583317f, .5881601f, .71949214f),
+        allySlotDiameterRatios = List(5) { .11f },
         enemySlotXRatios = List(5) { .9164063f },
         enemySlotYRatios = listOf(.18819442f, .32350618f, .45583317f, .5881601f, .71949214f),
         enemySlotDiameterRatios = List(5) { .11f },
-        allyBanXRatios = listOf(.06923077f, .10512821f, .14166667f, .17884615f, .21730769f),
-        allyBanYRatios = listOf(.05138889f, .048611112f, .05f, .048611112f, .048611112f),
+        allyBanXRatios = List(5) { .06923077f + it * (.21730769f - .06923077f) / 4f },
+        allyBanYRatios = List(5) { .05f },
         allyBanDiameterRatios = List(5) { .06388889f },
         manualAllyBans = false,
         measuredBanGeometry = true,
-        enemyBanXRatios = listOf(.7826923f, .8211538f, .85641026f, .8923077f, .9301282f),
-        enemyBanYRatios = listOf(.05138889f, .05138889f, .048611112f, .047222223f, .05277778f),
+        enemyBanXRatios = List(5) { .7826923f + it * (.9301282f - .7826923f) / 4f },
+        enemyBanYRatios = List(5) { .05f },
         enemyBanDiameterRatios = List(5) { .06388889f },
         manualEnemyBans = false,
         topAvatarYRatio = .045f,
@@ -295,5 +295,31 @@ internal object MeasuredDeviceCalibrationDefaults {
                 it.model.lowercase(Locale.ROOT) == normalizedModel &&
                 it.landscapeWidth == landscapeWidth && it.landscapeHeight == landscapeHeight
         }?.config
+    }
+
+    /** Repairs persisted asymmetric factory rows on the two owner-reported devices. */
+    fun alignReportedDeviceRows(manufacturer: String, model: String, config: VisionCalibrationConfig): VisionCalibrationConfig {
+        val vendor = manufacturer.trim().lowercase(Locale.ROOT)
+        val device = model.trim().lowercase(Locale.ROOT)
+        val affected = (vendor == "nubia" && device == "nx809j") ||
+            (vendor == "samsung" && device == "sm-s938b")
+        if (!affected || !config.measuredBanGeometry) return config
+        fun evenRow(values: List<Float>): List<Float> {
+            if (values.size != 5) return values
+            val start = values.first()
+            val end = values.last()
+            return List(5) { start + it * (end - start) / 4f }
+        }
+        val sharedBanY = ((config.allyBanYRatios + config.enemyBanYRatios).average()).toFloat()
+        return config.copy(
+            allySlotXRatios = List(5) { config.allyAvatarCenterX },
+            allySlotYRatios = config.enemySlotYRatios,
+            allySlotDiameterRatios = config.enemySlotDiameterRatios,
+            allyBanXRatios = evenRow(config.allyBanXRatios),
+            enemyBanXRatios = evenRow(config.enemyBanXRatios),
+            allyBanYRatios = List(5) { sharedBanY },
+            enemyBanYRatios = List(5) { sharedBanY },
+            allyBanDiameterRatios = config.enemyBanDiameterRatios
+        )
     }
 }

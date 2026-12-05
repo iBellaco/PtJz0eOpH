@@ -26,9 +26,9 @@ data class VisionCalibrationConfig(
     val allySlotYRatios: List<Float> = listOf(
         0.188f,
         0.324f,
-        0.458f,
-        0.591f,
-        0.725f
+        0.457f,
+        0.590f,
+        0.722f
     ),
 
     // Ratios verticales Y para los 5 slots enemigos (0..4)
