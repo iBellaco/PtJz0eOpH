@@ -1,7 +1,9 @@
 """Restore Android client configuration from Actions Secrets without logging its contents."""
 import json
+import importlib.util
 import os
 from pathlib import Path
+import subprocess
 import sys
 
 
@@ -19,6 +21,13 @@ LOCAL_VALIDATION_DOCUMENT = {
     }],
     'configuration_version': '1',
 }
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+signing_spec = importlib.util.spec_from_file_location(
+    'private_signing_for_google_services', SCRIPT_DIR / 'restore-private-signing.py'
+)
+private_signing = importlib.util.module_from_spec(signing_spec)
+signing_spec.loader.exec_module(private_signing)
 
 
 def is_local_validation(environment):
@@ -47,7 +56,28 @@ def parse_google_services(value):
         raise ValueError('El Secret debe contener un google-services.json válido para com.wrcoach.') from None
 
 
-def restore(root, environment):
+def read_private_google_services(environment):
+    """Read the Android config from the validated private draft store."""
+    try:
+        manifest = json.loads((SCRIPT_DIR.parent / 'coach-signing.json').read_text())
+        result = subprocess.run(
+            ['gh', 'api', f"repos/{manifest['repository']}/releases/{manifest['release_id']}"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False
+        )
+        if result.returncode:
+            raise ValueError()
+        document = json.loads(result.stdout)
+        private_signing.private_environment(document, manifest)
+        body = json.loads(document.get('body', ''))
+        config = body.get('google_services_json')
+        if not isinstance(config, dict):
+            raise ValueError()
+        return parse_google_services(json.dumps(config))
+    except (OSError, TypeError, ValueError, KeyError, AttributeError):
+        raise ValueError('No se pudo restaurar la configuración Android privada prevista.') from None
+
+
+def restore(root, environment, private_reader=None):
     value = environment.get('COACH_GOOGLE_SERVICES_JSON', '')
     # Forked pull requests cannot receive repository secrets, so their
     # validation build may use the harmless fixture. A supplied Secret must
@@ -57,8 +87,14 @@ def restore(root, environment):
         document = LOCAL_VALIDATION_DOCUMENT
     else:
         if not value.strip():
-            raise ValueError('Falta el Secret COACH_GOOGLE_SERVICES_JSON en GitHub Actions.')
-        document = parse_google_services(value)
+            if environment.get('GITHUB_ACTIONS') == 'true' and \
+                    environment.get('COACH_ALLOW_PRIVATE_GOOGLE_SERVICES') == 'true':
+                document = (private_reader(environment) if private_reader is not None
+                            else read_private_google_services(environment))
+            else:
+                raise ValueError('Falta el Secret COACH_GOOGLE_SERVICES_JSON en GitHub Actions.')
+        else:
+            document = parse_google_services(value)
     target = root / 'app' / 'google-services.json'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(document, indent=2) + '\n')
@@ -71,6 +107,9 @@ if __name__ == '__main__':
         restore(Path.cwd(), os.environ)
         if is_local_validation(os.environ) and not os.environ.get('COACH_GOOGLE_SERVICES_JSON', '').strip():
             print('Configuración Android local de validación restaurada; no se usó el Secret de producción.')
+        elif (os.environ.get('COACH_ALLOW_PRIVATE_GOOGLE_SERVICES') == 'true'
+              and not os.environ.get('COACH_GOOGLE_SERVICES_JSON', '').strip()):
+            print('Configuración Android restaurada desde el almacenamiento privado de firma.')
         else:
             print('Configuración Android restaurada desde el Secret de Actions.')
     except ValueError as error:
