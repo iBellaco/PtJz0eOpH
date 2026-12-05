@@ -10,6 +10,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.example.ui.components.coachClickable
@@ -149,7 +150,9 @@ private fun AnimatedMetaChip(
         label = "regionContainerColor"
     )
     val labelColor by animateColorAsState(
-        targetValue = if (selected) theme.textPrimary else theme.textSecondary,
+        targetValue = if (selected) {
+            if (containerColor.luminance() > 0.55f) Color(0xFF111827) else theme.textPrimary
+        } else theme.textSecondary,
         animationSpec = spring(stiffness = 420f),
         label = "regionLabelColor"
     )
@@ -411,7 +414,7 @@ fun TierListTab(
                 ) {
                     Text(
                         text = com.example.util.tr("Servidor") + ":",
-                        color = appTheme.secondary,
+                        color = appTheme.textPrimary,
                         fontSize = if (isOverlay) 10.sp else 11.5.sp,
                         fontWeight = FontWeight.Bold
                     )

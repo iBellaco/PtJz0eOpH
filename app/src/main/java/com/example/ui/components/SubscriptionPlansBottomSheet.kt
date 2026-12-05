@@ -203,6 +203,9 @@ private fun SavingsBadge(plan: EssencePremiumPlan, currency: EssenceCurrency) {
 }
 
 internal fun economyFailure(error: Throwable?): String = when {
+    error is com.example.data.EconomyPendingException -> error.message ?: "La solicitud sigue pendiente."
+    error is com.example.data.EconomyReviewException -> error.message ?: "La solicitud requiere revisión."
+    error is com.example.data.EconomyUnconfirmedException -> error.message ?: "Consulta el estado antes de reintentar."
     generateSequence(error) { it.cause }.any { it is com.google.firebase.firestore.FirebaseFirestoreException && it.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED } ->
         "No se pudo autorizar la operación. No se descontaron esencias."
     error?.message?.contains("Esencias insuficientes") == true -> "Esencias insuficientes"
