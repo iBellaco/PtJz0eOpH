@@ -591,7 +591,11 @@ object DraftVisionScanner {
             val keepCustomizedGlobal = activeCaptureProfile == null && !hasProfiles && customizedGlobal
             val baseline = profileConfig ?: if (keepCustomizedGlobal) globalCalibrationConfig
                 else measured ?: if (activeCaptureProfile == null && !hasProfiles) globalCalibrationConfig else generic
-            val selected = MeasuredDeviceCalibrationDefaults.restoreBanRow(baseline, measured)
+            val selected = MeasuredDeviceCalibrationDefaults.alignReportedDeviceRows(
+                android.os.Build.MANUFACTURER,
+                android.os.Build.MODEL,
+                MeasuredDeviceCalibrationDefaults.restoreBanRow(baseline, measured)
+            )
             // Older reports also saved untouched factory coordinates. Those still need ring alignment.
             activeFrameRelativeProfile = measured != null && selected.samePickGeometry(measured)
             alignMeasuredSlots = activeFrameRelativeProfile

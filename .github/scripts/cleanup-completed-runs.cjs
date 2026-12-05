@@ -34,6 +34,13 @@ module.exports = async ({ github, context, core }, workflowMinimum = 10, release
     .sort((a, b) => new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at));
   const keep = new Set(published.slice(0, releaseLimit - 1).map(release => release.id));
   keep.add(signingReleaseId);
+  // Protect the private signing store by its stable tag as well as its ID.
+  // The manifest update can reach main after the cleanup workflow has already
+  // started, so an ID-only guard can delete the newly restored draft.
+  const signingTag = 'coach-private-signing-2026';
+  for (const release of releases) {
+    if (release.tag_name === signingTag) keep.add(release.id);
+  }
   // gh release create uploads assets to a draft before publishing it. A parallel
   // service cleanup must not remove that draft while its upload is in progress.
   const uploadGraceMs = 60 * 60 * 1000;
