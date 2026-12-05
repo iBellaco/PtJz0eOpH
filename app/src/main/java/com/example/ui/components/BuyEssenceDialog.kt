@@ -56,6 +56,7 @@ fun BuyEssenceDialog(
     var selectedCurrency by remember { mutableStateOf(initialCurrency) }
     var selectedPackIndex by remember { mutableStateOf(0) }
     var isPurchasing by remember { mutableStateOf(false) }
+    val localizedPrices by PlayBillingEssenceManager.localizedPrices.collectAsState()
 
     val blueEssenceBalance by SubscriptionManager.blueEssence.collectAsState()
     val orangeEssenceBalance by SubscriptionManager.orangeEssence.collectAsState()
@@ -69,6 +70,10 @@ fun BuyEssenceDialog(
     val accentColor = if (isOrange) HextechGold else HextechCyan
     val currentIconRes = if (isOrange) R.drawable.ic_orange_essence else R.drawable.ic_blue_essence
     val currentCurrencyName = if (isOrange) "Esencia Naranja" else "Esencia Azul"
+
+    LaunchedEffect(Unit) {
+        PlayBillingEssenceManager.prepare(context)
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -258,7 +263,7 @@ fun BuyEssenceDialog(
                                     )
                                 }
                                 Text(
-                                    text = com.example.util.tr(pack.displayPrice),
+                                    text = localizedPrices[pack.productId] ?: "—",
                                     color = accentColor,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp

@@ -17,6 +17,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -33,6 +35,8 @@ object PlayBillingEssenceManager {
     private var billingClient: BillingClient? = null
     private var connecting: CompletableDeferred<BillingResult>? = null
     private var productDetails: Map<String, ProductDetails> = emptyMap()
+    private val _localizedPrices = MutableStateFlow<Map<String, String>>(emptyMap())
+    val localizedPrices: StateFlow<Map<String, String>> = _localizedPrices
     private var recoveringPurchases = false
     private var pendingPurchase: CompletableDeferred<Result<Unit>>? = null
 
@@ -46,11 +50,6 @@ object PlayBillingEssenceManager {
         if (products.responseCode != BillingClient.BillingResponseCode.OK) {
             return@withContext Result.failure(IllegalStateException(billingMessage(products)))
         }
-        if (productDetails.isEmpty()) {
-            return@withContext Result.failure(IllegalStateException(
-                "Los productos de Esencia aún no están disponibles en Google Play."
-            ))
-        }
         if (!recoveringPurchases) {
             recoveringPurchases = true
             scope.launch { recoverPurchases(client) }
@@ -62,10 +61,23 @@ object PlayBillingEssenceManager {
         withContext(Dispatchers.Main.immediate) {
             val ready = prepare(context)
             if (ready.isFailure) return@withContext ready
+            val billing = billingClient
+                ?: return@withContext Result.failure(IllegalStateException("Google Play Billing no está disponible."))
             val activity = context.findActivity()
                 ?: return@withContext Result.failure(IllegalStateException("No se encontró una pantalla activa para abrir Google Play."))
-            val details = productDetails[productId]
-                ?: return@withContext Result.failure(IllegalStateException("Este paquete aún no está disponible."))
+            val details = queryProduct(billing, productId) ?: productDetails[productId]
+                ?: return@withContext Result.failure(IllegalStateException(
+                    "Google Play todavía no entrega los detalles de este paquete. Comprueba que su opción de compra esté activa e inténtalo de nuevo."
+                ))
+            val offer = details.oneTimePurchaseOfferDetailsList.orEmpty().firstOrNull()
+                ?: details.oneTimePurchaseOfferDetails
+                ?: return@withContext Result.failure(IllegalStateException(
+                    "Google Play no devolvió una opción de compra activa para este paquete."
+                ))
+            val offerToken = offer.offerToken?.takeIf { it.isNotBlank() }
+                ?: return@withContext Result.failure(IllegalStateException(
+                    "Google Play devolvió una opción de compra incompleta para este paquete."
+                ))
             if (pendingPurchase != null) {
                 return@withContext Result.failure(IllegalStateException("Ya hay una compra en curso."))
             }
@@ -76,14 +88,15 @@ object PlayBillingEssenceManager {
                 .setProductDetailsParamsList(listOf(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
                         .setProductDetails(details)
+                        .setOfferToken(offerToken)
                         .build()
                 ))
                 .build()
-            val launch = billingClient?.launchBillingFlow(activity, flow)
-            if (launch == null || launch.responseCode != BillingClient.BillingResponseCode.OK) {
+            val launch = billing.launchBillingFlow(activity, flow)
+            if (launch.responseCode != BillingClient.BillingResponseCode.OK) {
                 pendingPurchase = null
                 return@withContext Result.failure(IllegalStateException(
-                    launch?.let(::billingMessage) ?: "Google Play Billing no está disponible."
+                    billingMessage(launch)
                 ))
             }
             result.await()
@@ -138,11 +151,40 @@ object PlayBillingEssenceManager {
             client.queryProductDetailsAsync(
                 QueryProductDetailsParams.newBuilder().setProductList(products).build()
             ) { result, details ->
-                productDetails = details.productDetailsList.associateBy { it.productId }
+                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                    cacheProducts(details.productDetailsList)
+                }
                 if (continuation.isActive) continuation.resume(result)
             }
             continuation.invokeOnCancellation { }
         }
+
+    private suspend fun queryProduct(client: BillingClient, productId: String): ProductDetails? =
+        suspendCancellableCoroutine { continuation ->
+            val product = QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(productId)
+                .setProductType(BillingClient.ProductType.INAPP)
+                .build()
+            client.queryProductDetailsAsync(
+                QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
+            ) { result, details ->
+                val found = if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                    details.productDetailsList.firstOrNull { it.productId == productId }
+                } else null
+                found?.let { cacheProducts(listOf(it)) }
+                if (continuation.isActive) continuation.resume(found)
+            }
+            continuation.invokeOnCancellation { }
+        }
+
+    private fun cacheProducts(products: List<ProductDetails>) {
+        productDetails = productDetails + products.associateBy { it.productId }
+        _localizedPrices.value = productDetails.mapNotNull { (id, details) ->
+            val offer = details.oneTimePurchaseOfferDetailsList.orEmpty().firstOrNull()
+                ?: details.oneTimePurchaseOfferDetails
+            offer?.formattedPrice?.let { id to it }
+        }.toMap()
+    }
 
     private fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
         scope.launch {
