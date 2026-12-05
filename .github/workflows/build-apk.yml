@@ -210,7 +210,9 @@ jobs:
     - &id005
       name: Restore Android client configuration for validation or release
       env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         COACH_GOOGLE_SERVICES_JSON: ${{ secrets.COACH_GOOGLE_SERVICES_JSON }}
+        COACH_ALLOW_PRIVATE_GOOGLE_SERVICES: ${{ github.ref == 'refs/heads/main' && 'true' || 'false' }}
         COACH_ALLOW_LOCAL_VALIDATION_CONFIG: ${{ github.ref == 'refs/heads/coach-validacion' || github.base_ref == 'coach-validacion' }}
       run: |
         python3 -m unittest discover -s .github/scripts -p test_google_services.py
@@ -848,7 +850,9 @@ jobs:
     - name: Restore Android client configuration for the release AAB
       if: github.ref == 'refs/heads/main'
       env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         COACH_GOOGLE_SERVICES_JSON: ${{ secrets.COACH_GOOGLE_SERVICES_JSON }}
+        COACH_ALLOW_PRIVATE_GOOGLE_SERVICES: 'true'
         COACH_ALLOW_LOCAL_VALIDATION_CONFIG: 'false'
       run: |
         python3 -m unittest discover -s .github/scripts -p test_google_services.py

@@ -67,6 +67,17 @@ class GoogleServicesTests(unittest.TestCase):
                     'COACH_GOOGLE_SERVICES_JSON': json.dumps(self.document('com.Coach')),
                 })
 
+    def test_main_can_restore_configuration_from_private_draft_store(self):
+        document = self.document('com.wrcoach')
+        document['project_info']['project_id'] = 'wild-rift-private'
+        with tempfile.TemporaryDirectory() as root:
+            target = config.restore(Path(root), {
+                'GITHUB_ACTIONS': 'true',
+                'COACH_ALLOW_PRIVATE_GOOGLE_SERVICES': 'true',
+            }, private_reader=lambda _environment: document)
+            restored = json.loads(target.read_text())
+            self.assertEqual('wild-rift-private', restored['project_info']['project_id'])
+
     @staticmethod
     def document(package):
         return {'project_info': {'project_id': 'example-project'}, 'client': [
