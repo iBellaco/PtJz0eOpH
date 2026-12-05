@@ -189,6 +189,21 @@ object EconomyServiceClient {
         val operationId = submission.first
         check(operationId.isNotBlank()) { appTr("No se pudo completar la operación. Vuelve a intentarlo.") }
         withOperationStorage { operations.adopt(commandKey, operationId) }
+        // Premium purchases can reach the durable queue when the first callable
+        // times out even though the trusted service is already recovering. Retry
+        // the exact same operation id after the queue write so it is settled
+        // immediately when the callable is reachable; server idempotency keeps
+        // this safe if the event-driven worker claimed the row at the same time.
+        if (action == "PURCHASE") {
+            directCall(12_000L)?.let { result ->
+                check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
+                if (result["ok"] == true) {
+                    operations.complete(commandKey)
+                    return result
+                }
+                throw IllegalStateException(appTr("No se pudo completar la operación. Vuelve a intentarlo."))
+            }
+        }
         // Administrative screens must remain usable while the scheduled worker processes
         // a durable request. Callers that opt out still receive the queued/pending state.
         if (!EconomyRequestPolicy.shouldAwaitQueuedResult(action, awaitQueuedResult)) {

@@ -139,9 +139,9 @@ class DeviceDraftProfileTest {
         assertEquals(physical, aligned)
         assertEquals(.07296875f, physical.allyAvatarCenterX, .000001f)
         assertEquals(.9589764f, physical.enemyAvatarCenterX, .000001f)
-        assertEquals(listOf(.028930817f, .062893085f, .09937107f, .13710693f, .17358491f), physical.allyBanXRatios)
+        assertEquals(List(5) { .028930817f + it * (.17358491f - .028930817f) / 4f }, physical.allyBanXRatios)
         assertEquals(listOf(.82589984f, .8629211f, .8999424f, .9369637f, .973985f), physical.enemyBanXRatios)
-        assertEquals(listOf(.191541f, .32586777f, .45821923f, .589583f, .7219344f), physical.allySlotYRatios)
+        assertEquals(physical.enemySlotYRatios, physical.allySlotYRatios)
         assertEquals(listOf(.188f, .324f, .457f, .590f, .722f), physical.enemySlotYRatios)
         assertEquals(.1680967f, physical.topAlly5XRatio, .000001f)
         assertEquals(.973985f, physical.topEnemy5XRatio, .000001f)
@@ -236,7 +236,7 @@ class DeviceDraftProfileTest {
         assertNull(VisionCalibrationConfig.measuredDefaultForCapture("Xiaomi", "CPH2791", 2354, 1080))
     }
 
-    @Test fun samsungSmS938bReferenceKeepsMeasuredRowsAndMovedAllySlots() {
+    @Test fun samsungSmS938bReferenceKeepsMeasuredRowsAndSymmetricAllySlots() {
         val physical = requireNotNull(VisionCalibrationConfig.measuredDefaultForCapture(
             "samsung", "SM-S938B", 2340, 1080
         ))
@@ -249,15 +249,17 @@ class DeviceDraftProfileTest {
 
         assertEquals(physical, aligned)
         assertEquals(physical, literal)
-        assertEquals(listOf(.06923077f, .10512821f, .14166667f, .17884615f, .21730769f), physical.allyBanXRatios)
-        assertEquals(listOf(.7826923f, .8211538f, .85641026f, .8923077f, .9301282f), physical.enemyBanXRatios)
+        assertEquals(List(5) { .06923077f + it * (.21730769f - .06923077f) / 4f }, physical.allyBanXRatios)
+        assertEquals(List(5) { .7826923f + it * (.9301282f - .7826923f) / 4f }, physical.enemyBanXRatios)
+        assertEquals(List(5) { .05f }, physical.allyBanYRatios)
+        assertEquals(List(5) { .05f }, physical.enemyBanYRatios)
         assertFalse(physical.manualAllyBans)
         assertFalse(physical.manualEnemyBans)
         assertTrue(physical.hasExplicitBanGeometry(true))
         assertTrue(physical.hasExplicitBanGeometry(false))
         assertTrue(physical.measuredBanGeometry)
-        assertEquals(listOf(.1140625f, .1140625f, .06953125f, .06953125f, .06953125f), physical.allySlotXRatios)
-        assertEquals(listOf(.1928934f, .32787907f, .42808804f, .5578877f, .6886633f), physical.allySlotYRatios)
+        assertEquals(List(5) { .1140625f }, physical.allySlotXRatios)
+        assertEquals(physical.enemySlotYRatios, physical.allySlotYRatios)
         assertEquals(.17138515f, physical.topAlly5XRatio, .000001f)
         assertEquals(.9734761f, physical.topEnemy5XRatio, .000001f)
         assertNull(VisionCalibrationConfig.measuredDefaultForCapture("Samsung", "SM-S938B", 2340, 1081))
