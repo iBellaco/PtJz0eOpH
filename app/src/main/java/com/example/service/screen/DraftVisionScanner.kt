@@ -532,28 +532,17 @@ object DraftVisionScanner {
     }
 
     /**
-     * Conserva una copia pequeña del último fotograma que realmente procesó el
-     * escáner. No captura la pantalla por separado ni añade otro ciclo de
-     * MediaProjection, por lo que no aumenta el consumo de batería de la sesión.
+     * Conserva una copia del último fotograma que realmente procesó el escáner,
+     * manteniendo sus dimensiones originales. No captura la pantalla por
+     * separado ni añade otro ciclo de MediaProjection, por lo que no aumenta
+     * el consumo de batería de la sesión.
      */
     private fun rememberCalibrationEvidenceFrame(frame: Bitmap, config: VisionCalibrationConfig, capturedAt: Long) {
         if (frame.isRecycled || frame.width <= 0 || frame.height <= 0) return
         val now = android.os.SystemClock.elapsedRealtime()
         synchronized(calibrationEvidenceLock) {
             if (now - lastCalibrationEvidenceCopyAtElapsedMs < CALIBRATION_EVIDENCE_INTERVAL_MS) return
-            val maxWidth = 1280
-            val targetWidth = minOf(frame.width, maxWidth)
-            val targetHeight = (frame.height.toFloat() * targetWidth / frame.width.toFloat())
-                .toInt().coerceAtLeast(1)
-            val copy = try {
-                if (targetWidth != frame.width || targetHeight != frame.height) {
-                    Bitmap.createScaledBitmap(frame, targetWidth, targetHeight, true)
-                } else {
-                    frame.copy(Bitmap.Config.ARGB_8888, false)
-                }
-            } catch (_: Throwable) {
-                null
-            } ?: return
+            val copy = runCatching { frame.copy(Bitmap.Config.ARGB_8888, false) }.getOrNull() ?: return
             val previous = latestCalibrationEvidence
             latestCalibrationEvidence = CalibrationEvidenceFrame(copy, capturedAt, calibrationReportSnapshot(config))
             lastCalibrationEvidenceCopyAtElapsedMs = now
