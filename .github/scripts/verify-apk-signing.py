@@ -1,4 +1,4 @@
-"""Check the actual APK certificate against the restored signing identity."""
+"""Check the actual APK certificate against the validated provenance."""
 import os
 import importlib.util
 import hashlib
@@ -47,7 +47,7 @@ def main():
     if result.returncode or not certificate_matches(result.stdout, expected):
         print('Verificador:', tools[-1].parent.name, 'Código:', result.returncode)
         print('Salida pública del verificador de APK:', result.stdout[:3500], result.stderr[:2000])
-        raise SystemExit('La firma del APK no coincide con la identidad persistente restaurada.')
+        raise SystemExit('La firma del APK no coincide con la identidad validada.')
     apk = Path('app/build/outputs/apk/release/app-release.apk')
     source = Path('app/build.gradle.kts').read_text()
     current = {'source_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
@@ -69,7 +69,7 @@ def main():
             raise SystemExit('El APK no coincide con los archivos, la versión y el certificado validados. No se publicará.')
     else:
         provenance.write_text(json.dumps({'schema': 1, **current}, indent=2) + '\n')
-    print('APK verificado con firma persistente: ' + expected)
+    print('APK verificado con la firma validada: ' + expected)
 
 
 if __name__ == '__main__':
