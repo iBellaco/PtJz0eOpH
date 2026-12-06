@@ -87,13 +87,6 @@ jobs:
       run: |
         echo 'No se encontró un APK validado con el mismo contenido. main solo entrega artefactos; la validación debe completarse en coach-validacion.'
         exit 1
-    - name: Check access to the persistent signing identity
-      if: github.ref == 'refs/heads/main'
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        COACH_PRIVATE_BUILD_CONFIG: ${{ secrets.COACH_PRIVATE_BUILD_CONFIG }}
-        COACH_REQUIRE_PERSISTENT_SIGNING: 'true'
-      run: python3 .github/scripts/restore-private-signing.py --check-access
   catalog-validation:
     needs: find-validated-apk
     if: needs.find-validated-apk.outputs.run_id == ''
@@ -811,83 +804,12 @@ jobs:
         github-token: ${{ secrets.GITHUB_TOKEN }}
     - *id002
     - *id006
-    - name: Prepare environment files for the release AAB
-      if: github.ref == 'refs/heads/main'
-      run: |
-        if [ ! -f ".env" ]; then
-          if [ -f ".env.example" ]; then
-            cp .env.example .env
-          else
-            touch .env
-          fi
-        fi
-        cp .env app/.env 2>/dev/null || true
-    - name: Set up Gradle for the release AAB
-      if: github.ref == 'refs/heads/main'
-      uses: gradle/actions/setup-gradle@v4
-      with:
-        gradle-version: 9.3.1
-        cache-disabled: false
-    - name: Restore persistent signing identity for the release AAB
-      if: github.ref == 'refs/heads/main'
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        COACH_PRIVATE_BUILD_CONFIG: ${{ secrets.COACH_PRIVATE_BUILD_CONFIG }}
-        COACH_REQUIRE_PERSISTENT_SIGNING: 'true'
-        COACH_ALLOW_EPHEMERAL_TEST_SIGNING: 'false'
-      run: python3 .github/scripts/restore-private-signing.py
-    - name: Restore Android client configuration for the release AAB
-      if: github.ref == 'refs/heads/main'
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        COACH_PRIVATE_BUILD_CONFIG: ${{ secrets.COACH_PRIVATE_BUILD_CONFIG }}
-        COACH_ALLOW_LOCAL_VALIDATION_CONFIG: 'false'
-      run: |
-        python3 -m unittest discover -s .github/scripts -p test_google_services.py
-        python3 .github/scripts/restore-google-services.py
-    - name: Build signed release AAB
-      if: github.ref == 'refs/heads/main'
-      env:
-        CI: 'true'
-        COACH_ALLOW_EPHEMERAL_TEST_SIGNING: 'false'
-        COACH_REQUIRE_PERSISTENT_SIGNING: 'true'
-        KEYSTORE_PATH: ${{ github.workspace }}/github.keystore
-      run: |
-        ./gradlew :app:bundleRelease \
-          -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8 -Djava.awt.headless=true" \
-          --max-workers=1 --stacktrace --no-daemon -x lint -x lintVitalRelease
-
-        EXPECTED_AAB="app/build/outputs/bundle/release/app-release.aab"
-        if [ ! -s "$EXPECTED_AAB" ]; then
-          echo "ERROR: Expected AAB not found at $EXPECTED_AAB"
-          find app/build/outputs/ -name "*.aab" || true
-          exit 1
-        fi
-
-        EXPECTED_VERSION_CODE=$(grep 'versionCode =' app/build.gradle.kts | head -n 1 | sed -E 's/.*=[[:space:]]*([0-9]+).*/\1/' | tr -d '[:space:]')
-        AAB_VERSION_CODE=$(unzip -p "$EXPECTED_AAB" base/manifest/AndroidManifest.xml | strings -a | awk '$0 == "versionCode" { getline; gsub(/[^0-9]/, "", $0); print; exit }')
-        if [ "$AAB_VERSION_CODE" != "$EXPECTED_VERSION_CODE" ]; then
-          echo "ERROR: AAB versionCode ($AAB_VERSION_CODE) does not match Gradle ($EXPECTED_VERSION_CODE)"
-          exit 1
-        fi
-
-        jarsigner -verify "$EXPECTED_AAB"
-        echo "Confirmed signed AAB with versionCode $AAB_VERSION_CODE"
-        ls -lh "$EXPECTED_AAB"
-    - name: Upload signed release AAB artifact
-      if: github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@v5
-      with:
-        name: app-release.aab
-        path: app/build/outputs/bundle/release/app-release.aab
-        if-no-files-found: error
-        retention-days: 14
-    - name: Verify the validated APK still carries the persistent signature
+    - name: Verify the validated APK retains its validated signature
       if: github.ref == 'refs/heads/main'
       env:
         COACH_REQUIRE_APK_PROVENANCE: 'true'
       run: |
-        export COACH_EXPECTED_APK_CERT=$(python3 -c 'import json; print(json.load(open(".github/coach-signing.json"))["certificate_sha256"])')
+        export COACH_EXPECTED_APK_CERT=$(python3 -c 'import json; print(json.load(open("app/build/outputs/apk/release/coach-apk-provenance.json"))["certificate_sha256"])')
         python3 .github/scripts/verify-apk-signing.py
     - name: Extract App Version from Gradle
       id: app_version
@@ -920,19 +842,6 @@ jobs:
         echo "asset_path=$ASSET_PATH" >> "$GITHUB_OUTPUT"
         echo "asset_name=$ASSET_NAME" >> "$GITHUB_OUTPUT"
       if: github.ref == 'refs/heads/main'
-    - name: Prepare AAB release asset
-      id: prepare_aab_asset
-      if: github.ref == 'refs/heads/main'
-      run: |
-        ASSET_DIR="${RUNNER_TEMP}/aab_release_asset"
-        mkdir -p "$ASSET_DIR"
-        VERSION_NAME="${{ steps.app_version.outputs.version_name }}"
-        VERSION_CODE="${{ steps.app_version.outputs.version_code }}"
-        ASSET_NAME="Coach-v${VERSION_NAME}-build-${VERSION_CODE}-release.aab"
-        ASSET_PATH="${ASSET_DIR}/${ASSET_NAME}"
-        cp app/build/outputs/bundle/release/app-release.aab "$ASSET_PATH"
-        echo "asset_path=$ASSET_PATH" >> "$GITHUB_OUTPUT"
-        echo "asset_name=$ASSET_NAME" >> "$GITHUB_OUTPUT"
     - name: Package the validated project ZIP
       if: github.ref == 'refs/heads/main'
       id: delivery
@@ -958,13 +867,12 @@ jobs:
         - **Ejecución GitHub Actions:** #${{ github.run_number }}
         - **Commit:** ${{ github.sha }}
 
-        Se publican el APK firmado y ofuscado, el AAB firmado para Google Play Console y el ZIP del proyecto sin archivos privados.
-        Esta publicación usa la nueva firma persistente autorizada desde Coach 164. No puede actualizar directamente una instalación con una firma anterior. No borres los datos ni desinstales sin conservar lo necesario. Las versiones siguientes mantendrán la nueva firma.
+        Se publican el APK validado y ofuscado y el ZIP del proyecto sin archivos privados. El AAB para Google Play Console se prepara localmente por separado.
+        El APK de esta entrega conserva la firma de la validación. Si difiere de la firma de una instalación anterior, Android no permitirá actualizarla directamente.
         NOTE_EOF
 
-        # Create new release with the APK, AAB, and project ZIP attached
+        # Create new release with the validated APK and source ZIP.
         gh release create "$TAG_NAME" "${{ steps.prepare_asset.outputs.asset_path }}" \
-           "${{ steps.prepare_aab_asset.outputs.asset_path }}" \
            "${{ steps.delivery.outputs.project_zip }}" \
            --title "$RELEASE_NAME" \
            --target "${{ github.sha }}" \

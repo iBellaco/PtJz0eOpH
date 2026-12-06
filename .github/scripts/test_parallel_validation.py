@@ -196,10 +196,13 @@ class ParallelValidationTest(unittest.TestCase):
                          restore['COACH_ALLOW_EPHEMERAL_TEST_SIGNING'])
         self.assertEqual("${{ github.ref != 'refs/heads/main' && 'true' || 'false' }}",
                          build['env']['COACH_ALLOW_EPHEMERAL_TEST_SIGNING'])
-        self.assertEqual("github.ref == 'refs/heads/main'",
-                         self.step('find-validated-apk', 'Check access to the persistent signing identity')['if'])
-        self.assertEqual("github.ref == 'refs/heads/main'", self.step('build-and-release',
-            'Verify the validated APK still carries the persistent signature')['if'])
+        self.assertFalse(any(step.get('name') == 'Check access to the persistent signing identity'
+                             for step in self.jobs['find-validated-apk']['steps']))
+        verify = self.step('build-and-release', 'Verify the validated APK retains its validated signature')
+        self.assertEqual("github.ref == 'refs/heads/main'", verify['if'])
+        self.assertIn('coach-apk-provenance.json', verify['run'])
+        self.assertNotIn('coach-signing.json', verify['run'])
+        self.assertFalse(any('AAB' in step.get('name', '') for step in self.jobs['build-and-release']['steps']))
         self.assertEqual("github.ref == 'refs/heads/main'", self.step('build-and-release',
             'Create or Update GitHub Release')['if'])
         self.assertFalse(any('test' in step.get('name', '').lower() for step in self.jobs['build-and-release']['steps']))
