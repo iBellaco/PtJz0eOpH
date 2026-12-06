@@ -25,10 +25,23 @@ internal class CoordinateCaptures(
 
     val photos: List<String> get() = listOf(initial.marked.base64, initial.clean.base64, complete.base64)
 
-    fun description(language: String): String = if (language.equals("pt", ignoreCase = true)) {
-        "1. Captura com círculos do visor.\n2. A mesma captura sem os círculos.\n3. Seleção com cinco aliados e cinco rivais nas laterais."
-    } else {
-        "1. Captura con círculos del visor.\n2. La misma captura sin los círculos.\n3. Selección con cinco aliados y cinco rivales en los costados."
+    fun description(language: String): String {
+        val dimensions = if (language.equals("pt", ignoreCase = true)) {
+            "Dimensões originais: captura 1=${initial.marked.width}x${initial.marked.height}; " +
+                "captura 2=${initial.clean.width}x${initial.clean.height}; " +
+                "captura 3=${complete.width}x${complete.height}."
+        } else {
+            "Dimensiones originales: captura 1=${initial.marked.width}x${initial.marked.height}; " +
+                "captura 2=${initial.clean.width}x${initial.clean.height}; " +
+                "captura 3=${complete.width}x${complete.height}."
+        }
+        return if (language.equals("pt", ignoreCase = true)) {
+            "1. Captura com círculos do visor.\n2. A mesma captura sem os círculos.\n" +
+                "3. Seleção com cinco aliados e cinco rivais nas laterais.\n$dimensions"
+        } else {
+            "1. Captura con círculos del visor.\n2. La misma captura sin los círculos.\n" +
+                "3. Selección con cinco aliados y cinco rivales en los costados.\n$dimensions"
+        }
     }
 }
 
