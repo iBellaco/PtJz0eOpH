@@ -19,6 +19,9 @@ class EconomyRequestPolicyTest {
         }
         assertFalse(EconomyRequestPolicy.canRetryQueuedDirect("SPONSOR", administrator = true))
     }
+    @Test fun aQueuedPremiumPurchaseCanBeRetriedByTheBuyer() {
+        assertTrue(EconomyRequestPolicy.canRetryQueuedDirect("PURCHASE", administrator = false))
+    }
     @Test fun sponsorDecisionWaitsForTheCommittedResult() {
         assertTrue(EconomyRequestPolicy.shouldAwaitQueuedResult("SPONSOR_RESOLVE", requested = true))
         assertTrue(EconomyRequestPolicy.shouldAwaitQueuedResult("SPONSOR", requested = true))

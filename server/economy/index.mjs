@@ -2,9 +2,10 @@ import {initializeApp} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
 import {getAuth} from 'firebase-admin/auth';
 import {onCall, HttpsError} from 'firebase-functions/v2/https';
-import {onDocumentCreated} from 'firebase-functions/v2/firestore';
+import {onSchedule} from 'firebase-functions/v2/scheduler';
+import {onDocumentCreated, onDocumentUpdated} from 'firebase-functions/v2/firestore';
 import {executeEconomy} from './service.mjs';
-import {processQueueRow} from './queue.mjs';
+import {processQueue, processQueueRow} from './queue.mjs';
 import {EconomyError} from './policy.mjs';
 initializeApp();
 export const coachEconomy = onCall({region: 'us-central1', minInstances: 1, maxInstances: 10, timeoutSeconds: 60, memory: '256MiB'}, async request => {
@@ -18,7 +19,7 @@ export const coachEconomy = onCall({region: 'us-central1', minInstances: 1, maxI
 
 // Queue fallback is event-driven so a temporary callable outage does not delay
 // essence grants, inbox notices, or sponsor decisions until the recovery cron.
-// The scheduled worker remains enabled as a safety net for transient failures.
+// Firebase also owns recovery so this service can run without GitHub Actions.
 export const processEconomyRequest = onDocumentCreated({
   document: 'economy_requests/{requestId}',
   region: 'us-central1',
@@ -29,5 +30,30 @@ export const processEconomyRequest = onDocumentCreated({
 }, async event => {
   const snapshot = event.data;
   if (!snapshot?.exists) return;
-  await processQueueRow(getFirestore(), getAuth(), snapshot);
+  await processQueueRow(getFirestore(), getAuth(), snapshot, {expectedOperationId: snapshot.get('operationId')});
+});
+
+// Legacy clients can replace their per-user document after a request completes.
+export const processReplacedEconomyRequest = onDocumentUpdated({
+  document: 'economy_requests/{requestId}',
+  region: 'us-central1',
+  timeoutSeconds: 60,
+  memory: '256MiB',
+  retry: true
+}, async event => {
+  const before = event.data?.before;
+  const after = event.data?.after;
+  if (after?.get('status') !== 'PENDING' || before?.get('operationId') === after.get('operationId')) return;
+  await processQueueRow(getFirestore(), getAuth(), after, {expectedOperationId: after.get('operationId')});
+});
+
+// Drain requests that predate the trigger and recover abandoned leases.
+export const recoverEconomyRequests = onSchedule({
+  schedule: 'every 1 minutes',
+  region: 'us-central1',
+  timeoutSeconds: 120,
+  maxInstances: 1,
+  memory: '256MiB'
+}, async () => {
+  await processQueue(getFirestore(), getAuth());
 });

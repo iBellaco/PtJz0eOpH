@@ -478,7 +478,7 @@ fun DraftCalibrationPanel(
                 // Guardar y enviar es una sola acción: conserva la calibración
                 // local aunque el reporte remoto tarde o no tenga conexión.
                 report = {
-                    CalibrationSendButton(screenCaptureManager = screenCaptureManager) {
+                    CalibrationSendButton {
                         DraftVisionScanner.saveCalibrationForDevice(context)
                         Toast.makeText(context, savedCoordinatesMessage, Toast.LENGTH_SHORT).show()
                     }
