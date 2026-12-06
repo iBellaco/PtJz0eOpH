@@ -1,7 +1,7 @@
-"""Restore Coach's signing key from secrets or a strictly private draft.
+"""Restore Coach's signing identity from one GitHub Actions secret.
 
-Only public metadata belongs in coach-signing.json. Never print the draft body,
-include it in an exception, or upload a keystore as an Actions artifact.
+The JKS and passwords must never be committed, logged or uploaded as an
+Actions artifact. The public certificate fingerprint remains in the manifest.
 """
 import argparse
 import importlib.util
@@ -18,37 +18,34 @@ signing = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(signing)
 
 
-def private_environment(document, manifest):
-    if document.get('id') != manifest['release_id'] or document.get('draft') is not True:
-        raise RuntimeError('La firma debe permanecer en el borrador privado previsto. No se permite una publicación pública.')
+def private_environment(value, manifest):
     try:
-        body = json.loads(document.get('body', ''))
+        body = json.loads(value)
     except (TypeError, ValueError):
-        raise RuntimeError('El almacenamiento privado de firma no tiene un formato válido.') from None
+        raise RuntimeError('El secreto privado de publicación no tiene un formato válido.') from None
     expected = manifest['certificate_sha256']
     if not re.fullmatch(r'[0-9a-f]{64}', expected):
         raise RuntimeError('La huella pública de firma no es válida.')
-    if body.get('schema') != 1 or body.get('certificate_sha256') != expected:
-        raise RuntimeError('El almacenamiento privado no corresponde a la identidad de firma prevista.')
+    if not isinstance(body, dict) or body.get('schema') != 1 or body.get('certificate_sha256') != expected:
+        raise RuntimeError('El secreto privado no corresponde a la identidad de firma prevista.')
     encoded = body.get('keystore_base64')
     if not isinstance(encoded, str) or not encoded.strip():
         raise RuntimeError('No está disponible la clave privada de firma.')
-    key_alias = body.get('key_alias')
-    store_password = body.get('store_password')
-    key_password = body.get('key_password')
-    if not all(isinstance(value, str) and value for value in
-               (key_alias, store_password, key_password)):
-        raise RuntimeError('El almacenamiento privado de firma no contiene las credenciales completas.')
+    credentials = {key: body.get(key) for key in ('key_alias', 'store_password', 'key_password')}
+    if not all(isinstance(item, str) and item for item in credentials.values()):
+        raise RuntimeError('El secreto privado no contiene las credenciales completas.')
+    if not isinstance(body.get('google_services_json'), dict):
+        raise RuntimeError('El secreto privado no contiene la configuración Android.')
     return {'COACH_REQUIRE_PERSISTENT_SIGNING': 'true',
             'COACH_DEBUG_KEYSTORE_BASE64': encoded,
             'COACH_SIGNING_CERT_SHA256': expected,
-            'COACH_SIGNING_KEY_ALIAS': key_alias,
-            'STORE_PASSWORD': store_password,
-            'KEY_PASSWORD': key_password}
+            'COACH_SIGNING_KEY_ALIAS': credentials['key_alias'],
+            'STORE_PASSWORD': credentials['store_password'],
+            'KEY_PASSWORD': credentials['key_password']}
 
 
 def persist_environment(environment):
-    """Pass restored credentials to later Actions steps without printing them."""
+    """Pass non-base64 signing settings to later Actions steps without logs."""
     destination = os.environ.get('GITHUB_ENV')
     if not destination:
         return
@@ -61,28 +58,14 @@ def persist_environment(environment):
                 output.write(f'{key}={value}\n')
 
 
-def read_private_document(manifest):
-    result = subprocess.run(['gh', 'api',
-                             f"repos/{manifest['repository']}/releases/{manifest['release_id']}"],
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if result.returncode:
-        raise RuntimeError('No se pudo acceder al almacenamiento privado de firma con la conexión de esta ejecución.')
-    try:
-        return json.loads(result.stdout)
-    except ValueError:
-        raise RuntimeError('La conexión no devolvió el almacenamiento privado de firma esperado.') from None
-
-
-def resolve_environment(environment, manifest, reader=read_private_document):
-    if environment.get('COACH_DEBUG_KEYSTORE_BASE64', '').strip():
-        expected = (environment.get('COACH_SIGNING_CERT_SHA256', '') or manifest.get('certificate_sha256', '')).strip().lower()
-        if not re.fullmatch(r'[0-9a-f]{64}', expected):
-            raise RuntimeError('La clave de firma configurada necesita su huella de certificado.')
-        return {**environment, 'COACH_SIGNING_CERT_SHA256': expected, 'COACH_REQUIRE_PERSISTENT_SIGNING': 'true'}
+def resolve_environment(environment, manifest):
+    value = environment.get('COACH_PRIVATE_BUILD_CONFIG', '').strip()
+    if value:
+        return private_environment(value, manifest)
     if (environment.get('COACH_ALLOW_EPHEMERAL_TEST_SIGNING') == 'true'
             and environment.get('COACH_REQUIRE_PERSISTENT_SIGNING') != 'true'):
         return {'COACH_REQUIRE_PERSISTENT_SIGNING': 'false'}
-    return private_environment(reader(manifest), manifest)
+    raise RuntimeError('Falta el secreto COACH_PRIVATE_BUILD_CONFIG para la publicación.')
 
 
 if __name__ == '__main__':
@@ -102,6 +85,5 @@ if __name__ == '__main__':
                 with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
                     output.write('certificate_sha256=' + fingerprint + '\n')
     except (RuntimeError, subprocess.CalledProcessError):
-        # Suppress response bodies and keytool output, including private material.
-        print('No se pudo restaurar la firma persistente. Comprueba el acceso privado, su estado de borrador y el certificado previsto.')
+        print('No se pudo restaurar la firma persistente. Configura COACH_PRIVATE_BUILD_CONFIG con la firma y el certificado previstos.')
         raise SystemExit(1)
