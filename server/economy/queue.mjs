@@ -29,11 +29,12 @@ export async function readQueueRows(requests, {startedAt, limit, manualReview}) 
 }
 
 /** Process one durable command. Event-driven and scheduled workers share this path. */
-export async function processQueueRow(db, auth, row, {clock = Date.now, leaseMillis = 120000, manualReview = false} = {}) {
+export async function processQueueRow(db, auth, row, {clock = Date.now, leaseMillis = 120000, manualReview = false, expectedOperationId} = {}) {
   const lease = randomUUID(), now = clock();
   const command = await db.runTransaction(async tx => {
     const fresh = await tx.get(row.ref), data = fresh.data();
-    if (!data || !['PENDING', 'PROCESSING', ...(manualReview ? ['REVIEW'] : [])].includes(data.status)
+    if (!data || (expectedOperationId !== undefined && data.operationId !== expectedOperationId)
+      || !['PENDING', 'PROCESSING', ...(manualReview ? ['REVIEW'] : [])].includes(data.status)
       || (data.status === 'PROCESSING' && data.leaseUntil > now)) return null;
     const attempts = (data.attempts ?? 0) + 1;
     tx.update(row.ref, {status: 'PROCESSING', lease, leaseUntil: now + leaseMillis, attempts});

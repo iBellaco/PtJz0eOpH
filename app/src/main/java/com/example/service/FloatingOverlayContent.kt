@@ -1,6 +1,7 @@
 package com.example.service
 
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
@@ -116,6 +117,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 /** The Hub picker opens on the lane represented by the tapped draft slot. */
@@ -258,29 +260,43 @@ internal fun FloatingOverlayContent(
     var scanNoticeMessage by state::scanNoticeMessage
     val autoScanPulse = if (autoScanEnabled) activeAutoScanPulse() else disabledAutoScanPulse()
 
-    var banEvidenceSent by remember(draftSessionId) { mutableStateOf(false) }
-    LaunchedEffect(draftSessionId, confirmedBanSlots > 0, isPremium, screenCaptureManager) {
-        if (!AutomaticEvidencePolicy.shouldSendBanEvidence(isPremium, confirmedBanSlots, banEvidenceSent)) {
-            return@LaunchedEffect
+    val geometryPreviewVisible by DraftVisionScanner.showCalibrationBoxes.collectAsStateWithLifecycle()
+    var initialCoordinates by remember(draftSessionId) {
+        mutableStateOf<com.example.service.screen.CoordinateCapturePair?>(null)
+    }
+    var coordinatesSent by remember(draftSessionId) { mutableStateOf(false) }
+    val completeCoordinates by DraftVisionScanner.coordinateCaptures.collectAsStateWithLifecycle()
+    LaunchedEffect(draftSessionId, autoScanEnabled, confirmedBanSlots > 0, isPremium, geometryPreviewVisible) {
+        if (!autoScanEnabled || geometryPreviewVisible ||
+            !AutomaticEvidencePolicy.shouldSendBanEvidence(isPremium, confirmedBanSlots, coordinatesSent)) return@LaunchedEffect
+        suspend fun latestPair() = withContext(Dispatchers.Default) {
+            val frame = DraftVisionScanner.calibrationEvidenceFrame() ?: return@withContext null
+            try {
+                if (DraftVisionScanner.showCalibrationBoxes.value ||
+                    android.os.SystemClock.elapsedRealtime() - frame.capturedAtElapsedMs > 4_000L) null
+                else com.example.service.screen.encodeCoordinatePair(frame, currentLang)
+            } finally { frame.bitmap.recycle() }
         }
+        // Keep an early pair if the selection finishes before the usual delay.
+        if (initialCoordinates == null) initialCoordinates = latestPair()
         delay(AutomaticEvidencePolicy.BAN_EVIDENCE_DELAY_MS)
-        if (!AutomaticEvidencePolicy.shouldSendBanEvidence(isPremium, confirmedBanSlots, banEvidenceSent)) {
-            return@LaunchedEffect
-        }
-        val result = com.example.ui.components.submitCalibrationEvidence(
-            context = context,
-            screenCaptureManager = screenCaptureManager,
-            onBeforeSend = { DraftVisionScanner.saveCalibrationForDevice(context) }
-        )
-        if (result.isSuccess) {
-            banEvidenceSent = true
-            AppLogger.i("AutomaticEvidence", "Coordenadas enviadas automáticamente tras un baneo confirmado")
-        } else {
-            AppLogger.w("AutomaticEvidence", "No se pudo enviar la evidencia automática de coordenadas: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        if (completeCoordinates == null && state.draftSessionId == draftSessionId) {
+            latestPair()?.let { initialCoordinates = it }
         }
     }
 
-    val geometryPreviewVisible by DraftVisionScanner.showCalibrationBoxes.collectAsStateWithLifecycle()
+    LaunchedEffect(draftSessionId, completeCoordinates, isPremium) {
+        val captures = completeCoordinates ?: return@LaunchedEffect
+        if (!isPremium || coordinatesSent) return@LaunchedEffect
+        val result = com.example.ui.components.submitCalibrationEvidence(
+            context = context, captures = captures
+        )
+        coordinatesSent = result.isSuccess
+        if (result.isFailure) {
+            AppLogger.w("AutomaticEvidence", "No se pudo enviar el informe con tres capturas: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        }
+    }
+
     val previewReadiness = remember(screenCaptureManager) {
         screenCaptureManager?.projectionReady ?: kotlinx.coroutines.flow.MutableStateFlow(false)
     }
@@ -350,6 +366,10 @@ internal fun FloatingOverlayContent(
         }
 
         val draftKey = (allies.filterNotNull() + enemies.filterNotNull()).joinToString("|") { it.id } + "|" + activeRole.name
+        if (isPremium && autoScanEnabled && DraftVisionScanner.coordinateCaptures.value == null) {
+            // The classifier can update the HUD before the scan loop has encoded the final frame.
+            withTimeoutOrNull(1_000L) { DraftVisionScanner.coordinateCaptures.first { it != null } }
+        }
         state.stopAutomaticScanIfComplete(confirmed = true, buildOpened = true)
         if (redirectedDraftKey == draftKey) return@LaunchedEffect
         redirectedDraftKey = draftKey
@@ -519,6 +539,17 @@ internal fun FloatingOverlayContent(
             var framesInSecond = 0
             val power = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
 
+            fun collectCompleteCoordinates(bitmap: android.graphics.Bitmap, capturedAt: Long) {
+                if (!isPremium || DraftVisionScanner.coordinateCaptures.value != null ||
+                    !state.acceptsScanResult(scanGeneration)) return
+                val frame = DraftVisionScanner.completeSideEvidence(bitmap, capturedAt) ?: return
+                val initial = initialCoordinates ?: com.example.service.screen.encodeCoordinatePair(frame, currentLang) ?: return
+                val clean = com.example.service.screen.encodeCleanCoordinates(frame) ?: return
+                if (state.acceptsScanResult(scanGeneration)) {
+                    DraftVisionScanner.coordinateCaptures.value = com.example.service.screen.CoordinateCaptures(initial, clean)
+                }
+            }
+
             try { while (state.acceptsScanResult(scanGeneration)) {
                 if (!power.isInteractive || screenCaptureManager?.capturedContentVisible == false) {
                     delay(1000L)
@@ -626,6 +657,7 @@ internal fun FloatingOverlayContent(
                                         confirmedHudPicks(),namesOnly=true,
                                         quickTitlePass = com.example.service.screen.DraftSyncCadence.quickTitlePass(
                                             quickReadCount, confirmedPicksCount))
+                                    collectCompleteCoordinates(bitmap, cycleStartTime)
                                     if(result.isSuccessful) withContext(Dispatchers.Main) {
                                         if(!state.acceptsScanResult(scanGeneration)) return@withContext
                                         state.observeFirstPick(result.detectedFirstPick)
@@ -638,6 +670,7 @@ internal fun FloatingOverlayContent(
                                     if ((allies + enemies + state.unassignedAllies).filterNotNull().map { it.id }.distinct().size == 9 && state.isFirstPickKnown) {
                                         DraftVisionScanner.scanActiveSlotDirectly(bitmap,
                                             DraftVisionScanner.getDraftPickSequence(isFirstPick).last(), context, confirmedHudPicks())
+                                        collectCompleteCoordinates(bitmap, cycleStartTime)
                                     }
                                 } else if (!isGlobalSyncCycle && hasActiveTurns) {
                                     quickReadCount++
@@ -653,6 +686,7 @@ internal fun FloatingOverlayContent(
                                         }
                                     }
 
+                                    collectCompleteCoordinates(bitmap, cycleStartTime)
                                     if (detectedPicks.isNotEmpty()) {
                                         withContext(Dispatchers.Main) {
                                             if (!state.acceptsScanResult(scanGeneration)) return@withContext
@@ -679,6 +713,7 @@ internal fun FloatingOverlayContent(
                                     // RUTA DE BAJA FRECUENCIA: SINCRONIZACIÓN GLOBAL Y SLOTS INACTIVOS
                                     // -----------------------------------------------------------------
                                     val result = DraftVisionScanner.scanDraftFromBitmap(bitmap, context, if (state.isFirstPickManuallySelected) isFirstPick else null, activeRole, confirmedHudPicks(), detectBannedPortraits = false)
+                                    collectCompleteCoordinates(bitmap, cycleStartTime)
                                     lastGlobalSyncFinishedAt = android.os.SystemClock.elapsedRealtime()
                                     quickReadCount = 0
                                     if (result.isSuccessful) {

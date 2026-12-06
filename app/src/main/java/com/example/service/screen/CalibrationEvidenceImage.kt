@@ -34,7 +34,8 @@ internal object CalibrationEvidenceImage {
         frame: CalibrationEvidenceFrame,
         config: VisionCalibrationConfig,
         visorActive: Boolean = true,
-        slotLabels: Map<String, String> = emptyMap()
+        slotLabels: Map<String, String> = emptyMap(),
+        maxBytes: Int = MAX_BYTES
     ): Encoded? {
         val source = frame.bitmap
         if (source.isRecycled || source.width <= 0 || source.height <= 0) return null
@@ -51,8 +52,8 @@ internal object CalibrationEvidenceImage {
             scaled = null
 
             if (visorActive) drawCalibrationOverlay(working!!, config, slotLabels)
-            val bytes = compressBounded(working!!)
-            if (bytes.isEmpty() || bytes.size > MAX_BYTES) return null
+            val bytes = compressBounded(working!!, maxBytes)
+            if (bytes.isEmpty() || bytes.size > maxBytes) return null
             val age = (android.os.SystemClock.elapsedRealtime() - frame.capturedAtElapsedMs).coerceAtLeast(0L)
             Encoded(
                 base64 = Base64.encodeToString(bytes, Base64.NO_WRAP),
@@ -134,7 +135,7 @@ internal object CalibrationEvidenceImage {
         drawSlotLabels(false)
     }
 
-    private fun compressBounded(bitmap: Bitmap): ByteArray {
+    private fun compressBounded(bitmap: Bitmap, maxBytes: Int): ByteArray {
         var quality = 82
         var bytes = ByteArray(0)
         // Keep the attachment bounded for Firestore while still guaranteeing
@@ -145,7 +146,7 @@ internal object CalibrationEvidenceImage {
                 bitmap.compress(Bitmap.CompressFormat.JPEG, quality, output)
                 bytes = output.toByteArray()
             }
-            if (bytes.size <= MAX_BYTES) return bytes
+            if (bytes.size <= maxBytes) return bytes
             quality -= 10
         }
         return bytes

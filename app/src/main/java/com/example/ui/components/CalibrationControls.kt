@@ -22,6 +22,7 @@ import com.example.data.CalibrationUserName
 import com.example.data.FeedbackRepository
 import com.example.service.screen.DraftVisionScanner
 import com.example.service.screen.CalibrationEvidenceImage
+import com.example.service.screen.CoordinateCaptures
 import com.example.service.screen.CalibrationEvidenceFrame
 import com.example.service.screen.ScreenCaptureManager
 import com.example.service.screen.BanState
@@ -35,6 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal enum class CalibrationSendError {
+    INCOMPLETE_DRAFT,
     LOCAL_CALIBRATION_SAVE,
     DAILY_LIMIT,
     VERIFIED_EMAIL_REQUIRED
@@ -101,8 +103,18 @@ fun CalibrationControls(
 /** Sends the same administrator-only calibration evidence used by the former button. */
 internal suspend fun submitCalibrationEvidence(
     context: Context,
-    screenCaptureManager: ScreenCaptureManager? = null,
-    onBeforeSend: (() -> Unit)? = null
+    onBeforeSend: (() -> Unit)? = null,
+    captures: CoordinateCaptures? = null
+): Result<Unit> {
+    val evidence = captures ?: DraftVisionScanner.coordinateCaptures.value
+        ?: return Result.failure(CalibrationSubmissionException(CalibrationSendError.INCOMPLETE_DRAFT))
+    return evidence.sendOnce { submitCoordinateReport(context, onBeforeSend, evidence) }
+}
+
+private suspend fun submitCoordinateReport(
+    context: Context,
+    onBeforeSend: (() -> Unit)?,
+    evidence: CoordinateCaptures
 ): Result<Unit> {
     var reservation: com.example.data.EvidenceSubmissionQuota.Reservation? = null
 
@@ -125,10 +137,9 @@ internal suspend fun submitCalibrationEvidence(
         val metrics = context.resources.displayMetrics
         val displayName = CalibrationUserName.resolve(account)
         val language = AppLanguage.current.value
-        val attachment = captureCalibrationAttachment(screenCaptureManager, language)
-        val snapshot = attachment.snapshot
+        val snapshot = evidence.initial.snapshot
         val coordinates = snapshot.config.toFormattedCoordinatesString(snapshot.allyRolesBySlot)
-        val detectionEvidence = listOf(snapshot.detectionEvidenceReport(language), attachment.description(language))
+        val detectionEvidence = listOf(snapshot.detectionEvidenceReport(language), evidence.description(language))
             .joinToString("\n")
         val payload = CalibrationReport.build(
             "${Build.MANUFACTURER} ${Build.MODEL}",
@@ -147,7 +158,7 @@ internal suspend fun submitCalibrationEvidence(
         )
         FeedbackRepository.submitFeedback(
             "COORDENADAS", title, payload,
-            imagesBase64 = listOfNotNull(attachment.image?.base64),
+            imagesBase64 = evidence.photos,
             userName = displayName,
             adminOnly = true,
             writeUserInboxCopy = false
@@ -170,7 +181,6 @@ internal suspend fun submitCalibrationEvidence(
 
 @Composable
 fun CalibrationSendButton(
-    screenCaptureManager: ScreenCaptureManager? = null,
     onBeforeSend: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -198,13 +208,16 @@ fun CalibrationSendButton(
             sent = false
             scope.launch {
                 try {
-                    val result = submitCalibrationEvidence(context, screenCaptureManager, onBeforeSend)
+                    val result = submitCalibrationEvidence(context, onBeforeSend)
                     if (result.isSuccess) {
                         sent = true
                         successfulSends++
                         Toast.makeText(context, success, Toast.LENGTH_LONG).show()
                     } else {
                         when ((result.exceptionOrNull() as? CalibrationSubmissionException)?.reason) {
+                            CalibrationSendError.INCOMPLETE_DRAFT -> Toast.makeText(
+                                context, context.getString(R.string.calibration_capture_incomplete), Toast.LENGTH_LONG
+                            ).show()
                             CalibrationSendError.LOCAL_CALIBRATION_SAVE -> Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
                             CalibrationSendError.DAILY_LIMIT -> {
                                 successfulSends = configuredLimit

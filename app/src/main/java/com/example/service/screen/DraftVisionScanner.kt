@@ -144,6 +144,15 @@ internal data class CalibrationReportSnapshot(
     val bans: List<BanSlot>,
     val allyRolesBySlot: Map<Int, LaneRole> = emptyMap()
 ) {
+    fun hasCompleteSidePicks(): Boolean {
+        val confirmed = picks.filter { it.title != null || it.image != null }
+        val slots = (0..4).toSet()
+        return confirmed.filter { it.isAlly }.map { it.index }.toSet() == slots &&
+            confirmed.filterNot { it.isAlly }.map { it.index }.toSet() == slots &&
+            confirmed.count { it.title != null } >= 9 &&
+            confirmed.map { it.champion.id }.distinct().size == 10
+    }
+
     fun slotLabels(language: String): Map<String, String> = picks.associate { slot ->
         "${if (slot.isAlly) "ally" else "enemy"}_${slot.index}" to slot.champion.getLocalizedName(language)
     }
@@ -229,6 +238,7 @@ object DraftVisionScanner {
     }
     internal fun overlayForFrame(width: Int, height: Int): Rect? = overlayMasks.forFrame(width, height).firstOrNull()
     internal fun diagnosticTextForFrame(width: Int, height: Int): List<Rect> = diagnosticMasks.forFrame(width, height)
+    internal val coordinateCaptures = kotlinx.coroutines.flow.MutableStateFlow<CoordinateCaptures?>(null)
     val showCalibrationBoxes = kotlinx.coroutines.flow.MutableStateFlow(false)
     val debugVisualMatches = kotlinx.coroutines.flow.MutableStateFlow<Map<String, String>>(emptyMap())
     val allyRolesBySlotFlow = kotlinx.coroutines.flow.MutableStateFlow<Map<Int, LaneRole>>(emptyMap())
@@ -564,6 +574,7 @@ object DraftVisionScanner {
     internal fun clearCalibrationEvidenceFrame() = synchronized(calibrationEvidenceLock) {
         runCatching { latestCalibrationEvidence?.bitmap?.recycle() }
         latestCalibrationEvidence = null
+        coordinateCaptures.value = null
         lastCalibrationEvidenceCopyAtElapsedMs = 0L
     }
     private var lastAlignmentAt = 0L
@@ -775,6 +786,24 @@ object DraftVisionScanner {
         }
         // One circular decoration in the loading screen is not a visible draft.
         return slotLifecycle.observe(false, confirmedPicksCount >= 9, nowMillis)
+    }
+
+    internal fun completeSideEvidence(bitmap: Bitmap, capturedAt: Long): CalibrationEvidenceFrame? {
+        if (bitmap.width <= bitmap.height || showCalibrationBoxes.value) return null
+        val snapshot = calibrationReportSnapshot()
+        if (!snapshot.hasCompleteSidePicks() ||
+            snapshot.width != bitmap.width || snapshot.height != bitmap.height) return null
+        // Inspect only the ten outer portraits, never the center or manually filled HUD slots.
+        for (pick in snapshot.picks) {
+            val crop = AdaptiveScreenLayoutEngine.extractSlotAvatarBitmap(
+                bitmap, bitmap.width, bitmap.height, pick.isAlly, pick.index, snapshot.config,
+                preferSelectedAlly = pick.isAlly
+            ) ?: return null
+            try {
+                if (!LiteRTVisionClassifier.hasSlotRing(crop, pick.isAlly)) return null
+            } finally { crop.recycle() }
+        }
+        return CalibrationEvidenceFrame(bitmap, capturedAt, snapshot)
     }
 
     // Filtros de estabilización temporal (anti-parpadeo y anti-oscilación)

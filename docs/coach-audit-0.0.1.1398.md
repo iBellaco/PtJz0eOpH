@@ -1,0 +1,6 @@
+# Coach 0.0.1 · código 1398
+
+- Escáner e informe de coordenadas: el informe adjunta una imagen con círculos, el mismo fotograma sin círculos y el fotograma de la selección completa. La tercera imagen depende de los cinco puestos de cada costado y nueve títulos confirmados más la evidencia visual de la última selección. El texto identifica las coordenadas como estimadas.
+- Suscripciones Premium: un reintento puede confirmar la misma compra directamente con su identificador original, incluso después de entrar en la cola. El servicio conserva la transacción idempotente de saldo y vigencia. Firebase procesa las solicitudes nuevas cuando llegan y recupera las solicitudes antiguas y los intentos interrumpidos mediante Cloud Scheduler.
+- La comprobación de producción del 6 de diciembre devolvió HTTP 404 en la función `coachEconomy`. Mantener el respaldo actual hasta verificar el despliegue de la función y de la recuperación en Firebase. El despliegue exclusivo de economía está disponible mediante `economy_only` o con `firebase deploy --only functions:economy --project wild-rift-drafting`.
+- Verificaciones: 53 pruebas Node de economía pasaron. La prueba en un dispositivo y la comprobación de una suscripción en producción quedan pendientes.
