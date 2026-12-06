@@ -106,6 +106,13 @@ internal suspend fun submitCalibrationEvidence(
     onBeforeSend: (() -> Unit)? = null,
     captures: CoordinateCaptures? = null
 ): Result<Unit> {
+    // Authentication feedback must take precedence over capture completeness.
+    // A signed-out user should be told to verify the session even when the
+    // scanner has not produced the three required frames yet.
+    val account = runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser }.getOrNull()
+    if (account == null || !account.isEmailVerified) {
+        return Result.failure(CalibrationSubmissionException(CalibrationSendError.VERIFIED_EMAIL_REQUIRED))
+    }
     val evidence = captures ?: DraftVisionScanner.coordinateCaptures.value
         ?: return Result.failure(CalibrationSubmissionException(CalibrationSendError.INCOMPLETE_DRAFT))
     return evidence.sendOnce { submitCoordinateReport(context, onBeforeSend, evidence) }
