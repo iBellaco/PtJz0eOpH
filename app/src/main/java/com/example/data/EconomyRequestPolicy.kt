@@ -21,11 +21,11 @@ object EconomyRequestPolicy {
     fun canQueue(action: String, administrator: Boolean): Boolean = action in queueableActions
 
     /**
-     * An administrator may recover a queued privileged command through the
-     * callable service. Sponsor submissions stay in moderation by design.
+     * Premium and privileged retries can settle the original command directly.
+     * Sponsor submissions stay in moderation by design.
      */
     fun canRetryQueuedDirect(action: String, administrator: Boolean): Boolean =
-        administrator && action in privilegedDirectRetryActions
+        action == "PURCHASE" || (administrator && action in privilegedDirectRetryActions)
 
     /**
      * Sponsor moderation must wait for the durable result. Returning as soon as

@@ -39,6 +39,7 @@
     <string name="draft_favorite_minimum">Necesitas al menos 5 campeones favoritos de esta línea para activar este filtro.</string>
     <string name="draft_favorite_recommendations_title">Recomendar solo mis favoritos de esta línea</string>
     <string name="draft_favorite_recommendations_available">Favoritos de esta línea: %1$d · también aplica al primer pick</string>
+    <string name="calibration_capture_incomplete">Espera a que el escáner detecte cinco campeones por cada lado y cierra el visor de coordenadas.</string>
     <string name="calibration_send">Enviar coordenadas</string>
     <string name="calibration_save_and_send">Guardar y enviar coordenadas</string>
     <string name="calibration_sending">Enviando a soporte…</string>

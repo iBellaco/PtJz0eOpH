@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readQueueRows} from '../queue.mjs';
+import {processQueueRow, readQueueRows} from '../queue.mjs';
 
 test('missing composite indexes use a bounded fallback and exclude active leases', async () => {
   const row = (id, status, createdAt, leaseUntil) => ({
@@ -22,4 +22,15 @@ test('missing composite indexes use a bounded fallback and exclude active leases
   };
   const selected = await readQueueRows(requests, {startedAt: 500, limit: 2, manualReview: false});
   assert.deepEqual(selected.map(entry => entry.id), ['old', 'expired']);
+});
+
+test('a delayed trigger does not claim a replacement operation', async () => {
+  const ref = {id: 'legacy'};
+  const db = {
+    runTransaction: callback => callback({
+      get: async () => ({data: () => ({operationId: 'replacement', status: 'PENDING'})}),
+      update: () => assert.fail('an event for the previous request must not claim the new request')
+    })
+  };
+  assert.equal(await processQueueRow(db, {}, {ref}, {expectedOperationId: 'original'}), 'skipped');
 });

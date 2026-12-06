@@ -60,6 +60,7 @@ object EconomyServiceClient {
         }
         check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
         val admin = token.claims["admin"] == true
+        val isPremiumPurchase = action == "PURCHASE"
         val isSponsorResolution = action == "SPONSOR_RESOLVE"
         // Staff actions must reach the callable directly. Reading an old queue
         // row first added several seconds to every approval/rejection and could
@@ -118,22 +119,25 @@ object EconomyServiceClient {
         // retry their privileged command even when a previous attempt left a
         // durable queue row; this avoids locking the admin UI behind a stale
         // pending request without permitting a second balance change.
-        suspend fun directCall(timeoutMillis: Long): Map<String, Any>? = try {
-            @Suppress("UNCHECKED_CAST")
-            withTimeoutOrNull(timeoutMillis) {
-                FirebaseFunctions.getInstance("us-central1").getHttpsCallable("coachEconomy").call(payload).await().data as? Map<String, Any>
-            } ?: error("direct_service_timeout")
-        } catch (error: FirebaseFunctionsException) {
-            if (error.code in setOf(FirebaseFunctionsException.Code.NOT_FOUND, FirebaseFunctionsException.Code.UNAVAILABLE,
-                    FirebaseFunctionsException.Code.DEADLINE_EXCEEDED, FirebaseFunctionsException.Code.INTERNAL,
-                    FirebaseFunctionsException.Code.UNKNOWN, FirebaseFunctionsException.Code.CANCELLED)) null
-            else {
-                // Do not discard the retry identity on a transport or permission failure.
-                throw IllegalStateException(functionErrorMessage(error, action), error)
-            }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) { null }
+        suspend fun directCall(timeoutMillis: Long): Map<String, Any>? {
+            check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
+            return try {
+                @Suppress("UNCHECKED_CAST")
+                withTimeoutOrNull(timeoutMillis) {
+                    FirebaseFunctions.getInstance("us-central1").getHttpsCallable("coachEconomy").call(payload).await().data as? Map<String, Any>
+                } ?: error("direct_service_timeout")
+            } catch (error: FirebaseFunctionsException) {
+                if (error.code in setOf(FirebaseFunctionsException.Code.NOT_FOUND, FirebaseFunctionsException.Code.UNAVAILABLE,
+                        FirebaseFunctionsException.Code.DEADLINE_EXCEEDED, FirebaseFunctionsException.Code.INTERNAL,
+                        FirebaseFunctionsException.Code.UNKNOWN, FirebaseFunctionsException.Code.CANCELLED)) null
+                else {
+                    // Do not discard the retry identity on a transport or permission failure.
+                    throw IllegalStateException(functionErrorMessage(error, action), error)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) { null }
+        }
 
         var direct = if (alreadyQueued && !retryQueuedDirect) null else
             directCall(if (isSponsorResolution || isImmediateAdminAction) 12_000L else 15_000L)
@@ -194,7 +198,7 @@ object EconomyServiceClient {
         // the exact same operation id after the queue write so it is settled
         // immediately when the callable is reachable; server idempotency keeps
         // this safe if the event-driven worker claimed the row at the same time.
-        if (action == "PURCHASE") {
+        if (isPremiumPurchase && !alreadyQueued) {
             directCall(12_000L)?.let { result ->
                 check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
                 if (result["ok"] == true) {
@@ -209,7 +213,7 @@ object EconomyServiceClient {
         if (!EconomyRequestPolicy.shouldAwaitQueuedResult(action, awaitQueuedResult)) {
             throw EconomyPendingException()
         }
-        val result = withTimeoutOrNull(if (action == "SPONSOR_RESOLVE" || isImmediateAdminAction) 12_000L else 8_000L) {
+        val result = withTimeoutOrNull(if (isPremiumPurchase) 18_000L else if (action == "SPONSOR_RESOLVE" || isImmediateAdminAction) 12_000L else 8_000L) {
             suspendCancellableCoroutine<Map<String, Any>> { continuation ->
                 var listener: ListenerRegistration? = null
                 listener = FirebaseFirestore.getInstance().collection("economy_results")
@@ -241,7 +245,10 @@ object EconomyServiceClient {
             }
         }
         check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
-        if (result == null) throw EconomyPendingException()
+        if (result == null) {
+            if (isPremiumPurchase) throw EconomyUnconfirmedException()
+            throw EconomyPendingException()
+        }
         operations.complete(commandKey)
         return result
     }

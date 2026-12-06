@@ -45,7 +45,7 @@ object CalibrationReport {
         val pt = language.equals("pt", ignoreCase = true)
         val userLabel = if (pt) "Usuário" else "Usuario"
         val screenLabel = if (pt) "Tela" else "Pantalla"
-        val coordinatesLabel = if (pt) "Coordenadas" else "Coordenadas"
+        val coordinatesLabel = if (pt) "Possíveis coordenadas (estimadas)" else "Posibles coordenadas (estimadas)"
         val cleanCoordinates = coordinates.lineSequence()
             .filterNot { it.trimStart().startsWith("usuario=", ignoreCase = true) }
             .joinToString("\n").trim()

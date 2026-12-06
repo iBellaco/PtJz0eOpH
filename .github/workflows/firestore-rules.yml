@@ -4,6 +4,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      economy_only:
+        description: Deploy only the Firebase economy functions
+        type: boolean
+        default: false
       bootstrap_email:
         description: Verified existing owner to migrate to a signed admin claim (optional)
         required: false
@@ -97,7 +101,7 @@ jobs:
         working-directory: tests/firestore
         run: npm ci --no-audit --no-fund
       - name: Install verified permission publisher
-        if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
+        if: "!inputs.economy_only && (steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account')"
         working-directory: server/account-deletion
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install authoritative economy for deployment
@@ -108,13 +112,21 @@ jobs:
         if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
         working-directory: tests/firestore
         run: npm ci --no-audit --no-fund
+      - name: Publish only the economy functions
+        if: inputs.economy_only
+        run: |
+          if [[ "${{ steps.connection.outputs.method }}" != "identity" && "${{ steps.connection.outputs.method }}" != "account" ]]; then
+            echo 'Publishing economy functions requires an authorized Google Cloud server identity.'
+            exit 1
+          fi
+          tests/firestore/node_modules/.bin/firebase deploy --only functions:economy --project wild-rift-drafting --non-interactive
       - name: Publish Firestore rules required by support actions
-        if: steps.connection.outputs.available == 'true'
+        if: "!inputs.economy_only && steps.connection.outputs.available == 'true'"
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: tests/firestore/node_modules/.bin/firebase deploy --only firestore:rules --project wild-rift-drafting --non-interactive
       - name: Publish ordered queue indexes when permitted
-        if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
+        if: "!inputs.economy_only && (steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account')"
         run: |
           INDEX_LOG="$RUNNER_TEMP/coach-indexes.log"
           if tests/firestore/node_modules/.bin/firebase deploy --only firestore:indexes --project wild-rift-drafting --non-interactive > "$INDEX_LOG" 2>&1; then
@@ -129,7 +141,7 @@ jobs:
             fi
           fi
       - name: Publish direct Premium processing when permitted
-        if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
+        if: "!inputs.economy_only && (steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account')"
         run: |
           DEPLOY_LOG="$RUNNER_TEMP/coach-functions.log"
           if tests/firestore/node_modules/.bin/firebase deploy --only functions:economy --project wild-rift-drafting --non-interactive > "$DEPLOY_LOG" 2>&1; then
@@ -144,23 +156,23 @@ jobs:
             fi
           fi
       - name: Preserve verified owner access with a signed claim
-        if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
+        if: "!inputs.economy_only && (steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account')"
         working-directory: server/economy
         env:
           COACH_BOOTSTRAP_ADMIN_EMAIL: ${{ inputs.bootstrap_email }}
         run: node prepare-claims.mjs
       - name: Activate the private economy worker without a paid cloud deployment
-        if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
+        if: "!inputs.economy_only && (steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account')"
         working-directory: server/economy
         run: node worker.mjs
       - name: Require the active economy and trusted administrator before changing permissions
-        if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
+        if: "!inputs.economy_only && (steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account')"
         working-directory: server/economy
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           node preflight.mjs
       - name: Publish and read back verified cloud permissions
-        if: steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account'
+        if: "!inputs.economy_only && (steps.connection.outputs.method == 'identity' || steps.connection.outputs.method == 'account')"
         working-directory: server/account-deletion
         run: node publish-permissions.mjs
       - name: Reject legacy token-only activation

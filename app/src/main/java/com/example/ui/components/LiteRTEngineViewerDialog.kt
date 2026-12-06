@@ -663,7 +663,7 @@ fun LiteRTEngineViewerDialog(
                             // Guardar y enviar es una sola acción para que la
                             // calibración no dependa de dos botones separados.
                             report = {
-                                CalibrationSendButton(screenCaptureManager = screenCaptureManager) {
+                                CalibrationSendButton {
                                     DraftVisionScanner.saveCalibrationForDevice(context)
                                     Toast.makeText(context, savedCoordinatesMessage, Toast.LENGTH_SHORT).show()
                                 }
