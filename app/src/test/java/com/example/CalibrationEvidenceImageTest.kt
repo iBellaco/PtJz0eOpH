@@ -44,13 +44,39 @@ class CalibrationEvidenceImageTest {
             val result = encoded!!
             assertTrue(result.base64.isNotBlank())
             assertTrue(result.sha256.matches(Regex("[0-9a-f]{64}")))
-            assertTrue(result.width <= 1280)
-            assertTrue(result.height > 0)
+            assertEquals(640, result.width)
+            assertEquals(360, result.height)
             val decoded = BitmapFactory.decodeByteArray(
                 Base64.decode(result.base64, Base64.NO_WRAP), 0,
                 Base64.decode(result.base64, Base64.NO_WRAP).size
             )
             assertNotNull(decoded)
+            decoded.recycle()
+        } finally {
+            source.recycle()
+        }
+    }
+
+    @Test fun preservesOriginalDimensionsForLargeCapture() {
+        val source = Bitmap.createBitmap(1920, 869, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(Color.rgb(8, 20, 32))
+        }
+        try {
+            val encoded = CalibrationEvidenceImage.encode(
+                CalibrationEvidenceFrame(source, android.os.SystemClock.elapsedRealtime()),
+                VisionCalibrationConfig(),
+                visorActive = false,
+                maxBytes = 190_000
+            )
+            assertNotNull(encoded)
+            val result = encoded!!
+            assertEquals(1920, result.width)
+            assertEquals(869, result.height)
+            val encodedBytes = Base64.decode(result.base64, Base64.NO_WRAP)
+            val decoded = BitmapFactory.decodeByteArray(encodedBytes, 0, encodedBytes.size)
+            assertNotNull(decoded)
+            assertEquals(1920, decoded!!.width)
+            assertEquals(869, decoded.height)
             decoded.recycle()
         } finally {
             source.recycle()

@@ -19,7 +19,6 @@ import kotlin.math.min
  * reviewer can compare the saved coordinates with what the visor used.
  */
 internal object CalibrationEvidenceImage {
-    private const val MAX_WIDTH = 1280
     private const val MAX_BYTES = 420_000
 
     data class Encoded(
@@ -40,16 +39,12 @@ internal object CalibrationEvidenceImage {
         val source = frame.bitmap
         if (source.isRecycled || source.width <= 0 || source.height <= 0) return null
 
-        val targetWidth = min(source.width, MAX_WIDTH)
-        val targetHeight = (source.height.toFloat() * targetWidth / source.width.toFloat())
-            .toInt().coerceAtLeast(1)
-        var scaled: Bitmap? = null
         var working: Bitmap? = null
         return try {
-            scaled = Bitmap.createScaledBitmap(source, targetWidth, targetHeight, true)
-            working = scaled?.copy(Bitmap.Config.ARGB_8888, true) ?: return null
-            scaled?.let { if (it !== source) it.recycle() }
-            scaled = null
+            // Keep the captured frame's exact dimensions. The attachment may
+            // lower JPEG quality to stay within the Firestore byte budget,
+            // but it must never resize the evidence sent to the reviewer.
+            working = source.copy(Bitmap.Config.ARGB_8888, true) ?: return null
 
             if (visorActive) drawCalibrationOverlay(working!!, config, slotLabels)
             val bytes = compressBounded(working!!, maxBytes)
@@ -65,7 +60,6 @@ internal object CalibrationEvidenceImage {
         } catch (_: Throwable) {
             null
         } finally {
-            runCatching { scaled?.recycle() }
             runCatching { working?.recycle() }
         }
     }
@@ -138,16 +132,16 @@ internal object CalibrationEvidenceImage {
     private fun compressBounded(bitmap: Bitmap, maxBytes: Int): ByteArray {
         var quality = 82
         var bytes = ByteArray(0)
-        // Keep the attachment bounded for Firestore while still guaranteeing
-        // an image for busy game frames. The frame is already capped at 1280px;
-        // lowering JPEG quality is preferable to silently dropping evidence.
-        while (quality >= 22) {
+        // Keep the attachment bounded for Firestore while preserving the
+        // original width and height. Lowering JPEG quality is preferable to
+        // silently resizing or dropping the evidence.
+        while (quality >= 2) {
             ByteArrayOutputStream().use { output ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, quality, output)
                 bytes = output.toByteArray()
             }
             if (bytes.size <= maxBytes) return bytes
-            quality -= 10
+            quality = if (quality > 22) quality - 10 else quality - 2
         }
         return bytes
     }
