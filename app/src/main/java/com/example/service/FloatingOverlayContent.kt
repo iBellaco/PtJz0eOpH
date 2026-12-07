@@ -408,32 +408,6 @@ internal fun FloatingOverlayContent(
         )
     }
 
-    val diagnosticDraftDetails = remember(
-        allies.toList(), enemies.toList(), activeRole, isFirstPick, isLegendaryQueue,
-        autoScanEnabled, isSavedRecently, bannedIds, confirmedBanSlots, analysis
-    ) {
-        fun championNames(slots: List<Champion?>): String = slots.mapIndexedNotNull { index, champion ->
-            champion?.let { "${defaultRoles[index].shortName}: ${it.name}" }
-        }.ifEmpty { listOf("sin selección") }.joinToString(" | ")
-        val selectedCount = state.confirmedAllies.size + enemies.count { it != null }
-        buildString {
-            appendLine("Guardado en esta sesión: ${if (isSavedRecently) "sí" else "no"}")
-            appendLine("Rol: ${activeRole.displayName}; primer pick: ${if (isFirstPick) "sí" else "no"}; modo: ${if (isLegendaryQueue) "legendario" else "clasificatoria"}")
-            appendLine("Aliados (${allies.count { it != null }}/5): ${championNames(allies)}")
-            appendLine("Rivales (${enemies.count { it != null }}/5): ${championNames(enemies)}")
-            appendLine("Baneos confirmados: $confirmedBanSlots (${bannedIds.size} únicos); selección: $selectedCount/10; Auto-Scan activo: ${if (autoScanEnabled) "sí" else "no"}")
-            val recommendation = analysis.bestOverallPick ?: analysis.recommendations.firstOrNull()
-            appendLine("Recomendación principal: ${recommendation?.champion?.name ?: "N/D"}; WR estimado: ${recommendation?.estimatedWinrate?.let { "%.1f%%".format(java.util.Locale.US, it) } ?: "N/D"}")
-            recommendation?.let {
-                DraftRecommendationText.compact(it.tacticalReason, maxChars = 180, maxSentences = 2)
-                    .takeIf(String::isNotBlank)
-                    ?.let { brief -> appendLine("Motivo breve: $brief") }
-            }
-            appendLine("Daño aliado: físico ${analysis.allyPhysicalDamagePercent}%, mágico ${analysis.allyMagicDamagePercent}%, verdadero ${analysis.allyTrueDamagePercent}%")
-            appendLine("Advertencia de composición: ${analysis.allyCompositionWarning ?: analysis.directMatchupWarning ?: "ninguna"}")
-        }.trimEnd()
-    }
-
     var diagnosticAutoReportSent by remember(draftSessionId) { mutableStateOf(false) }
     LaunchedEffect(draftSessionId, autoScanEnabled, isPremium, screenCaptureManager) {
         if (!AutomaticEvidencePolicy.shouldSendDiagnostic(isPremium, autoScanEnabled, diagnosticAutoReportSent)) {
@@ -446,8 +420,8 @@ internal fun FloatingOverlayContent(
         val result = com.example.ui.components.submitDeviceDiagnostic(
             context = context,
             screenCaptureManager = screenCaptureManager,
-            draftDetails = diagnosticDraftDetails,
-            automatic = true
+            automatic = true,
+            autoScanActive = autoScanEnabled
         )
         if (result.isSuccess) {
             diagnosticAutoReportSent = true

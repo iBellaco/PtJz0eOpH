@@ -127,6 +127,57 @@ internal object CalibrationEvidenceImage {
         }
         drawSlotLabels(true)
         drawSlotLabels(false)
+
+        // Ban portraits live in a narrow top row, so a full name below every
+        // circle would overlap its neighbor. Keep the slot order explicit in
+        // two compact legends: BA1..BA5 and BR1..BR5 map to the gold circles.
+        fun drawBanLabels(isAlly: Boolean) {
+            val prefix = if (isAlly) "BA" else "BR"
+            val entries = (0..4).mapNotNull { index ->
+                slotLabels["ban_${if (isAlly) "ally" else "enemy"}_$index"]
+                    ?.takeIf(String::isNotBlank)
+                    ?.let { "$prefix${index + 1}: $it" }
+            }
+            if (entries.isEmpty()) return
+
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = max(8f, min(16f, height * .014f))
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setShadowLayer(2f, 0f, 0f, Color.BLACK)
+            }
+            val maxWidth = width * .47f
+            val lines = mutableListOf<String>()
+            var current = ""
+            entries.joinToString(" · ").split(" ").forEach { word ->
+                val candidate = if (current.isBlank()) word else "$current $word"
+                if (current.isNotBlank() && textPaint.measureText(candidate) > maxWidth) {
+                    lines += current
+                    current = word
+                } else {
+                    current = candidate
+                }
+            }
+            if (current.isNotBlank()) lines += current
+            if (lines.isEmpty()) return
+
+            val lineHeight = textPaint.textSize * 1.25f
+            val boxLeft = if (isAlly) stroke * 2f else width * .51f
+            val boxRight = if (isAlly) width * .49f else width - stroke * 2f
+            val boxTop = (height * .105f).coerceAtMost(height - lineHeight * lines.size - stroke * 2f)
+            val boxBottom = boxTop + lineHeight * lines.size + stroke * 2f
+            val background = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(185, 5, 10, 20)
+                style = Paint.Style.FILL
+            }
+            canvas.drawRoundRect(boxLeft, boxTop, boxRight, boxBottom, stroke * 2f, stroke * 2f, background)
+            lines.forEachIndexed { lineIndex, line ->
+                canvas.drawText(line, boxLeft + stroke * 2f,
+                    boxTop + stroke + textPaint.textSize + lineIndex * lineHeight, textPaint)
+            }
+        }
+        drawBanLabels(true)
+        drawBanLabels(false)
     }
 
     private fun compressBounded(bitmap: Bitmap, maxBytes: Int): ByteArray {

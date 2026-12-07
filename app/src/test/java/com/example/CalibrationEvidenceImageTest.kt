@@ -118,7 +118,10 @@ class CalibrationEvidenceImageTest {
             for ((x, y) in originalCenters) canvas.drawCircle(x.toFloat(), y.toFloat(), 11f, paint)
             val frame = CalibrationEvidenceFrame(source, android.os.SystemClock.elapsedRealtime())
             val result = requireNotNull(CalibrationEvidenceImage.encode(frame, geometry,
-                slotLabels = mapOf("ally_0" to "Zoe", "enemy_0" to "Aurora")))
+                slotLabels = mapOf(
+                    "ally_0" to "Zoe", "enemy_0" to "Aurora",
+                    "ban_ally_0" to "Mordekaiser", "ban_enemy_0" to "Jhin"
+                )))
             val bytes = Base64.decode(result.base64, Base64.NO_WRAP)
             val decoded = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
             try {
@@ -138,6 +141,8 @@ class CalibrationEvidenceImageTest {
                 assertPixel(oldX, 13, background) // unmeasured default ban ring
                 val ring = decoded.getPixel(banX, ((.06f - .03f) * source.height).roundToInt())
                 assertTrue("Measured ban rim", Color.red(ring) > 145 && Color.green(ring) > 95)
+                val banLegend = decoded.getPixel((source.width * .02f).roundToInt(), (source.height * .11f).roundToInt())
+                assertTrue("Confirmed ban names are visible in the marked evidence", banLegend != background)
                 assertEquals(background, source.getPixel(banX, 17))
             } finally { decoded.recycle() }
         } finally { source.recycle() }

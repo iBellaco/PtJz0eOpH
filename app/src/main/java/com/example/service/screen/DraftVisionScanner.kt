@@ -157,6 +157,21 @@ internal data class CalibrationReportSnapshot(
         "${if (slot.isAlly) "ally" else "enemy"}_${slot.index}" to slot.champion.getLocalizedName(language)
     }
 
+    /** Labels used by the marked calibration image, including confirmed bans. */
+    fun evidenceLabels(language: String): Map<String, String> {
+        val labels = slotLabels(language).toMutableMap()
+        val knownChampions = WildRiftRepository.championSnapshot()
+        bans.forEach { ban ->
+            if (ban.state != BanState.CONFIRMED) return@forEach
+            val id = ban.championId?.trim().orEmpty()
+            if (id.isBlank()) return@forEach
+            val champion = knownChampions.firstOrNull { it.id.equals(id, ignoreCase = true) }
+            labels["ban_${if (ban.side == BanSide.ALLY) "ally" else "enemy"}_${ban.index}"] =
+                champion?.getLocalizedName(language) ?: champion?.name ?: id
+        }
+        return labels
+    }
+
     /** Evidencia compacta y sin datos personales para los informes de soporte. */
     fun detectionEvidenceReport(language: String = "es"): String {
         val pt = language.equals("pt", ignoreCase = true)

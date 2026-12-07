@@ -21,19 +21,11 @@ import com.example.data.CalibrationReport
 import com.example.data.CalibrationUserName
 import com.example.data.FeedbackRepository
 import com.example.service.screen.DraftVisionScanner
-import com.example.service.screen.CalibrationEvidenceImage
 import com.example.service.screen.CoordinateCaptures
-import com.example.service.screen.CalibrationEvidenceFrame
-import com.example.service.screen.ScreenCaptureManager
-import com.example.service.screen.BanState
-import com.example.service.screen.CalibrationReportSnapshot
 import com.example.util.AppLanguage
 import com.example.util.localizedString
 import com.example.util.tr
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 internal enum class CalibrationSendError {
     INCOMPLETE_DRAFT,
@@ -41,7 +33,6 @@ internal enum class CalibrationSendError {
     DAILY_LIMIT,
     VERIFIED_EMAIL_REQUIRED
 }
-
 internal class CalibrationSubmissionException(
     val reason: CalibrationSendError,
     cause: Throwable? = null
@@ -100,7 +91,7 @@ fun CalibrationControls(
     }
 }
 
-/** Sends the same administrator-only calibration evidence used by the former button. */
+/** Sends administrator-only coordinate calibration evidence. */
 internal suspend fun submitCalibrationEvidence(
     context: Context,
     onBeforeSend: (() -> Unit)? = null,
@@ -255,67 +246,3 @@ fun CalibrationSendButton(
         )
     }
 }
-
-/** Obtiene una captura literal reciente sin iniciar un bucle de monitoreo. */
-internal suspend fun captureLiteralEvidenceFrame(manager: ScreenCaptureManager?): CalibrationEvidenceFrame? {
-    if (manager == null || !manager.isReady()) return null
-    repeat(4) {
-        val capturedAt = android.os.SystemClock.elapsedRealtime()
-        val bitmap = withContext(Dispatchers.Default) { manager.captureCurrentFrame() }
-        if (bitmap != null && !bitmap.isRecycled && bitmap.width > 0 && bitmap.height > 0) {
-            return CalibrationEvidenceFrame(bitmap, capturedAt)
-        }
-        delay(90L)
-    }
-    return null
-}
-
-internal data class CalibrationAttachment(
-    val snapshot: CalibrationReportSnapshot,
-    val image: CalibrationEvidenceImage.Encoded?,
-    val fromScanner: Boolean = false
-) {
-    fun description(language: String): String {
-        val pt = language.equals("pt", ignoreCase = true)
-        val viewport = snapshot.viewport
-        val geometry = "${snapshot.width}x${snapshot.height}, viewport=${viewport.left},${viewport.top}-${viewport.right},${viewport.bottom}"
-        val bans = snapshot.bans.count { it.state == BanState.CONFIRMED }
-        val allyPicks = snapshot.picks.count { it.isAlly }
-        val enemyPicks = snapshot.picks.count { !it.isAlly }
-        return buildString {
-            if (image != null) {
-                val source = if (fromScanner) {
-                    if (pt) "Último fotograma processado pelo scanner" else "Último fotograma procesado por el escáner"
-                } else {
-                    if (pt) "Captura de tela no momento do envio" else "Captura de pantalla en el momento del envío"
-                }
-                appendLine("$source · ${image.width}x${image.height} · ${image.ageMs} ms · SHA-256=${image.sha256}")
-            } else {
-                appendLine(if (pt) "Nenhum fotograma disponível." else "No había un fotograma disponible.")
-            }
-            appendLine("Perfil: ${snapshot.source} · $geometry")
-            append(if (pt) "Posições com identidade=${snapshot.picks.size} (Aliado=$allyPicks, Rival=$enemyPicks) · banimentos confirmados=$bans"
-                else "Posiciones con identidad=${snapshot.picks.size} (Aliado=$allyPicks, Rival=$enemyPicks) · baneos confirmados=$bans")
-        }
-    }
-}
-
-internal suspend fun captureCalibrationAttachment(manager: ScreenCaptureManager?, language: String): CalibrationAttachment =
-    withContext(Dispatchers.Default) {
-        fun encode(frame: CalibrationEvidenceFrame, fromScanner: Boolean): CalibrationAttachment? {
-            try {
-                val bitmap = frame.bitmap
-                val landscape = bitmap.width >= bitmap.height
-                val snapshot = frame.snapshot ?: DraftVisionScanner.snapshotForLiteralCapture(bitmap)
-                val image = CalibrationEvidenceImage.encode(frame, snapshot.config, visorActive = landscape,
-                    slotLabels = snapshot.slotLabels(language)) ?: return null
-                return CalibrationAttachment(snapshot, image, fromScanner)
-            } finally {
-                frame.bitmap.recycle()
-            }
-        }
-
-        captureLiteralEvidenceFrame(manager)?.let { encode(it, fromScanner = false) }
-            ?: DraftVisionScanner.calibrationEvidenceFrame()?.let { encode(it, fromScanner = true) }
-            ?: CalibrationAttachment(DraftVisionScanner.calibrationReportSnapshot(), null)
-    }
