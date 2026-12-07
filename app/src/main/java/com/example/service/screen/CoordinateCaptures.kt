@@ -48,7 +48,7 @@ internal class CoordinateCaptures(
 /** Both encodings come from one frame so the visor marks can be compared directly. */
 internal fun encodeCoordinatePair(frame: CalibrationEvidenceFrame, language: String): CoordinateCapturePair? {
     val snapshot = frame.snapshot ?: return null
-    val marked = CalibrationEvidenceImage.encode(frame, snapshot.config, slotLabels = snapshot.slotLabels(language),
+    val marked = CalibrationEvidenceImage.encode(frame, snapshot.config, slotLabels = snapshot.evidenceLabels(language),
         maxBytes = COORDINATE_IMAGE_MAX_BYTES) ?: return null
     val clean = encodeCleanCoordinates(frame) ?: return null
     return CoordinateCapturePair(snapshot, marked, clean)

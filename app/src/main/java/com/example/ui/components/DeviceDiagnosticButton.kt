@@ -32,12 +32,12 @@ internal class DeviceDiagnosticSubmissionException(
     cause: Throwable? = null
 ) : IllegalStateException(reason.name, cause)
 
-/** Sends an administrator-only diagnostic with the same evidence as the former button. */
+/** Sends an administrator-only operational diagnostic without visual evidence. */
 internal suspend fun submitDeviceDiagnostic(
     context: Context,
     screenCaptureManager: ScreenCaptureManager? = null,
-    draftDetails: String = "",
-    automatic: Boolean = false
+    automatic: Boolean = false,
+    autoScanActive: Boolean? = null
 ): Result<Unit> {
     var reservation: EvidenceSubmissionQuota.Reservation? = null
 
@@ -60,9 +60,6 @@ internal suspend fun submitDeviceDiagnostic(
         val lastFrameAge = DraftVisionScanner.lastFrameAtMillis.value.takeIf { it > 0L }?.let {
             (android.os.SystemClock.elapsedRealtime() - it).coerceAtLeast(0L)
         }
-        val language = com.example.util.AppLanguage.current.value
-        val attachment = captureCalibrationAttachment(screenCaptureManager, language)
-        val snapshot = attachment.snapshot
         val usage = evidenceReservation.usage
         val report = buildString {
             appendLine("Usuario: $name")
@@ -75,7 +72,8 @@ internal suspend fun submitDeviceDiagnostic(
             appendLine("Frames recibidos/procesados: ${DraftVisionScanner.framesReceivedCount.value}/${DraftVisionScanner.framesProcessedCount.value}")
             appendLine("Procesamiento último/promedio/mín-máx: ${DraftVisionScanner.lastProcessingDurationMs.value}/${DraftVisionScanner.processingAverageDurationMs.value}/${DraftVisionScanner.processingMinDurationMs.value}-${DraftVisionScanner.processingMaxDurationMs.value} ms")
             appendLine("Fotogramas omitidos: ${DraftVisionScanner.framesSkippedCount.value}; procesando: ${DraftVisionScanner.isVisionEngineBusy.value}")
-            appendLine("Calibración: ${snapshot.source}; visor de geometría: ${if (DraftVisionScanner.showCalibrationBoxes.value) "activo" else "inactivo"}; FPS del juego / latencia de red: no medidos")
+            appendLine("Auto-Scan: ${if (autoScanActive ?: com.example.service.screen.TenthPickDiagnosticManager.automaticScanActiveFlow.value) "activo" else "inactivo"}; visor de geometría: ${if (DraftVisionScanner.showCalibrationBoxes.value) "activo" else "inactivo"}")
+            appendLine("FPS del juego / latencia de red: no medidos por Coach")
             appendLine("Diagnósticos enviados hoy: ${usage.used}/${usage.limit}")
             val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
             val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
@@ -91,14 +89,7 @@ internal suspend fun submitDeviceDiagnostic(
                     "Envío manual de diagnóstico"
                 }
             )
-            if (draftDetails.isBlank()) {
-                appendLine("Draft guardado: no")
-            } else {
-                appendLine("Detalle del draft:")
-                appendLine(draftDetails)
-            }
-            appendLine(snapshot.detectionEvidenceReport(language))
-            appendLine(attachment.description(language))
+            appendLine("Adjuntos: ninguno; este diagnóstico operativo no envía capturas, coordenadas ni datos del draft")
             appendLine("Batería inicio/actual: ${batterySession.batteryStartPercent?.let { "$it%" } ?: "N/D"}/${batterySession.batteryPercent?.let { "$it%" } ?: "N/D"}; consumo observado: ${batterySession.batteryDrainPercent?.let { "%.2f%%".format(java.util.Locale.US, it) } ?: "N/D"}")
             appendLine("Carga acumulada inicio/actual: ${batterySession.chargeStartMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.chargeMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}; consumo real medido: ${batterySession.chargeDrainMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}")
             val sessionHours = batterySession.sessionDurationMs / 3_600_000.0
@@ -117,7 +108,7 @@ internal suspend fun submitDeviceDiagnostic(
             "DIAGNOSTICO",
             context.getString(com.example.R.string.device_diagnostic),
             report,
-            imagesBase64 = listOfNotNull(attachment.image?.base64),
+            imagesBase64 = emptyList(),
             userName = name,
             adminOnly = true,
             writeUserInboxCopy = false
@@ -136,11 +127,10 @@ internal suspend fun submitDeviceDiagnostic(
     }
 }
 
-/** Explicit, one-shot report with an administrator-only visual evidence attachment. */
+/** Explicit, one-shot report with administrator-only operational metrics. */
 @Composable
 fun DeviceDiagnosticButton(
-    screenCaptureManager: ScreenCaptureManager? = null,
-    draftDetails: String = ""
+    screenCaptureManager: ScreenCaptureManager? = null
 ) {
     val isPremium by com.example.util.SubscriptionManager.isPremium.collectAsState()
     if (!isPremium) return
@@ -164,7 +154,7 @@ fun DeviceDiagnosticButton(
         sending = true
         scope.launch {
             try {
-                val result = submitDeviceDiagnostic(context, screenCaptureManager, draftDetails)
+                val result = submitDeviceDiagnostic(context, screenCaptureManager)
                 if (result.isSuccess) {
                     sentInThisComposition++
                     lastSent = android.os.SystemClock.elapsedRealtime()

@@ -3,7 +3,8 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '17 * * * *'
+    # GitHub Actions accepts a minimum schedule interval of five minutes.
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

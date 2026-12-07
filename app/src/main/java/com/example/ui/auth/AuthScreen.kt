@@ -125,6 +125,7 @@ fun AuthFlowContainer(
             onSignOut = {
                 SubscriptionManager.stopHeartbeat(currentUser?.uid)
                 com.example.util.DeviceAndSessionManager.clearLocalSession(context)
+                com.example.ui.theme.AppThemeManager.resetPremiumSelections(context)
                 auth?.signOut()
                 currentUser = null
                 viewModel.resetSuccessState()

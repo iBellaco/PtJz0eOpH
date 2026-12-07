@@ -57,6 +57,59 @@ internal class DraftNameAtlas private constructor(val bitmap: Bitmap, val tiles:
             } catch (error: Throwable) { bitmap.recycle(); throw error }
         }
 
+        /**
+         * Recovery atlas for the allied side when the rival titles are visible
+         * but the calibrated allied column produced no champion title. The
+         * recovery widens only the left-side title bands; it never reads the
+         * centre of the draft or invents an identity from a portrait.
+         */
+        fun createAllyRecovery(source: Bitmap, config: VisionCalibrationConfig,
+                               masks: List<Rect>): DraftNameAtlas {
+            val width = source.width
+            val currentBands = (0..4).map { slot ->
+                AdaptiveScreenLayoutEngine.calculateSlotNameRect(width, source.height, true, slot, config)
+            }
+            val left = (width * (config.allyOcrMinX - .08f)).toInt().coerceAtLeast(0)
+            val right = maxOf(
+                currentBands.maxOf { it.right },
+                (width * (config.allyOcrMaxX + .16f)).toInt()
+            ).coerceAtMost((width * .46f).toInt().coerceAtLeast(1))
+            if (right <= left) return createColumns(source, config, masks)
+
+            val bands = currentBands.map { band ->
+                Rect(left,
+                    (band.top - source.height * .008f).toInt().coerceAtLeast(0),
+                    right,
+                    (band.bottom + source.height * .008f).toInt().coerceAtMost(source.height))
+            }
+            val bitmap = Bitmap.createBitmap(right - left + GUTTER * 2,
+                bands.sumOf { it.height() } + GUTTER * (bands.size + 1),
+                Bitmap.Config.ARGB_8888)
+            try {
+                val canvas = Canvas(bitmap).apply { drawColor(Color.BLACK) }
+                val paint = Paint().apply { color = Color.BLACK }
+                val tiles = mutableListOf<Tile>()
+                var top = GUTTER
+                bands.forEachIndexed { slot, band ->
+                    val region = Rect(GUTTER, top, GUTTER + band.width(), top + band.height())
+                    canvas.drawBitmap(source, band, region, null)
+                    for (mask in masks) {
+                        val clipped = Rect(mask)
+                        if (clipped.intersect(band)) {
+                            clipped.offset(region.left - band.left, region.top - band.top)
+                            canvas.drawRect(clipped, paint)
+                        }
+                    }
+                    tiles += Tile(true, slot, band, region, region.height())
+                    top = region.bottom + GUTTER
+                }
+                return DraftNameAtlas(bitmap, tiles, source, masks)
+            } catch (error: Throwable) {
+                bitmap.recycle()
+                throw error
+            }
+        }
+
         /** Pack alternatives without rescaling their pixels. Bounded pages keep
          * the detector from shrinking small glyphs and avoid one request per crop.
          * Inputs remain owned by the caller; returned pages own independent pixels. */

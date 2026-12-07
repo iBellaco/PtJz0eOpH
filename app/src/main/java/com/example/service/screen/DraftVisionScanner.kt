@@ -113,7 +113,9 @@ data class DraftScanResult(
     val allyRolesBySlot: Map<Int, LaneRole> = emptyMap(),
     val observedTitleIds: Map<Int, String> = emptyMap(),
     val ocrFailure: String? = null,
-    val ocrRequestCount: Int = 0
+    val ocrRequestCount: Int = 0,
+    /** A rival title was confirmed but no allied title survived this frame. */
+    val needsAllyRecovery: Boolean = false
 )
 
 /**
@@ -155,6 +157,21 @@ internal data class CalibrationReportSnapshot(
 
     fun slotLabels(language: String): Map<String, String> = picks.associate { slot ->
         "${if (slot.isAlly) "ally" else "enemy"}_${slot.index}" to slot.champion.getLocalizedName(language)
+    }
+
+    /** Labels used by the marked calibration image, including confirmed bans. */
+    fun evidenceLabels(language: String): Map<String, String> {
+        val labels = slotLabels(language).toMutableMap()
+        val knownChampions = WildRiftRepository.championSnapshot()
+        bans.forEach { ban ->
+            if (ban.state != BanState.CONFIRMED) return@forEach
+            val id = ban.championId?.trim().orEmpty()
+            if (id.isBlank()) return@forEach
+            val champion = knownChampions.firstOrNull { it.id.equals(id, ignoreCase = true) }
+            labels["ban_${if (ban.side == BanSide.ALLY) "ally" else "enemy"}_${ban.index}"] =
+                champion?.getLocalizedName(language) ?: champion?.name ?: id
+        }
+        return labels
     }
 
     /** Evidencia compacta y sin datos personales para los informes de soporte. */
@@ -1143,6 +1160,24 @@ object DraftVisionScanner {
                     } finally { inputs.forEach { it.bitmap.recycle() } }
                 }
                 readTitles(atlas)
+
+                // If the rival side is readable but the allied side is empty,
+                // treat that as a geometry/OCR recovery state instead of a
+                // completed one-sided scan. A widened left-only atlas retries
+                // the same title rows on the current frame, preserving masks
+                // and using only actual OCR text as identity evidence.
+                val rivalTitleVisible = targetedEnemyReadings.any {
+                    it.champion != null && !it.ambiguous
+                }
+                val alliedTitleMissing = targetedAllyReadings.none {
+                    it.champion != null && !it.ambiguous
+                }
+                if (rivalTitleVisible && alliedTitleMissing) {
+                    val recovery = DraftNameAtlas.createAllyRecovery(
+                        bitmap, calib, exclusions + listOfNotNull(frameOverlay)
+                    )
+                    try { readTitles(recovery) } finally { recovery.bitmap.recycle() }
+                }
                 val missingLanes = (0..4).filter { slot ->
                     slot !in previousLanes && targetedAllyReadings[slot].let {
                         !it.ambiguous && it.champion == null && it.lane == null
@@ -2270,6 +2305,7 @@ object DraftVisionScanner {
         val allyChampsList = alliesBySlotMap.values.distinctBy { it.id }
         val enemyChampsList = finalEnemiesMap.values.toList()
         val total = allyChampsList.size + enemyChampsList.size
+        val needsAllyRecovery = DraftSideRecoveryPolicy.needsAllyRecovery(allyChampsList, enemyChampsList)
 
         val hasDraftActivity = total > 0 || currentScanFrameOcrLanes.isNotEmpty() || allySummonerNamesCache.isNotEmpty() || userDetectedLane != null || detectedFirstPick != null || isLegendaryRanked || isPreparationPhase
 
@@ -2278,6 +2314,7 @@ object DraftVisionScanner {
             isLegendaryRanked -> "Clasificatoria Legendaria • $total picks detectados"
             total == 0 && allySummonerNamesCache.isNotEmpty() -> "Invocadores aliados detectados (${allySummonerNamesCache.size}/5)"
             total == 0 -> "Esperando selección en directo..."
+            needsAllyRecovery -> "Rivales detectados; escaneando el lado aliado..."
             total == 10 -> {
                 val tenthChamp = if (tenthIsAlly) allySlots[tenthSlotIndex].champion else enemySlots[tenthSlotIndex].champion
                 if (tenthChamp != null) {
@@ -2331,7 +2368,8 @@ object DraftVisionScanner {
                 reading.champion?.takeUnless { reading.ambiguous }?.let { (i + 5) to it.id }
             }).toMap(),
             ocrFailure = ocrFailure,
-            ocrRequestCount = ocrRequestCount
+            ocrRequestCount = ocrRequestCount,
+            needsAllyRecovery = needsAllyRecovery
         )
         } catch (t: CancellationException) {
             throw t
