@@ -79,6 +79,8 @@ fun MetaMonitoringCard() {
     }
     fun compactIds(ids: List<String>): String = ids.take(12).joinToString(", ") +
         if (ids.size > 12) " … (+${ids.size - 12})" else ""
+    fun showCoverageIssue(status: ScraperSourceStatus): Boolean =
+        status.errorMessage == null || status.errorMessage.startsWith("Cobertura insuficiente")
     val issues = visibleSources.count { issue(it.second) != null }
     Surface(Modifier.fillMaxWidth().padding(12.dp).testTag("meta_monitoring_card"),
         color = HextechSurface, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
@@ -109,7 +111,7 @@ fun MetaMonitoringCard() {
                         )
                         Text(tr(state) + " · " + tr("Categorías") + " ${status.tierCount}/$expected · " +
                             tr("Estadísticas completas") + " ${status.statsCount}/$expected" +
-                            if (status.partialStatsCount + status.missingStatsCount > 0)
+                            if (showCoverageIssue(status) && status.partialStatsCount + status.missingStatsCount > 0)
                                 " · ${tr("Problemas de cobertura")}: ${status.partialStatsCount + status.missingStatsCount}" else "",
                             color = color, fontSize = 10.sp)
                         if (MetaRegion.normalize(status.region) == MetaRegion.CHINA && chinaEloGroups.isNotEmpty()) {
