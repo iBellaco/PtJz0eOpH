@@ -35,6 +35,7 @@
     <string name="draft_provisional">Décima seleção provisória: pode mudar até o fim da seleção.</string>
     <string name="draft_confirmed">Seleção final confirmada.</string>
     <string name="draft_collecting">Seleção em andamento: faltam confirmações.</string>
+    <string name="draft_waiting_ally_side">Rival detectado; o Auto-Scan continua procurando o lado aliado.</string>
     <string name="draft_roles_estimated">Rotas inimigas estimadas. Use o seletor da posição para corrigir; as escolhas manuais são preservadas.</string>
     <string name="draft_favorite_minimum">Você precisa de pelo menos 5 campeões favoritos nesta rota para ativar este filtro.</string>
     <string name="draft_favorite_recommendations_title">Recomendar apenas meus favoritos desta rota</string>
