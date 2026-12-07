@@ -89,7 +89,23 @@ object BestBuildWrScraper {
 
     fun checkNetwork(context: Context): Boolean = try {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        cm?.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        val network = cm?.activeNetwork
+        if (network == null) false else {
+            val capabilities = cm.getNetworkCapabilities(network)
+            // Some Android 16/OEM builds expose the active transport before
+            // reporting it as VALIDATED. Let the actual HTTP request decide.
+            capabilities == null || capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ||
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }
+    } catch (_: Exception) { false }
+
+    private fun hasActiveNetwork(context: Context): Boolean = try {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        cm?.activeNetwork != null
     } catch (_: Exception) { false }
 
     @Synchronized fun selectRegion(region: String) {
@@ -245,6 +261,43 @@ object BestBuildWrScraper {
         val roleStats = decodeRoleStats(snapshot.roleStatsJson)
         if (groups.isEmpty() && tiers.isEmpty() && stats.isEmpty()) return
 
+        // Non-administrator sessions consume the published China snapshot
+        // instead of requesting Tencent directly. Keep the monitoring row in
+        // sync with that successful shared update; otherwise it remained stuck
+        // on the previous `lastChecked` value and was reported as
+        // "Consulta detenida" even while the shared data was being applied.
+        val chinaKey = "${MetaRegion.CHINA.lowercase(Locale.ROOT)}_china_lolm"
+        val known = WildRiftRepository.baseChampionsList
+            .map { RegionalTierParser.canonical(it.id) }
+            .filter(String::isNotBlank)
+            .toSet()
+        val normalizedStats = stats.mapKeys { (id, _) -> RegionalTierParser.canonical(id) }
+        val completeStats = normalizedStats.count { it.value.isComplete() }
+        val partialIds = normalizedStats.filterValues { !it.isComplete() }.keys.sorted()
+        val missingIds = (known - normalizedStats.keys).sorted()
+        val coverage = (tiers.keys + normalizedStats.keys).map(RegionalTierParser::canonical)
+            .filter { it in known }.toSet().size
+        val minimumCoverage = if (known.size < 100) known.size else kotlin.math.ceil(known.size * 0.70).toInt()
+        val coverageError = if (coverage < minimumCoverage) {
+            "Cobertura insuficiente: $coverage/${known.size} (mínimo $minimumCoverage)"
+        } else null
+        val oldChinaStatus = _sourceStatuses.value[chinaKey]
+        if (oldChinaStatus != null) {
+            _sourceStatuses.value = _sourceStatuses.value + (chinaKey to oldChinaStatus.copy(
+                isHealthy = coverageError == null,
+                lastChecked = snapshot.checkedAt,
+                lastSuccessAt = if (coverageError == null) snapshot.checkedAt else oldChinaStatus.lastSuccessAt,
+                tierCount = tiers.size,
+                statsCount = completeStats,
+                rosterCount = coverage,
+                partialStatsCount = partialIds.size,
+                missingStatsCount = missingIds.size,
+                partialStatIds = partialIds,
+                missingStatIds = missingIds,
+                errorMessage = coverageError
+            ))
+        }
+
         val previousGroups = decodeTierSnapshots(snapshot.previousGroupsJson)
         val groupMovements = decodeMovementSnapshots(snapshot.groupMovementsJson)
         groups.values.forEach { group ->
@@ -354,10 +407,19 @@ object BestBuildWrScraper {
             var statsCache: JSONObject? = null
             var roleStatsCache: JSONObject? = null
 
-            if (!_isOnline.value) {
+            // Do not use the capability preflight as a hard network gate. On
+            // Android 16 an active transport can be usable while the system
+            // still reports INTERNET as unavailable. Only skip when there is
+            // no active network at all; the source request is authoritative.
+            if (!hasActiveNetwork(context)) {
                 message = "Sin conexión; conservando datos guardados."
                 _sourceStatuses.value = _sourceStatuses.value.mapValues { (_, status) ->
-                    status.copy(isHealthy = false, errorMessage = message)
+                    status.copy(
+                        isHealthy = false,
+                        lastChecked = started,
+                        responseTimeMs = 0L,
+                        errorMessage = message
+                    )
                 }
             } else {
                 if (requested == MetaRegion.CHINA) {
@@ -371,9 +433,13 @@ object BestBuildWrScraper {
                     CHINA_SCRAPING_SOURCES
                 } else GLOBAL_SCRAPING_SOURCES
                 val activeKeys = activeSources.map { "${it.region.lowercase(Locale.ROOT)}_${it.id}" }.toSet()
-                val knownIds = WildRiftRepository.baseChampionsList.flatMap {
-                    listOf(it.id, it.name, it.ddragonId).filter(String::isNotBlank)
-                }.toSet()
+                // Parsers already return canonical publisher slugs. Passing
+                // display names and Data Dragon aliases duplicated the roster
+                // and inflated the reported missing-stat count.
+                val knownIds = WildRiftRepository.baseChampionsList
+                    .map { it.id }
+                    .filter(String::isNotBlank)
+                    .toSet()
                 val results = coroutineScope {
                     activeSources.map { source -> async {
                         sourceClient.fetch(source, knownIds).also { result ->
@@ -389,6 +455,10 @@ object BestBuildWrScraper {
                         }
                     } }.awaitAll()
                 }
+                // A completed source request (including an HTTP error) proves
+                // that the transport was reachable. Do not retain a stale
+                // capability-preflight result after that request.
+                _isOnline.value = results.isNotEmpty()
                 // China is a separate live region and must never be fused with
                 // Global publishers. Apply the single Tencent snapshot as-is,
                 // preserving an older valid snapshot when this poll fails.
