@@ -34,7 +34,7 @@ PART1_BUILDS = {
     "ahri": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Impulso Cósmico"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Impulso Cósmico"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -44,7 +44,7 @@ PART1_BUILDS = {
     "akali": {
         "MID": {
             "core": ["Creagrietas", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Perdición del liche", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Perdición del liche", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas de mercurio"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -52,7 +52,7 @@ PART1_BUILDS = {
         },
         "TOP": {
             "core": ["Creagrietas", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Perdición del liche", "Tormento de Liandry", "Bastón del Vacío", "Corona de la Reina Fragmentada"],
+            "sit": ["Perdición del liche", "Tormento de Liandry", "Bastón del Vacío"],
             "boot": "Botas de mercurio", "upgrade": "Trituradoras encadenadas", "sit_boots": ["Botas blindadas"],
             "runes": ["Conquistador", "Triunfo", "Leyenda: Linaje", "Último Esfuerzo", "Fuerzas Renovadas"],
             "spells": ["Destello", "Prender"],
@@ -134,7 +134,7 @@ PART1_BUILDS = {
     "annie": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Tormento de Liandry", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Tormento de Liandry", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -142,7 +142,7 @@ PART1_BUILDS = {
         },
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Cetro de cristal de Rylai", "Mandato imperial"],
-            "sit": ["Morellonomicón", "Sombrero mortal de Rabadon", "Corona de la Reina Fragmentada", "Medallón de los Solari de Hierro"],
+            "sit": ["Morellonomicón", "Sombrero mortal de Rabadon", "Medallón de los Solari de Hierro"],
             "boot": "Botas jonias de la lucidez", "upgrade": "Lucidez carmesí", "sit_boots": ["Botas de maná"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revitalizar"],
             "spells": ["Destello", "Prender"],
@@ -170,7 +170,7 @@ PART1_BUILDS = {
     "aurelion_sol": {
         "MID": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Impulso Cósmico", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Impulso Cósmico", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas blindadas"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Se Avecina Tormenta", "Sobrecrecimiento"],
             "spells": ["Destello", "Fantasmal"],
@@ -180,7 +180,7 @@ PART1_BUILDS = {
     "aurora": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Impulso Cósmico", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Impulso Cósmico", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -188,7 +188,7 @@ PART1_BUILDS = {
         },
         "TOP": {
             "core": ["Creagrietas", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Tormento de Liandry", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Tormento de Liandry", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de mercurio", "upgrade": "Trituradoras encadenadas", "sit_boots": ["Botas blindadas"],
             "runes": ["Conquistador", "Triunfo", "Leyenda: Velocidad", "Último Esfuerzo", "Fuerzas Renovadas"],
             "spells": ["Destello", "Fantasmal"],
@@ -226,7 +226,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Orbe infinito", "Bastón del Vacío", "Morellonomicón", "Corona de la Reina Fragmentada"],
+            "sit": ["Orbe infinito", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -290,7 +290,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Eco de Luden", "Tormento de Liandry", "Sombrero mortal de Rabadon"],
-            "sit": ["Orbe infinito", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Orbe infinito", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas de mercurio"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -328,7 +328,7 @@ PART1_BUILDS = {
     "diana": {
         "JUNGLE": {
             "core": ["Diente de Nashor", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Tormento de Liandry", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Tormento de Liandry", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas de mercurio"],
             "runes": ["Conquistador", "Triunfo", "Leyenda: Velocidad", "Golpe de Gracia", "Impacto Repentino"],
             "spells": ["Destello", "Castigo"],
@@ -336,7 +336,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Diente de Nashor", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Diente de Nashor", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -374,7 +374,7 @@ PART1_BUILDS = {
     "ekko": {
         "JUNGLE": {
             "core": ["Diente de Nashor", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Perdición del liche", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Perdición del liche", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Primer Golpe", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Triunfo"],
             "spells": ["Destello", "Castigo"],
@@ -382,7 +382,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Perdición del liche", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Perdición del liche", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -392,7 +392,7 @@ PART1_BUILDS = {
     "evelynn": {
         "JUNGLE": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Perdición del liche", "Corona de la Reina Fragmentada", "Impulso Cósmico"],
+            "sit": ["Bastón del Vacío", "Perdición del liche", "Impulso Cósmico"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Primer Golpe", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Triunfo"],
             "spells": ["Destello", "Castigo"],
@@ -402,7 +402,7 @@ PART1_BUILDS = {
     "ezreal": {
         "ADC": {
             "core": ["Manamune", "Fuerza de trinidad", "Rencor de Serylda"],
-            "sit": ["Hoja del rey arruinado", "Ángel de la guarda", "Fauces de Malmortius", "Corona de la Reina Fragmentada"],
+            "sit": ["Hoja del rey arruinado", "Ángel de la guarda", "Fauces de Malmortius"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Grebas codiciosas"],
             "runes": ["Conquistador", "Brutal", "Leyenda: Linaje", "Golpe de Gracia", "Banda de Maná"],
             "spells": ["Destello", "Curación"],
@@ -410,7 +410,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Manamune", "Fuerza de trinidad", "Rencor de Serylda"],
-            "sit": ["Corona de la Reina Fragmentada", "Hoja del rey arruinado", "Ángel de la guarda", "Fauces de Malmortius"],
+            "sit": ["Hoja del rey arruinado", "Ángel de la guarda", "Fauces de Malmortius"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Primer Golpe", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -420,7 +420,7 @@ PART1_BUILDS = {
     "fiddlesticks": {
         "JUNGLE": {
             "core": ["Tormento de Liandry", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Cetro de cristal de Rylai", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Cetro de cristal de Rylai", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Primer Golpe", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Triunfo"],
             "spells": ["Destello", "Castigo"],
@@ -428,7 +428,7 @@ PART1_BUILDS = {
         },
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Cetro de cristal de Rylai", "Tormento de Liandry"],
-            "sit": ["Orbe infinito", "Sombrero mortal de Rabadon", "Morellonomicón", "Corona de la Reina Fragmentada"],
+            "sit": ["Orbe infinito", "Sombrero mortal de Rabadon", "Morellonomicón"],
             "boot": "Botas jonias de la lucidez", "upgrade": "Lucidez carmesí", "sit_boots": ["Botas de maná"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revitalizar"],
             "spells": ["Destello", "Prender"],
@@ -448,7 +448,7 @@ PART1_BUILDS = {
     "fizz": {
         "MID": {
             "core": ["Eco de Luden", "Perdición del liche", "Sombrero mortal de Rabadon"],
-            "sit": ["Orbe infinito", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Orbe infinito", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Triunfo"],
             "spells": ["Destello", "Prender"],
@@ -458,7 +458,7 @@ PART1_BUILDS = {
     "galio": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Corona de la Reina Fragmentada", "Bastón del Vacío", "Morellonomicón", "Tormento de Liandry"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Tormento de Liandry"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas de mercurio"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -496,7 +496,7 @@ PART1_BUILDS = {
     "gragas": {
         "JUNGLE": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Perdición del liche", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Perdición del liche", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Triunfo"],
             "spells": ["Destello", "Castigo"],
@@ -512,7 +512,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Perdición del liche", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Perdición del liche", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -540,7 +540,7 @@ PART1_BUILDS = {
     "gwen": {
         "TOP": {
             "core": ["Diente de Nashor", "Creagrietas", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Impulso Cósmico", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Impulso Cósmico", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas blindadas"],
             "runes": ["Conquistador", "Triunfo", "Leyenda: Presteza", "Último Esfuerzo", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -548,7 +548,7 @@ PART1_BUILDS = {
         },
         "JUNGLE": {
             "core": ["Diente de Nashor", "Creagrietas", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Orbe infinito", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Orbe infinito", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas de mercurio"],
             "runes": ["Conquistador", "Triunfo", "Leyenda: Presteza", "Golpe de Gracia", "Impacto Repentino"],
             "spells": ["Destello", "Castigo"],
@@ -568,7 +568,7 @@ PART1_BUILDS = {
     "heimerdinger": {
         "MID": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Impulso Cósmico"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Impulso Cósmico"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -576,7 +576,7 @@ PART1_BUILDS = {
         },
         "TOP": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Impulso Cósmico"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Impulso Cósmico"],
             "boot": "Botas blindadas", "upgrade": "Avance blindado", "sit_boots": ["Botas de maná"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Fuerzas Renovadas"],
             "spells": ["Destello", "Prender"],
@@ -584,7 +584,7 @@ PART1_BUILDS = {
         },
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Cetro de cristal de Rylai", "Tormento de Liandry"],
-            "sit": ["Mandato imperial", "Morellonomicón", "Sombrero mortal de Rabadon", "Corona de la Reina Fragmentada"],
+            "sit": ["Mandato imperial", "Morellonomicón", "Sombrero mortal de Rabadon"],
             "boot": "Botas jonias de la lucidez", "upgrade": "Lucidez carmesí", "sit_boots": ["Botas de maná"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revitalizar"],
             "spells": ["Destello", "Extenuación"],
@@ -594,7 +594,7 @@ PART1_BUILDS = {
     "hwei": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Tormento de Liandry", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Tormento de Liandry", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revestimiento de Huesos"],
             "spells": ["Destello", "Barrera"],
@@ -602,7 +602,7 @@ PART1_BUILDS = {
         },
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Cetro de cristal de Rylai", "Mandato imperial"],
-            "sit": ["Tormento de Liandry", "Morellonomicón", "Sombrero mortal de Rabadon", "Corona de la Reina Fragmentada"],
+            "sit": ["Tormento de Liandry", "Morellonomicón", "Sombrero mortal de Rabadon"],
             "boot": "Botas jonias de la lucidez", "upgrade": "Lucidez carmesí", "sit_boots": ["Botas de maná"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revitalizar"],
             "spells": ["Destello", "Prender"],
@@ -724,7 +724,7 @@ PART1_BUILDS = {
     "kai_sa": {
         "ADC": {
             "core": ["Manamune", "Diente de Nashor", "Sombrero mortal de Rabadon"],
-            "sit": ["Corona de la Reina Fragmentada", "Huracán de Runaan", "Ángel de la guarda", "Bastón del Vacío"],
+            "sit": ["Huracán de Runaan", "Ángel de la guarda", "Bastón del Vacío"],
             "boot": "Grebas de berserker", "upgrade": "Grebas de metal", "sit_boots": ["Grebas codiciosas"],
             "runes": ["Compás Letal", "Brutal", "Leyenda: Linaje", "Golpe de Gracia", "Revestimiento de Huesos"],
             "spells": ["Destello", "Barrera"],
@@ -744,7 +744,7 @@ PART1_BUILDS = {
     "karma": {
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Eco armónico", "Mandato imperial"],
-            "sit": ["Incensario ardiente", "Bastón de aguas fluidas", "Corona de la Reina Fragmentada", "Redención"],
+            "sit": ["Incensario ardiente", "Bastón de aguas fluidas", "Redención"],
             "boot": "Botas jonias de la lucidez", "upgrade": "Lucidez carmesí", "sit_boots": ["Botas de maná"],
             "runes": ["Aery", "Banda de Maná", "Trascendencia", "Piroláser", "Revitalizar"],
             "spells": ["Destello", "Prender"],
@@ -752,7 +752,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Impulso Cósmico"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Impulso Cósmico"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -762,7 +762,7 @@ PART1_BUILDS = {
     "kassadin": {
         "MID": {
             "core": ["Vara de las edades", "Abrazo del serafín", "Sombrero mortal de Rabadon"],
-            "sit": ["Orbe infinito", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón"],
+            "sit": ["Orbe infinito", "Bastón del Vacío", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas de mercurio"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -772,7 +772,7 @@ PART1_BUILDS = {
     "katarina": {
         "MID": {
             "core": ["Orbe infinito", "Diente de Nashor", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Creagrietas", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Creagrietas", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Grebas codiciosas"],
             "runes": ["Conquistador", "Triunfo", "Leyenda: Linaje", "Golpe de Gracia", "Impacto Repentino"],
             "spells": ["Destello", "Prender"],
@@ -782,7 +782,7 @@ PART1_BUILDS = {
     "kayle": {
         "TOP": {
             "core": ["Diente de Nashor", "Creagrietas", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Orbe infinito", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Orbe infinito", "Morellonomicón"],
             "boot": "Grebas de berserker", "upgrade": "Grebas de metal", "sit_boots": ["Botas de maná"],
             "runes": ["Compás Letal", "Brutal", "Leyenda: Presteza", "Golpe de Gracia", "Sobrecrecimiento"],
             "spells": ["Destello", "Fantasmal"],
@@ -790,7 +790,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Diente de Nashor", "Creagrietas", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Orbe infinito", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Orbe infinito", "Morellonomicón"],
             "boot": "Grebas de berserker", "upgrade": "Grebas de metal", "sit_boots": ["Botas de maná"],
             "runes": ["Compás Letal", "Brutal", "Leyenda: Presteza", "Golpe de Gracia", "Banda de Maná"],
             "spells": ["Destello", "Barrera"],
@@ -810,7 +810,7 @@ PART1_BUILDS = {
     "kennen": {
         "TOP": {
             "core": ["Creagrietas", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Tormento de Liandry", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Tormento de Liandry", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Triunfo"],
             "spells": ["Destello", "Prender"],
@@ -818,7 +818,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Perdición del liche", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Perdición del liche", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Triunfo"],
             "spells": ["Destello", "Prender"],
@@ -864,7 +864,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Impulso Cósmico"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Impulso Cósmico"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Se Avecina Tormenta", "Revestimiento de Huesos"],
             "spells": ["Destello", "Barrera"],
@@ -894,7 +894,7 @@ PART1_BUILDS = {
     "lillia": {
         "JUNGLE": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Creagrietas", "Bastón del Vacío", "Corona de la Reina Fragmentada", "Coraza dual purpúrea"],
+            "sit": ["Creagrietas", "Bastón del Vacío", "Coraza dual purpúrea"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas de mercurio"],
             "runes": ["Conquistador", "Triunfo", "Leyenda: Velocidad", "Golpe de Gracia", "Celeridad"],
             "spells": ["Destello", "Castigo"],
@@ -912,7 +912,7 @@ PART1_BUILDS = {
     "lissandra": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Tormento de Liandry"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Tormento de Liandry"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -950,7 +950,7 @@ PART1_BUILDS = {
     "lux": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Precisión infalible", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Precisión infalible", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Golpe Bajo"],
             "spells": ["Destello", "Barrera"],
@@ -958,7 +958,7 @@ PART1_BUILDS = {
         },
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Eco de Luden", "Sombrero mortal de Rabadon"],
-            "sit": ["Orbe infinito", "Mandato imperial", "Morellonomicón", "Corona de la Reina Fragmentada"],
+            "sit": ["Orbe infinito", "Mandato imperial", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Fuente de Vida"],
             "spells": ["Destello", "Prender"],
@@ -976,7 +976,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Perdición del liche", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Perdición del liche", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -1030,7 +1030,7 @@ PART1_BUILDS = {
     "mel": {
         "MID": {
             "core": ["Eco de Luden", "Orbe infinito", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Impulso Cósmico", "Morellonomicón"],
+            "sit": ["Bastón del Vacío", "Impulso Cósmico", "Morellonomicón"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Electrocutar", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Prender"],
@@ -1038,7 +1038,7 @@ PART1_BUILDS = {
         },
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Eco armónico", "Mandato imperial"],
-            "sit": ["Morellonomicón", "Sombrero mortal de Rabadon", "Corona de la Reina Fragmentada", "Incensario ardiente"],
+            "sit": ["Morellonomicón", "Sombrero mortal de Rabadon", "Incensario ardiente"],
             "boot": "Botas jonias de la lucidez", "upgrade": "Lucidez carmesí", "sit_boots": ["Botas de maná"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revitalizar"],
             "spells": ["Destello", "Prender"],
@@ -1066,7 +1066,7 @@ PART1_BUILDS = {
         },
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Tormento de Liandry", "Cetro de cristal de Rylai"],
-            "sit": ["Morellonomicón", "Sombrero mortal de Rabadon", "Mandato imperial", "Corona de la Reina Fragmentada"],
+            "sit": ["Morellonomicón", "Sombrero mortal de Rabadon", "Mandato imperial"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Golpe Bajo"],
             "spells": ["Destello", "Prender"],
@@ -1094,7 +1094,7 @@ PART1_BUILDS = {
     "morgana": {
         "SUPPORT": {
             "core": ["Guadaña de la Niebla Negra", "Cetro de cristal de Rylai", "Tormento de Liandry"],
-            "sit": ["Morellonomicón", "Corona de la Reina Fragmentada", "Sombrero mortal de Rabadon", "Medallón de los Solari de Hierro"],
+            "sit": ["Morellonomicón", "Sombrero mortal de Rabadon", "Medallón de los Solari de Hierro"],
             "boot": "Botas jonias de la lucidez", "upgrade": "Lucidez carmesí", "sit_boots": ["Botas de maná"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revitalizar"],
             "spells": ["Destello", "Prender"],
@@ -1102,7 +1102,7 @@ PART1_BUILDS = {
         },
         "MID": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Orbe infinito"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Orbe infinito"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cometa Arcano", "Banda de Maná", "Trascendencia", "Piroláser", "Revestimiento de Huesos"],
             "spells": ["Destello", "Prender"],
@@ -1110,7 +1110,7 @@ PART1_BUILDS = {
         },
         "JUNGLE": {
             "core": ["Tormento de Liandry", "Cetro de cristal de Rylai", "Sombrero mortal de Rabadon"],
-            "sit": ["Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Impulso Cósmico"],
+            "sit": ["Bastón del Vacío", "Morellonomicón", "Impulso Cósmico"],
             "boot": "Botas de maná", "upgrade": "Botas del lanzahechizos", "sit_boots": ["Botas jonias de la lucidez"],
             "runes": ["Cosecha Oscura", "Impacto Repentino", "Colección de Globos Oculares", "Tirano", "Banda de Maná"],
             "spells": ["Destello", "Castigo"],

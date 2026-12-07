@@ -14618,7 +14618,8 @@
     "situationalItems": [
       "Bastón del Vacío",
       "Orbe infinito",
-      "Morellonomicón"
+      "Morellonomicón",
+      "Malla de espinas"
     ],
     "runes": "Compás Letal, Brutal, Leyenda: Presteza, Golpe de Gracia, Sobrecrecimiento",
     "spells": [
@@ -14651,6 +14652,10 @@
       {
         "itemName": "Morellonomicón",
         "description": "Diagnóstico del error/situación: Kayle · Línea Central · Morellonomicón. La curación rival ocurre durante tu daño mágico y puede neutralizar el intercambio.\nDecisión Soberano: Aplica daño cuando llegue la curación; no lo compres por un sanador al que tu rotación nunca alcanza.\nMicro y Macro detalle: Juega cada intercambio según la evolución visible.\nRegla aplicable: Conserva H4 para negar el daño que realmente decide la pelea."
+      },
+      {
+        "itemName": "Malla de espinas",
+        "description": "Diagnóstico del error/situación: Kayle · Línea Central · Malla de espinas. La tarea de esta compra es responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nDecisión Soberano: Responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nMicro y Macro detalle: Juega cada intercambio según la evolución visible.\nRegla aplicable: Conserva H4 para negar el daño que realmente decide la pelea."
       }
     ],
     "coreRunes": [
@@ -32594,7 +32599,8 @@
     "situationalItems": [
       "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
-      "Morellonomicón"
+      "Morellonomicón",
+      "Malla de espinas"
     ],
     "runes": "Cometa Arcano, Banda de Maná, Trascendencia, Piroláser, Fuerzas Renovadas",
     "spells": [
@@ -32627,6 +32633,10 @@
       {
         "itemName": "Morellonomicón",
         "description": "Diagnóstico del error/situación: Teemo · Línea Central · Morellonomicón. La curación rival ocurre durante tu daño mágico y puede neutralizar el intercambio.\nDecisión Soberano: Aplica daño cuando llegue la curación; no lo compres por un sanador al que tu rotación nunca alcanza.\nMicro y Macro detalle: Ceguera para el ataque del campeón.\nRegla aplicable: Hongos en rutas de aproximación y retirada, no solo en el centro del objetivo."
+      },
+      {
+        "itemName": "Malla de espinas",
+        "description": "Diagnóstico del error/situación: Teemo · Línea Central · Malla de espinas. La tarea de esta compra es responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nDecisión Soberano: Responder a curaciones que deciden la pelea cuando puedes recibir ataques y aplicar heridas graves.\nMicro y Macro detalle: Ceguera para el ataque del campeón.\nRegla aplicable: Hongos en rutas de aproximación y retirada, no solo en el centro del objetivo."
       }
     ],
     "coreRunes": [
