@@ -2060,7 +2060,7 @@ fun ChampionDetailSheet(
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(tr("Cerrar"), color = com.example.ui.theme.HextechDarkBg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(tr("Cerrar"), color = com.example.ui.theme.HextechCyanContent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }

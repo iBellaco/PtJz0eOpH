@@ -508,6 +508,20 @@ object SubscriptionManager {
                     hasUnreadFromDoc = hasUnread
                     docUnreadCount = remoteDocCount
                     unreadPrivateArray = unreadInArray
+                    // Provision the current account rules once per deterministic
+                    // policy document; this is not a polling loop and does not
+                    // depend on GitHub Actions or a scheduled worker.
+                    scope.launch {
+                        runCatching {
+                            com.example.data.AutomaticInboxPolicy.ensureForAccount(
+                                uid = user.uid,
+                                role = role,
+                                secondaryRole = _secondaryRole.value,
+                                userName = _userName.value,
+                                premiumUntil = until
+                            )
+                        }.onFailure { error -> Log.w("SubscriptionManager", "No se pudo crear el aviso automático: ${error.message}") }
+                    }
                     updateModeratorSupportListener(db, role)
                     recalculateUnreadCount()
                 } else {

@@ -685,7 +685,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -694,7 +693,6 @@
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/026213a99027f6878f2e67427e6a2445.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
@@ -773,7 +771,6 @@
         "situationalItems": [
           "Orbe infinito",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -807,7 +804,6 @@
         "situationalItems": [
           "Orbe infinito",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida"
         ],
@@ -1281,14 +1277,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/22da6db8487eb222ee027fc4b6a5fb95.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -1365,7 +1359,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -1397,7 +1390,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -1869,14 +1861,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/22da6db8487eb222ee027fc4b6a5fb95.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -1953,7 +1943,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -1985,7 +1974,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -2971,7 +2959,6 @@
       "Eco armónico",
       "Fuerza de la naturaleza",
       "Medallón de los Solari de Hierro",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Morellonomicón",
       "Malla de espinas"
@@ -2980,7 +2967,6 @@
       "file:///android_asset/offline_images/d872a816297fba72325d5b0b2e6858c8.webp",
       "file:///android_asset/offline_images/3e9ae4d161ed330f5ba83c71d2b2a637.webp",
       "file:///android_asset/offline_images/90e64403fbbc718c296e56622bc21fac.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp"
@@ -3059,7 +3045,6 @@
           "Eco armónico",
           "Fuerza de la naturaleza",
           "Medallón de los Solari de Hierro",
-          "Corona de la Reina Fragmentada",
           "Tridente de Oceánida",
           "Morellonomicón",
           "Malla de espinas"
@@ -3093,7 +3078,6 @@
           "Fuerza de la naturaleza",
           "Presagio de Randuin",
           "Armadura de Warmog",
-          "Corona de la Reina Fragmentada",
           "Tridente de Oceánida",
           "Morellonomicón",
           "Bastón del Vacío"
@@ -4382,7 +4366,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -4391,7 +4374,6 @@
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/8ab6dc6493eda1a50bf731f8fa715087.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
@@ -4470,7 +4452,6 @@
         "situationalItems": [
           "Creagrietas",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -4504,7 +4485,6 @@
         "situationalItems": [
           "Creagrietas",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -4538,7 +4518,6 @@
         "situationalItems": [
           "Creagrietas",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -4614,14 +4593,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/206e3eef90b44d6334533e14005a29b6.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -4698,7 +4675,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Tormento de Liandry",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -4730,7 +4706,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Tormento de Liandry",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -5206,7 +5181,6 @@
       "Incensario ardiente",
       "Bastón de aguas fluidas",
       "Mandato imperial",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Morellonomicón",
       "Malla de espinas",
@@ -5217,7 +5191,6 @@
       "file:///android_asset/offline_images/9910505e11aafddc30dd943ecf79b0d8.webp",
       "file:///android_asset/offline_images/0514e703e9172ec9266ef8121ae07b3b.webp",
       "file:///android_asset/offline_images/516c29e1d0b53fc59197feeb6201c965.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
@@ -5298,7 +5271,6 @@
           "Incensario ardiente",
           "Bastón de aguas fluidas",
           "Mandato imperial",
-          "Corona de la Reina Fragmentada",
           "Tridente de Oceánida",
           "Morellonomicón",
           "Malla de espinas",
@@ -5322,12 +5294,10 @@
         "role": "mid",
         "coreItems": [
           "Cetro de cristal de Rylai",
-          "Corona de la Reina Fragmentada",
           "Eco de Luden"
         ],
         "items": [
           "Cetro de cristal de Rylai",
-          "Corona de la Reina Fragmentada",
           "Eco de Luden"
         ],
         "situationalItems": [
@@ -5355,12 +5325,10 @@
         "role": "adc",
         "coreItems": [
           "Cetro de cristal de Rylai",
-          "Corona de la Reina Fragmentada",
           "Eco de Luden"
         ],
         "items": [
           "Cetro de cristal de Rylai",
-          "Corona de la Reina Fragmentada",
           "Eco de Luden"
         ],
         "situationalItems": [
@@ -7424,7 +7392,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -7433,7 +7400,6 @@
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/8ab6dc6493eda1a50bf731f8fa715087.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
@@ -7512,7 +7478,6 @@
         "situationalItems": [
           "Creagrietas",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -7579,7 +7544,6 @@
         "situationalItems": [
           "Creagrietas",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -7655,14 +7619,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/22da6db8487eb222ee027fc4b6a5fb95.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -7739,7 +7701,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -7771,7 +7732,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -7850,7 +7810,6 @@
     "situationalItems": [
       "Bastón del Vacío",
       "Cetro de cristal de Rylai",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -7859,7 +7818,6 @@
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
       "file:///android_asset/offline_images/da88ffd23441e3d461aec00c69f066b3.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
@@ -7938,7 +7896,6 @@
         "situationalItems": [
           "Bastón del Vacío",
           "Cetro de cristal de Rylai",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -7972,7 +7929,6 @@
         "situationalItems": [
           "Bastón del Vacío",
           "Cetro de cristal de Rylai",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida"
         ],
@@ -8249,7 +8205,6 @@
       "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
       "Morellonomicón",
-      "Corona de la Reina Fragmentada",
       "Malla de espinas",
       "Fuerza de la naturaleza"
     ],
@@ -8257,7 +8212,6 @@
       "file:///android_asset/offline_images/3e238358c02090087ae206fc310ad98a.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
       "file:///android_asset/offline_images/3e9ae4d161ed330f5ba83c71d2b2a637.webp"
     ],
@@ -8335,7 +8289,6 @@
           "Sombrero mortal de Rabadon",
           "Bastón del Vacío",
           "Morellonomicón",
-          "Corona de la Reina Fragmentada",
           "Malla de espinas",
           "Fuerza de la naturaleza"
         ],
@@ -8367,8 +8320,7 @@
         "situationalItems": [
           "Sombrero mortal de Rabadon",
           "Bastón del Vacío",
-          "Morellonomicón",
-          "Corona de la Reina Fragmentada"
+          "Morellonomicón"
         ],
         "bootBase": "Grebas de berserker",
         "bootUpgrade": "Grebas de metal",
@@ -9038,14 +8990,12 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/026213a99027f6878f2e67427e6a2445.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
     ],
@@ -9122,7 +9072,6 @@
         "situationalItems": [
           "Orbe infinito",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida"
         ],
@@ -9154,7 +9103,6 @@
         "situationalItems": [
           "Orbe infinito",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -9994,14 +9942,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/22da6db8487eb222ee027fc4b6a5fb95.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -10078,7 +10024,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -10110,7 +10055,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -10186,13 +10130,11 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/026213a99027f6878f2e67427e6a2445.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp"
     ],
     "skillOrder": "Habilidad 1 > Habilidad 2 > Habilidad 3 (Priorizar Definitiva)",
@@ -10268,7 +10210,6 @@
         "situationalItems": [
           "Orbe infinito",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón"
         ],
         "bootBase": "Grebas de berserker",
@@ -10299,7 +10240,6 @@
         "situationalItems": [
           "Orbe infinito",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida",
           "Malla de espinas",
@@ -10376,14 +10316,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/22da6db8487eb222ee027fc4b6a5fb95.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -10460,7 +10398,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -10492,7 +10429,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -10968,14 +10904,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/206e3eef90b44d6334533e14005a29b6.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -11052,7 +10986,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Tormento de Liandry",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -11084,7 +11017,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Tormento de Liandry",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -11161,14 +11093,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/22da6db8487eb222ee027fc4b6a5fb95.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -11245,7 +11175,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -11277,7 +11206,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Impulso Cósmico",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -13520,14 +13448,12 @@
     "situationalItems": [
       "Tormento de Liandry",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/206e3eef90b44d6334533e14005a29b6.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
     ],
@@ -13604,7 +13530,6 @@
         "situationalItems": [
           "Tormento de Liandry",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida"
         ],
@@ -13636,7 +13561,6 @@
         "situationalItems": [
           "Tormento de Liandry",
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Morellonomicón",
           "Tridente de Oceánida"
         ],
@@ -13710,7 +13634,6 @@
     ],
     "situationalItems": [
       "Incensario ardiente",
-      "Corona de la Reina Fragmentada",
       "Redención",
       "Bendición de Mikael",
       "Tridente de Oceánida",
@@ -13721,7 +13644,6 @@
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/9910505e11aafddc30dd943ecf79b0d8.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/7c4aa6c8827f314917041dc3a4d63c05.webp",
       "file:///android_asset/offline_images/bbc3dbd2e1b410b93581181f83ef1e54.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
@@ -13802,7 +13724,6 @@
         ],
         "situationalItems": [
           "Incensario ardiente",
-          "Corona de la Reina Fragmentada",
           "Redención",
           "Bendición de Mikael",
           "Tridente de Oceánida",
@@ -13827,12 +13748,10 @@
         "title": "Build Línea Central (Línea Flex) • Criterio Coach",
         "role": "mid",
         "coreItems": [
-          "Corona de la Reina Fragmentada",
           "Eco de Luden",
           "Orbe infinito"
         ],
         "items": [
-          "Corona de la Reina Fragmentada",
           "Eco de Luden",
           "Orbe infinito"
         ],
@@ -13913,14 +13832,12 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Perdición del liche",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/49358858c22a8313bd7c2a47b405e5fd.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
@@ -13997,7 +13914,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Perdición del liche",
           "Morellonomicón",
           "Tridente de Oceánida"
@@ -14029,7 +13945,6 @@
         ],
         "situationalItems": [
           "Bastón del Vacío",
-          "Corona de la Reina Fragmentada",
           "Perdición del liche",
           "Morellonomicón",
           "Tridente de Oceánida",
@@ -14110,7 +14025,6 @@
       "Morellonomicón",
       "Sombrero mortal de Rabadon",
       "Mandato imperial",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Malla de espinas",
       "Fuerza de la naturaleza",
@@ -14120,7 +14034,6 @@
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
       "file:///android_asset/offline_images/3e238358c02090087ae206fc310ad98a.webp",
       "file:///android_asset/offline_images/516c29e1d0b53fc59197feeb6201c965.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp",
       "file:///android_asset/offline_images/b68d6e640042b5db9b2c77722c9187e5.webp",
       "file:///android_asset/offline_images/3e9ae4d161ed330f5ba83c71d2b2a637.webp",
@@ -14200,7 +14113,6 @@
           "Morellonomicón",
           "Sombrero mortal de Rabadon",
           "Mandato imperial",
-          "Corona de la Reina Fragmentada",
           "Tridente de Oceánida",
           "Malla de espinas",
           "Fuerza de la naturaleza",
@@ -14233,7 +14145,6 @@
         ],
         "situationalItems": [
           "Sombrero mortal de Rabadon",
-          "Corona de la Reina Fragmentada",
           "Eco de Luden",
           "Orbe infinito",
           "Tridente de Oceánida",
@@ -14266,7 +14177,6 @@
         ],
         "situationalItems": [
           "Sombrero mortal de Rabadon",
-          "Corona de la Reina Fragmentada",
           "Eco de Luden",
           "Orbe infinito",
           "Tridente de Oceánida",
@@ -14334,14 +14244,12 @@
       "Creagrietas",
       "Bastón del Vacío",
       "Morellonomicón",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida"
     ],
     "situationalItemsIcons": [
       "file:///android_asset/offline_images/8ab6dc6493eda1a50bf731f8fa715087.webp",
       "file:///android_asset/offline_images/a67295fc9713d5227ce1e8037c3e2779.webp",
       "file:///android_asset/offline_images/0c0fefe5c38af6fc40ea24c5539672b0.webp",
-      "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp",
       "file:///android_asset/offline_images/f800a2be044a17e73fe7079161df361a.webp"
     ],
     "skillOrder": "H1 > H2 > H3 (priorizar H4)",
@@ -14418,7 +14326,6 @@
           "Creagrietas",
           "Bastón del Vacío",
           "Morellonomicón",
-          "Corona de la Reina Fragmentada",
           "Tridente de Oceánida"
         ],
         "bootBase": "Botas de maná",
@@ -14450,7 +14357,6 @@
           "Vara de las edades",
           "Bastón del Vacío",
           "Morellonomicón",
-          "Corona de la Reina Fragmentada",
           "Tridente de Oceánida",
           "Malla de espinas",
           "Fuerza de la naturaleza"

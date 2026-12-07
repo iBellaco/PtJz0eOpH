@@ -344,7 +344,7 @@ object ChampionRoleAdapter {
             LaneRole.ADC -> listOf("Recuerdos de Lord Dominik", "Sanguinaria", "Ángel de la guarda", "Arcoescudo Inmortal")
             LaneRole.JUNGLE, LaneRole.TOP, LaneRole.MID -> when {
                 isTank -> listOf("Fuerza de la naturaleza", "Presagio de Randuin", "Malla de espinas", "Armadura de Warmog")
-                damageType == DamageType.MAGIC -> listOf("Bastón del Vacío", "Corona de la Reina Fragmentada", "Morellonomicón", "Impulso Cósmico")
+                damageType == DamageType.MAGIC -> listOf("Bastón del Vacío", "Morellonomicón", "Impulso Cósmico")
                 else -> listOf("Calibrador de Sterak", "Rencor de Serylda", "Ángel de la guarda", "Fauces de Malmortius")
             }
         }

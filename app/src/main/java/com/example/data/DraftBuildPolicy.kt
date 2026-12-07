@@ -57,7 +57,7 @@ object DraftBuildPolicy {
     )
     private val burstProtectionItemIds = setOf(
         "guardian_angel", "zhonya_s_hourglass", "immortal_shieldbow", "sterak_s_gage",
-        "crown_of_the_shattered_queen", "edge_of_night", "death_s_dance",
+        "edge_of_night", "death_s_dance",
         "locket_of_the_iron_solari"
     )
     private val carryProtectionItemIds = setOf(
@@ -68,7 +68,7 @@ object DraftBuildPolicy {
         "guardian_angel", "immortal_shieldbow", "sterak_s_gage", "edge_of_night"
     )
     private val magicResponseItemIds = magicProtectionItemIds + setOf(
-        "zhonya_s_hourglass", "crown_of_the_shattered_queen", "locket_of_the_iron_solari"
+        "zhonya_s_hourglass", "locket_of_the_iron_solari"
     )
     private val hybridResponseItemIds = burstProtectionItemIds
 

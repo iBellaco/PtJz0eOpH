@@ -308,7 +308,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Impulso Cósmico",
       "Tridente de Oceánida"
@@ -336,10 +335,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ahri · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Encanto conectado permite avanzar.\nRegla aplicable: Encanto fallado exige conservar una carga de H4 para salir."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ahri · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Encanto conectado permite avanzar.\nRegla aplicable: Encanto fallado exige conservar una carga de H4 para salir."
       },
       {
         "itemName": "Morellonomicón",
@@ -435,7 +430,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Impulso Cósmico",
       "Tridente de Oceánida",
@@ -466,10 +460,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ahri · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Encanto conectado permite avanzar.\nRegla aplicable: Encanto fallado exige conservar una carga de H4 para salir."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ahri · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Encanto conectado permite avanzar.\nRegla aplicable: Encanto fallado exige conservar una carga de H4 para salir."
       },
       {
         "itemName": "Morellonomicón",
@@ -578,7 +568,6 @@
     "situationalItems": [
       "Perdición del liche",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
@@ -609,10 +598,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Akali · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Sal del círculo de la pasiva entre habilidades.\nRegla aplicable: No gastes ambos recursos de escape para iniciar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Akali · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Sal del círculo de la pasiva entre habilidades.\nRegla aplicable: No gastes ambos recursos de escape para iniciar."
       },
       {
         "itemName": "Morellonomicón",
@@ -705,7 +690,6 @@
     "situationalItems": [
       "Perdición del liche",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -738,10 +722,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Akali · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Sal del círculo de la pasiva entre habilidades.\nRegla aplicable: No gastes ambos recursos de escape para iniciar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Akali · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Sal del círculo de la pasiva entre habilidades.\nRegla aplicable: No gastes ambos recursos de escape para iniciar."
       },
       {
         "itemName": "Morellonomicón",
@@ -2134,7 +2114,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -2162,10 +2141,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Annie · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Cuenta las cargas antes de entrar.\nRegla aplicable: Reserva el aturdimiento para el campeón, no para limpiar la oleada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Annie · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Cuenta las cargas antes de entrar.\nRegla aplicable: Reserva el aturdimiento para el campeón, no para limpiar la oleada."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -2261,7 +2236,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -2292,10 +2266,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Annie · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Cuenta las cargas antes de entrar.\nRegla aplicable: Reserva el aturdimiento para el campeón, no para limpiar la oleada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Annie · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Cuenta las cargas antes de entrar.\nRegla aplicable: Reserva el aturdimiento para el campeón, no para limpiar la oleada."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -2699,7 +2669,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -2727,10 +2696,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Aurelion Sol · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Recoge polvo estelar con H3 sin perder la salida de H2.\nRegla aplicable: Canaliza cuando el control rival ya se gastó."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Aurelion Sol · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Recoge polvo estelar con H3 sin perder la salida de H2.\nRegla aplicable: Canaliza cuando el control rival ya se gastó."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -2826,7 +2791,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -2856,10 +2820,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Aurelion Sol · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Recoge polvo estelar con H3 sin perder la salida de H2.\nRegla aplicable: Canaliza cuando el control rival ya se gastó."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Aurelion Sol · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Recoge polvo estelar con H3 sin perder la salida de H2.\nRegla aplicable: Canaliza cuando el control rival ya se gastó."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -2963,7 +2923,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -2991,10 +2950,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Aurora · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Elige el borde de salida antes de H4.\nRegla aplicable: Alterna daño y reposicionamiento en vez de permanecer en el centro."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Aurora · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Elige el borde de salida antes de H4.\nRegla aplicable: Alterna daño y reposicionamiento en vez de permanecer en el centro."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -3090,7 +3045,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -3120,10 +3074,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Aurora · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Elige el borde de salida antes de H4.\nRegla aplicable: Alterna daño y reposicionamiento en vez de permanecer en el centro."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Aurora · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Elige el borde de salida antes de H4.\nRegla aplicable: Alterna daño y reposicionamiento en vez de permanecer en el centro."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -5849,7 +5799,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -5879,10 +5828,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Diana · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H1 conecta antes de H3.\nRegla aplicable: Decide la segunda entrada por los objetivos agrupados y la cobertura de tu equipo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Diana · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H1 conecta antes de H3.\nRegla aplicable: Decide la segunda entrada por los objetivos agrupados y la cobertura de tu equipo."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -5992,7 +5937,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -6022,10 +5966,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Diana · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H1 conecta antes de H3.\nRegla aplicable: Decide la segunda entrada por los objetivos agrupados y la cobertura de tu equipo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Diana · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H1 conecta antes de H3.\nRegla aplicable: Decide la segunda entrada por los objetivos agrupados y la cobertura de tu equipo."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -6685,7 +6625,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Diente de Nashor",
       "Tridente de Oceánida",
@@ -6715,10 +6654,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ekko · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Prepara H2 desde niebla y entra cuando cierre el paso.\nRegla aplicable: Revisa la posición de la sombra antes de gastar H4."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ekko · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Prepara H2 desde niebla y entra cuando cierre el paso.\nRegla aplicable: Revisa la posición de la sombra antes de gastar H4."
       },
       {
         "itemName": "Morellonomicón",
@@ -6822,7 +6757,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Diente de Nashor",
       "Tridente de Oceánida"
@@ -6850,10 +6784,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ekko · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Prepara H2 desde niebla y entra cuando cierre el paso.\nRegla aplicable: Revisa la posición de la sombra antes de gastar H4."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ekko · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Prepara H2 desde niebla y entra cuando cierre el paso.\nRegla aplicable: Revisa la posición de la sombra antes de gastar H4."
       },
       {
         "itemName": "Morellonomicón",
@@ -6949,7 +6879,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Eco de Luden",
       "Tridente de Oceánida",
@@ -6980,10 +6909,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Evelynn · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Entra por el lado que corta la retirada.\nRegla aplicable: Espera la preparación de H2 y guarda H4 para ejecutar o escapar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Evelynn · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Entra por el lado que corta la retirada.\nRegla aplicable: Espera la preparación de H2 y guarda H4 para ejecutar o escapar."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -7091,7 +7016,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Eco de Luden",
       "Tridente de Oceánida",
@@ -7120,10 +7044,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Evelynn · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Entra por el lado que corta la retirada.\nRegla aplicable: Espera la preparación de H2 y guarda H4 para ejecutar o escapar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Evelynn · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Entra por el lado que corta la retirada.\nRegla aplicable: Espera la preparación de H2 y guarda H4 para ejecutar o escapar."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -7224,8 +7144,7 @@
     "situationalItems": [
       "Hoja del rey arruinado",
       "Ángel de la guarda",
-      "Fauces de Malmortius",
-      "Corona de la Reina Fragmentada"
+      "Fauces de Malmortius"
     ],
     "runes": "Conquistador, Brutal, Leyenda: Linaje, Golpe de Gracia, Banda de Maná",
     "spells": [
@@ -7258,10 +7177,6 @@
       {
         "itemName": "Fauces de Malmortius",
         "description": "Diagnóstico del error/situación: Ezreal · Línea de Dragón · Fauces de Malmortius. La ráfaga mágica interrumpe tu daño físico antes de completar el intercambio.\nDecisión Soberano: Aprovecha la protección para cerrar tu secuencia o retirarte; no para volver a recibir toda la rotación mágica.\nMicro y Macro detalle: Carga la pasiva sin comprometer H3.\nRegla aplicable: Intercala ataques cuando haya una línea limpia para H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ezreal · Línea de Dragón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Carga la pasiva sin comprometer H3.\nRegla aplicable: Intercala ataques cuando haya una línea limpia para H1."
       }
     ],
     "coreRunes": [
@@ -7346,8 +7261,7 @@
     "situationalItems": [
       "Hoja del rey arruinado",
       "Ángel de la guarda",
-      "Fauces de Malmortius",
-      "Corona de la Reina Fragmentada"
+      "Fauces de Malmortius"
     ],
     "runes": "Conquistador, Brutal, Leyenda: Linaje, Golpe de Gracia, Banda de Maná",
     "spells": [
@@ -7380,10 +7294,6 @@
       {
         "itemName": "Fauces de Malmortius",
         "description": "Diagnóstico del error/situación: Ezreal · Línea Central · Fauces de Malmortius. La ráfaga mágica interrumpe tu daño físico antes de completar el intercambio.\nDecisión Soberano: Aprovecha la protección para cerrar tu secuencia o retirarte; no para volver a recibir toda la rotación mágica.\nMicro y Macro detalle: Carga la pasiva sin comprometer H3.\nRegla aplicable: Intercala ataques cuando haya una línea limpia para H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ezreal · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Carga la pasiva sin comprometer H3.\nRegla aplicable: Intercala ataques cuando haya una línea limpia para H1."
       }
     ],
     "coreRunes": [
@@ -7468,7 +7378,6 @@
     "situationalItems": [
       "Cetro de cristal de Rylai",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -7501,10 +7410,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Fiddlesticks · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Confirma la ausencia de visión antes de canalizar.\nRegla aplicable: Prepara la ruta de salida antes de aparecer en el centro."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Fiddlesticks · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Confirma la ausencia de visión antes de canalizar.\nRegla aplicable: Prepara la ruta de salida antes de aparecer en el centro."
       },
       {
         "itemName": "Morellonomicón",
@@ -7605,7 +7510,6 @@
     "situationalItems": [
       "Cetro de cristal de Rylai",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -7639,10 +7543,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Fiddlesticks · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Confirma la ausencia de visión antes de canalizar.\nRegla aplicable: Prepara la ruta de salida antes de aparecer en el centro."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Fiddlesticks · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Confirma la ausencia de visión antes de canalizar.\nRegla aplicable: Prepara la ruta de salida antes de aparecer en el centro."
       },
       {
         "itemName": "Morellonomicón",
@@ -8012,7 +7912,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Eco de Luden",
       "Tridente de Oceánida"
@@ -8040,10 +7939,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Fizz · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H4 abre cuando tenga línea de impacto.\nRegla aplicable: Conserva H3 para el control o daño que llegue después de tu entrada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Fizz · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H4 abre cuando tenga línea de impacto.\nRegla aplicable: Conserva H3 para el control o daño que llegue después de tu entrada."
       },
       {
         "itemName": "Morellonomicón",
@@ -8139,7 +8034,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Eco de Luden",
       "Tridente de Oceánida",
@@ -8169,10 +8063,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Fizz · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H4 abre cuando tenga línea de impacto.\nRegla aplicable: Conserva H3 para el control o daño que llegue después de tu entrada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Fizz · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H4 abre cuando tenga línea de impacto.\nRegla aplicable: Conserva H3 para el control o daño que llegue después de tu entrada."
       },
       {
         "itemName": "Morellonomicón",
@@ -8281,7 +8171,6 @@
       "Sombrero mortal de Rabadon"
     ],
     "situationalItems": [
-      "Corona de la Reina Fragmentada",
       "Bastón del Vacío",
       "Morellonomicón",
       "Tormento de Liandry",
@@ -8309,10 +8198,6 @@
       }
     ],
     "situationalItemsWithDesc": [
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Galio · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Aliado comprometido y seguimiento confirmado antes de H4.\nRegla aplicable: Reserva el control para cubrir su salida."
-      },
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Galio · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Aliado comprometido y seguimiento confirmado antes de H4.\nRegla aplicable: Reserva el control para cubrir su salida."
@@ -9126,7 +9011,6 @@
     "situationalItems": [
       "Bastón del Vacío",
       "Perdición del liche",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -9159,10 +9043,6 @@
       {
         "itemName": "Perdición del liche",
         "description": "Diagnóstico del error/situación: Gragas · Jungla · Perdición del liche. La compra exige insertar un ataque después de una habilidad sin exponerte a la respuesta rival.\nDecisión Soberano: Habilidad y ataque seguro antes de otra habilidad; no cruces la protección solo por consumir el golpe.\nMicro y Macro detalle: Marca el lugar donde debe caer el rival antes de lanzar H4.\nRegla aplicable: Usa H3 para asegurar ese ángulo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Gragas · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Marca el lugar donde debe caer el rival antes de lanzar H4.\nRegla aplicable: Usa H3 para asegurar ese ángulo."
       },
       {
         "itemName": "Morellonomicón",
@@ -9269,7 +9149,6 @@
     "situationalItems": [
       "Bastón del Vacío",
       "Perdición del liche",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -9302,10 +9181,6 @@
       {
         "itemName": "Perdición del liche",
         "description": "Diagnóstico del error/situación: Gragas · Línea de Barón · Perdición del liche. La compra exige insertar un ataque después de una habilidad sin exponerte a la respuesta rival.\nDecisión Soberano: Habilidad y ataque seguro antes de otra habilidad; no cruces la protección solo por consumir el golpe.\nMicro y Macro detalle: Marca el lugar donde debe caer el rival antes de lanzar H4.\nRegla aplicable: Usa H3 para asegurar ese ángulo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Gragas · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Marca el lugar donde debe caer el rival antes de lanzar H4.\nRegla aplicable: Usa H3 para asegurar ese ángulo."
       },
       {
         "itemName": "Morellonomicón",
@@ -9412,7 +9287,6 @@
     "situationalItems": [
       "Bastón del Vacío",
       "Perdición del liche",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -9445,10 +9319,6 @@
       {
         "itemName": "Perdición del liche",
         "description": "Diagnóstico del error/situación: Gragas · Línea Central · Perdición del liche. La compra exige insertar un ataque después de una habilidad sin exponerte a la respuesta rival.\nDecisión Soberano: Habilidad y ataque seguro antes de otra habilidad; no cruces la protección solo por consumir el golpe.\nMicro y Macro detalle: Marca el lugar donde debe caer el rival antes de lanzar H4.\nRegla aplicable: Usa H3 para asegurar ese ángulo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Gragas · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Marca el lugar donde debe caer el rival antes de lanzar H4.\nRegla aplicable: Usa H3 para asegurar ese ángulo."
       },
       {
         "itemName": "Morellonomicón",
@@ -9850,7 +9720,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -9880,10 +9749,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Gwen · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Pelea desde el borde de H2 frente a enemigos externos.\nRegla aplicable: Prepara cargas de H1 antes del intercambio central."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Gwen · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Pelea desde el borde de H2 frente a enemigos externos.\nRegla aplicable: Prepara cargas de H1 antes del intercambio central."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -9993,7 +9858,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -10023,10 +9887,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Gwen · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Pelea desde el borde de H2 frente a enemigos externos.\nRegla aplicable: Prepara cargas de H1 antes del intercambio central."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Gwen · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Pelea desde el borde de H2 frente a enemigos externos.\nRegla aplicable: Prepara cargas de H1 antes del intercambio central."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -10412,7 +10272,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Impulso Cósmico",
       "Tridente de Oceánida"
@@ -10440,10 +10299,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Heimerdinger · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Haz que el rival entre al triángulo de torretas.\nRegla aplicable: H3 asegura su permanencia antes de usar la mejora de H4."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Heimerdinger · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Haz que el rival entre al triángulo de torretas.\nRegla aplicable: H3 asegura su permanencia antes de usar la mejora de H4."
       },
       {
         "itemName": "Morellonomicón",
@@ -10545,7 +10400,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Impulso Cósmico",
       "Tridente de Oceánida",
@@ -10575,10 +10429,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Heimerdinger · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Haz que el rival entre al triángulo de torretas.\nRegla aplicable: H3 asegura su permanencia antes de usar la mejora de H4."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Heimerdinger · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Haz que el rival entre al triángulo de torretas.\nRegla aplicable: H3 asegura su permanencia antes de usar la mejora de H4."
       },
       {
         "itemName": "Morellonomicón",
@@ -10682,7 +10532,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Impulso Cósmico",
       "Tridente de Oceánida",
@@ -10713,10 +10562,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Heimerdinger · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Haz que el rival entre al triángulo de torretas.\nRegla aplicable: H3 asegura su permanencia antes de usar la mejora de H4."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Heimerdinger · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Haz que el rival entre al triángulo de torretas.\nRegla aplicable: H3 asegura su permanencia antes de usar la mejora de H4."
       },
       {
         "itemName": "Morellonomicón",
@@ -10824,7 +10669,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -10852,10 +10696,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Hwei · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Elige el control de H3 por la trayectoria rival.\nRegla aplicable: Prepara maná con H2 antes de la secuencia de daño de H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Hwei · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Elige el control de H3 por la trayectoria rival.\nRegla aplicable: Prepara maná con H2 antes de la secuencia de daño de H1."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -10957,7 +10797,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -10988,10 +10827,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Hwei · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Elige el control de H3 por la trayectoria rival.\nRegla aplicable: Prepara maná con H2 antes de la secuencia de daño de H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Hwei · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Elige el control de H3 por la trayectoria rival.\nRegla aplicable: Prepara maná con H2 antes de la secuencia de daño de H1."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -13350,7 +13185,6 @@
       "Sombrero mortal de Rabadon"
     ],
     "situationalItems": [
-      "Corona de la Reina Fragmentada",
       "Huracán de Runaan",
       "Ángel de la guarda",
       "Bastón del Vacío"
@@ -13375,10 +13209,6 @@
       }
     ],
     "situationalItemsWithDesc": [
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kai'Sa · Línea de Dragón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Aísla al objetivo para concentrar H1.\nRegla aplicable: H4 se usa por posición de llegada y cobertura, no solo por disponibilidad."
-      },
       {
         "itemName": "Huracán de Runaan",
         "description": "Diagnóstico del error/situación: Kai'Sa · Línea de Dragón · Huracán de Runaan. Existen varios blancos a alcance y tu posición permite repartir ataques sin exponerte.\nDecisión Soberano: Compra por las peleas con blancos cercanos adicionales; un duelo aislado no aprovecha los proyectiles secundarios.\nMicro y Macro detalle: Aísla al objetivo para concentrar H1.\nRegla aplicable: H4 se usa por posición de llegada y cobertura, no solo por disponibilidad."
@@ -13472,7 +13302,6 @@
       "Sombrero mortal de Rabadon"
     ],
     "situationalItems": [
-      "Corona de la Reina Fragmentada",
       "Huracán de Runaan",
       "Ángel de la guarda",
       "Bastón del Vacío"
@@ -13497,10 +13326,6 @@
       }
     ],
     "situationalItemsWithDesc": [
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kai'Sa · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Aísla al objetivo para concentrar H1.\nRegla aplicable: H4 se usa por posición de llegada y cobertura, no solo por disponibilidad."
-      },
       {
         "itemName": "Huracán de Runaan",
         "description": "Diagnóstico del error/situación: Kai'Sa · Línea Central · Huracán de Runaan. Existen varios blancos a alcance y tu posición permite repartir ataques sin exponerte.\nDecisión Soberano: Compra por las peleas con blancos cercanos adicionales; un duelo aislado no aprovecha los proyectiles secundarios.\nMicro y Macro detalle: Aísla al objetivo para concentrar H1.\nRegla aplicable: H4 se usa por posición de llegada y cobertura, no solo por disponibilidad."
@@ -13882,7 +13707,6 @@
     "situationalItems": [
       "Incensario ardiente",
       "Bastón de aguas fluidas",
-      "Corona de la Reina Fragmentada",
       "Redención",
       "Tridente de Oceánida",
       "Morellonomicón",
@@ -13917,10 +13741,6 @@
       {
         "itemName": "Bastón de aguas fluidas",
         "description": "Diagnóstico del error/situación: Karma · Soporte · Bastón de aguas fluidas. La tarea de esta compra es curar o proteger al aliado que realmente convertirá la mejora en su siguiente rotación.\nDecisión Soberano: Curar o proteger al aliado que realmente convertirá la mejora en su siguiente rotación.\nMicro y Macro detalle: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo.\nRegla aplicable: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Karma · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo.\nRegla aplicable: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo."
       },
       {
         "itemName": "Redención",
@@ -14022,7 +13842,6 @@
     "buildTitle": "Build Línea Central (Flex) • Criterio Coach",
     "role": "Línea Central (Flex)",
     "coreItems": [
-      "Corona de la Reina Fragmentada",
       "Eco de Luden",
       "Orbe infinito"
     ],
@@ -14039,10 +13858,6 @@
       "Prender"
     ],
     "coreItemsWithDesc": [
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Karma · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo.\nRegla aplicable: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo."
-      },
       {
         "itemName": "Eco de Luden",
         "description": "Diagnóstico del error/situación: Karma · Línea Central · Eco de Luden. Necesitas convertir el primer impacto en presión sin gastar tu control para limpiar.\nDecisión Soberano: Reserva la activación para el campeón cuando la siguiente disputa sea inminente.\nMicro y Macro detalle: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo.\nRegla aplicable: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo."
@@ -14156,7 +13971,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
@@ -14187,10 +14001,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Kassadin · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Calcula el coste visible del siguiente H4 antes de entrar.\nRegla aplicable: Conserva maná para una salida además del daño."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kassadin · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Calcula el coste visible del siguiente H4 antes de entrar.\nRegla aplicable: Conserva maná para una salida además del daño."
       },
       {
         "itemName": "Morellonomicón",
@@ -14283,7 +14093,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -14316,10 +14125,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Kassadin · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Calcula el coste visible del siguiente H4 antes de entrar.\nRegla aplicable: Conserva maná para una salida además del daño."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kassadin · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Calcula el coste visible del siguiente H4 antes de entrar.\nRegla aplicable: Conserva maná para una salida además del daño."
       },
       {
         "itemName": "Morellonomicón",
@@ -14425,7 +14230,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Creagrietas",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -14453,10 +14257,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Katarina · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Control rival gastado antes de canalizar.\nRegla aplicable: Elige una daga que dé acceso al objetivo y una salida tras el derribo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Katarina · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Control rival gastado antes de canalizar.\nRegla aplicable: Elige una daga que dé acceso al objetivo y una salida tras el derribo."
       },
       {
         "itemName": "Creagrietas",
@@ -14552,7 +14352,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Creagrietas",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -14582,10 +14381,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Katarina · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Control rival gastado antes de canalizar.\nRegla aplicable: Elige una daga que dé acceso al objetivo y una salida tras el derribo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Katarina · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Control rival gastado antes de canalizar.\nRegla aplicable: Elige una daga que dé acceso al objetivo y una salida tras el derribo."
       },
       {
         "itemName": "Creagrietas",
@@ -14695,7 +14490,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Orbe infinito",
       "Morellonomicón",
       "Malla de espinas",
@@ -14724,10 +14518,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Kayle · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Juega cada intercambio según la evolución visible.\nRegla aplicable: Conserva H4 para negar el daño que realmente decide la pelea."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kayle · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Juega cada intercambio según la evolución visible.\nRegla aplicable: Conserva H4 para negar el daño que realmente decide la pelea."
       },
       {
         "itemName": "Orbe infinito",
@@ -14827,7 +14617,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Orbe infinito",
       "Morellonomicón"
     ],
@@ -14854,10 +14643,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Kayle · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Juega cada intercambio según la evolución visible.\nRegla aplicable: Conserva H4 para negar el daño que realmente decide la pelea."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kayle · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Juega cada intercambio según la evolución visible.\nRegla aplicable: Conserva H4 para negar el daño que realmente decide la pelea."
       },
       {
         "itemName": "Orbe infinito",
@@ -15245,7 +15030,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -15275,10 +15059,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Kennen · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Flanco preparado antes de H4.\nRegla aplicable: Protege la permanencia en su zona con tu mejora defensiva, sin perseguir fuera de alcance."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kennen · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Flanco preparado antes de H4.\nRegla aplicable: Protege la permanencia en su zona con tu mejora defensiva, sin perseguir fuera de alcance."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -15382,7 +15162,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -15410,10 +15189,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Kennen · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Flanco preparado antes de H4.\nRegla aplicable: Protege la permanencia en su zona con tu mejora defensiva, sin perseguir fuera de alcance."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Kennen · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Flanco preparado antes de H4.\nRegla aplicable: Protege la permanencia en su zona con tu mejora defensiva, sin perseguir fuera de alcance."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -16893,7 +16668,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Coraza dual purpúrea",
       "Tridente de Oceánida",
       "Morellonomicón",
@@ -16927,10 +16701,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Lillia · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Mantén velocidad con impactos seguros.\nRegla aplicable: H4 se decide por quién podrá castigar al objetivo cuando despierte."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Lillia · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Mantén velocidad con impactos seguros.\nRegla aplicable: H4 se decide por quién podrá castigar al objetivo cuando despierte."
       },
       {
         "itemName": "Coraza dual purpúrea",
@@ -17035,7 +16805,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Coraza dual purpúrea",
       "Tridente de Oceánida",
       "Morellonomicón",
@@ -17069,10 +16838,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Lillia · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Mantén velocidad con impactos seguros.\nRegla aplicable: H4 se decide por quién podrá castigar al objetivo cuando despierte."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Lillia · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Mantén velocidad con impactos seguros.\nRegla aplicable: H4 se decide por quién podrá castigar al objetivo cuando despierte."
       },
       {
         "itemName": "Coraza dual purpúrea",
@@ -17176,7 +16941,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tormento de Liandry",
       "Tridente de Oceánida"
@@ -17204,10 +16968,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Lissandra · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Posición aliada confirmada antes de reactivar H3.\nRegla aplicable: Decide H4 propia o rival por el daño que necesitas negar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Lissandra · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Posición aliada confirmada antes de reactivar H3.\nRegla aplicable: Decide H4 propia o rival por el daño que necesitas negar."
       },
       {
         "itemName": "Morellonomicón",
@@ -17303,7 +17063,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tormento de Liandry",
       "Tridente de Oceánida",
@@ -17333,10 +17092,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Lissandra · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Posición aliada confirmada antes de reactivar H3.\nRegla aplicable: Decide H4 propia o rival por el daño que necesitas negar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Lissandra · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Posición aliada confirmada antes de reactivar H3.\nRegla aplicable: Decide H4 propia o rival por el daño que necesitas negar."
       },
       {
         "itemName": "Morellonomicón",
@@ -18000,7 +17755,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Precisión infalible",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -18028,10 +17782,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Lux · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H1 conecta antes de comprometer H4.\nRegla aplicable: Conserva el escudo para el daño de respuesta y no adelantes tu posición por fallar H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Lux · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H1 conecta antes de comprometer H4.\nRegla aplicable: Conserva el escudo para el daño de respuesta y no adelantes tu posición por fallar H1."
       },
       {
         "itemName": "Precisión infalible",
@@ -18127,7 +17877,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Precisión infalible",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -18158,10 +17907,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Lux · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H1 conecta antes de comprometer H4.\nRegla aplicable: Conserva el escudo para el daño de respuesta y no adelantes tu posición por fallar H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Lux · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H1 conecta antes de comprometer H4.\nRegla aplicable: Conserva el escudo para el daño de respuesta y no adelantes tu posición por fallar H1."
       },
       {
         "itemName": "Precisión infalible",
@@ -19387,7 +19132,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -19415,10 +19159,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Mel · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Reflejo reservado para el proyectil observado.\nRegla aplicable: Usa el control para que el rival permanezca dentro de tu secuencia."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Mel · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Reflejo reservado para el proyectil observado.\nRegla aplicable: Usa el control para que el rival permanezca dentro de tu secuencia."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -19514,7 +19254,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -19545,10 +19284,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Mel · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Reflejo reservado para el proyectil observado.\nRegla aplicable: Usa el control para que el rival permanezca dentro de tu secuencia."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Mel · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Reflejo reservado para el proyectil observado.\nRegla aplicable: Usa el control para que el rival permanezca dentro de tu secuencia."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -20512,7 +20247,6 @@
     ],
     "situationalItems": [
       "Morellonomicón",
-      "Corona de la Reina Fragmentada",
       "Sombrero mortal de Rabadon",
       "Medallón de los Solari de Hierro",
       "Tridente de Oceánida",
@@ -20542,10 +20276,6 @@
       {
         "itemName": "Morellonomicón",
         "description": "Diagnóstico del error/situación: Morgana · Soporte · Morellonomicón. La curación rival ocurre durante tu daño mágico y puede neutralizar el intercambio.\nDecisión Soberano: Aplica daño cuando llegue la curación; no lo compres por un sanador al que tu rotación nunca alcanza.\nMicro y Macro detalle: Escudo antes del impacto de control.\nRegla aplicable: H1 cubre la salida del aliado, no solo busca capturas."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Morgana · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Escudo antes del impacto de control.\nRegla aplicable: H1 cubre la salida del aliado, no solo busca capturas."
       },
       {
         "itemName": "Sombrero mortal de Rabadon",
@@ -20648,7 +20378,6 @@
       "Morellonomicón"
     ],
     "situationalItems": [
-      "Corona de la Reina Fragmentada",
       "Sombrero mortal de Rabadon",
       "Eco de Luden",
       "Orbe infinito",
@@ -20675,10 +20404,6 @@
       }
     ],
     "situationalItemsWithDesc": [
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Morgana · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Escudo antes del impacto de control.\nRegla aplicable: H1 cubre la salida del aliado, no solo busca capturas."
-      },
       {
         "itemName": "Sombrero mortal de Rabadon",
         "description": "Diagnóstico del error/situación: Morgana · Línea Central · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Escudo antes del impacto de control.\nRegla aplicable: H1 cubre la salida del aliado, no solo busca capturas."
@@ -20780,7 +20505,6 @@
       "Morellonomicón"
     ],
     "situationalItems": [
-      "Corona de la Reina Fragmentada",
       "Sombrero mortal de Rabadon",
       "Eco de Luden",
       "Orbe infinito",
@@ -20809,10 +20533,6 @@
       }
     ],
     "situationalItemsWithDesc": [
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Morgana · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Escudo antes del impacto de control.\nRegla aplicable: H1 cubre la salida del aliado, no solo busca capturas."
-      },
       {
         "itemName": "Sombrero mortal de Rabadon",
         "description": "Diagnóstico del error/situación: Morgana · Jungla · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Escudo antes del impacto de control.\nRegla aplicable: H1 cubre la salida del aliado, no solo busca capturas."
@@ -21908,7 +21628,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -21941,10 +21660,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Nidalee · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Jabalina o trampa activa Cacería antes de comprometer la forma de puma.\nRegla aplicable: Conserva el salto si no existe ejecución."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Nidalee · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Jabalina o trampa activa Cacería antes de comprometer la forma de puma.\nRegla aplicable: Conserva el salto si no existe ejecución."
       },
       {
         "itemName": "Morellonomicón",
@@ -22045,7 +21760,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
@@ -22076,10 +21790,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Nidalee · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Jabalina o trampa activa Cacería antes de comprometer la forma de puma.\nRegla aplicable: Conserva el salto si no existe ejecución."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Nidalee · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Jabalina o trampa activa Cacería antes de comprometer la forma de puma.\nRegla aplicable: Conserva el salto si no existe ejecución."
       },
       {
         "itemName": "Morellonomicón",
@@ -22737,7 +22447,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -22765,10 +22474,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Norra · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Comprueba dónde sale el portal y qué ruta corta.\nRegla aplicable: Fuerza el movimiento rival antes de comprometer el siguiente proyectil."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Norra · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Comprueba dónde sale el portal y qué ruta corta.\nRegla aplicable: Fuerza el movimiento rival antes de comprometer el siguiente proyectil."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -22864,7 +22569,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -22895,10 +22599,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Norra · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Comprueba dónde sale el portal y qué ruta corta.\nRegla aplicable: Fuerza el movimiento rival antes de comprometer el siguiente proyectil."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Norra · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Comprueba dónde sale el portal y qué ruta corta.\nRegla aplicable: Fuerza el movimiento rival antes de comprometer el siguiente proyectil."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -23568,7 +23268,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -23596,10 +23295,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Orianna · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Localiza la esfera antes de cada H4.\nRegla aplicable: Acompaña al iniciador con H3 sin perder el alcance de seguimiento."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Orianna · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Localiza la esfera antes de cada H4.\nRegla aplicable: Acompaña al iniciador con H3 sin perder el alcance de seguimiento."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -23701,7 +23396,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -23732,10 +23426,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Orianna · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Localiza la esfera antes de cada H4.\nRegla aplicable: Acompaña al iniciador con H3 sin perder el alcance de seguimiento."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Orianna · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Localiza la esfera antes de cada H4.\nRegla aplicable: Acompaña al iniciador con H3 sin perder el alcance de seguimiento."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -25417,7 +25107,6 @@
       "Eco armónico",
       "Fuerza de la naturaleza",
       "Medallón de los Solari de Hierro",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Morellonomicón",
       "Malla de espinas"
@@ -25453,10 +25142,6 @@
       {
         "itemName": "Medallón de los Solari de Hierro",
         "description": "Diagnóstico del error/situación: Rakan · Soporte · Medallón de los Solari de Hierro. La tarea de esta compra es agrupar la protección antes de la ráfaga que alcance a varios aliados.\nDecisión Soberano: Agrupar la protección antes de la ráfaga que alcance a varios aliados.\nMicro y Macro detalle: Un aliado dentro del alcance de regreso antes de iniciar.\nRegla aplicable: Conserva una carga de H3 para cerrar la jugada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Rakan · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Un aliado dentro del alcance de regreso antes de iniciar.\nRegla aplicable: Conserva una carga de H3 para cerrar la jugada."
       },
       {
         "itemName": "Tridente de Oceánida",
@@ -25560,7 +25245,6 @@
       "Fuerza de la naturaleza",
       "Presagio de Randuin",
       "Armadura de Warmog",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Morellonomicón",
       "Bastón del Vacío"
@@ -25596,10 +25280,6 @@
       {
         "itemName": "Armadura de Warmog",
         "description": "Diagnóstico del error/situación: Rakan · Línea Central · Armadura de Warmog. La tarea de esta compra es solo si ya alcanzas 1250 de vida adicional; regresa al frente después de recuperar vida sin sacrificar otro regreso a base.\nDecisión Soberano: Solo si ya alcanzas 1250 de vida adicional; regresa al frente después de recuperar vida sin sacrificar otro regreso a base.\nMicro y Macro detalle: Un aliado dentro del alcance de regreso antes de iniciar.\nRegla aplicable: Conserva una carga de H3 para cerrar la jugada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Rakan · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Un aliado dentro del alcance de regreso antes de iniciar.\nRegla aplicable: Conserva una carga de H3 para cerrar la jugada."
       },
       {
         "itemName": "Tridente de Oceánida",
@@ -27147,7 +26827,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -27180,10 +26859,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Rumble · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Barra de calor revisada antes de cada rotación.\nRegla aplicable: Coloca H4 sobre la ruta de salida, no detrás del rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Rumble · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Barra de calor revisada antes de cada rotación.\nRegla aplicable: Coloca H4 sobre la ruta de salida, no detrás del rival."
       },
       {
         "itemName": "Morellonomicón",
@@ -27290,7 +26965,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -27323,10 +26997,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Rumble · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Barra de calor revisada antes de cada rotación.\nRegla aplicable: Coloca H4 sobre la ruta de salida, no detrás del rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Rumble · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Barra de calor revisada antes de cada rotación.\nRegla aplicable: Coloca H4 sobre la ruta de salida, no detrás del rival."
       },
       {
         "itemName": "Morellonomicón",
@@ -27433,7 +27103,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -27466,10 +27135,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Rumble · Jungla · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Barra de calor revisada antes de cada rotación.\nRegla aplicable: Coloca H4 sobre la ruta de salida, no detrás del rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Rumble · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Barra de calor revisada antes de cada rotación.\nRegla aplicable: Coloca H4 sobre la ruta de salida, no detrás del rival."
       },
       {
         "itemName": "Morellonomicón",
@@ -27575,7 +27240,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -27603,10 +27267,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ryze · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H3 prepara el objetivo antes del control.\nRegla aplicable: Coordina el destino de H4 con los aliados antes de abrir el portal."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ryze · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H3 prepara el objetivo antes del control.\nRegla aplicable: Coordina el destino de H4 con los aliados antes de abrir el portal."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -27702,7 +27362,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -27732,10 +27391,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ryze · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: H3 prepara el objetivo antes del control.\nRegla aplicable: Coordina el destino de H4 con los aliados antes de abrir el portal."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ryze · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: H3 prepara el objetivo antes del control.\nRegla aplicable: Coordina el destino de H4 con los aliados antes de abrir el portal."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -28413,7 +28068,6 @@
       "Incensario ardiente",
       "Bastón de aguas fluidas",
       "Mandato imperial",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Morellonomicón",
       "Malla de espinas",
@@ -28451,10 +28105,6 @@
       {
         "itemName": "Mandato imperial",
         "description": "Diagnóstico del error/situación: Seraphine · Soporte · Mandato imperial. La tarea de esta compra es aplicar control cuando el equipo pueda concentrar daño durante la marca.\nDecisión Soberano: Aplicar control cuando el equipo pueda concentrar daño durante la marca.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Seraphine · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
       },
       {
         "itemName": "Tridente de Oceánida",
@@ -28553,7 +28203,6 @@
     "role": "Línea Central (Flex)",
     "coreItems": [
       "Cetro de cristal de Rylai",
-      "Corona de la Reina Fragmentada",
       "Eco de Luden"
     ],
     "situationalItems": [
@@ -28573,10 +28222,6 @@
       {
         "itemName": "Cetro de cristal de Rylai",
         "description": "Diagnóstico del error/situación: Seraphine · Línea Central · Cetro de cristal de Rylai. El enemigo sale de tu zona antes de recibir las siguientes aplicaciones de daño.\nDecisión Soberano: Usa la ralentización para mantener al objetivo en tu zona; no persigas si tu recurso de daño ya terminó.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Seraphine · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
       },
       {
         "itemName": "Eco de Luden",
@@ -28685,7 +28330,6 @@
     "role": "Línea de Dragón (Flex)",
     "coreItems": [
       "Cetro de cristal de Rylai",
-      "Corona de la Reina Fragmentada",
       "Eco de Luden"
     ],
     "situationalItems": [
@@ -28705,10 +28349,6 @@
       {
         "itemName": "Cetro de cristal de Rylai",
         "description": "Diagnóstico del error/situación: Seraphine · Línea de Dragón · Cetro de cristal de Rylai. El enemigo sale de tu zona antes de recibir las siguientes aplicaciones de daño.\nDecisión Soberano: Usa la ralentización para mantener al objetivo en tu zona; no persigas si tu recurso de daño ya terminó.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Seraphine · Línea de Dragón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
       },
       {
         "itemName": "Eco de Luden",
@@ -31614,7 +31254,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -31647,10 +31286,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Swain · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Controla la salida rival para mantener el drenaje.\nRegla aplicable: Retírate si ya no puedes permanecer en rango de campeones."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Swain · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Controla la salida rival para mantener el drenaje.\nRegla aplicable: Retírate si ya no puedes permanecer en rango de campeones."
       },
       {
         "itemName": "Morellonomicón",
@@ -31895,7 +31530,6 @@
     "situationalItems": [
       "Creagrietas",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -31928,10 +31562,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Swain · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Controla la salida rival para mantener el drenaje.\nRegla aplicable: Retírate si ya no puedes permanecer en rango de campeones."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Swain · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Controla la salida rival para mantener el drenaje.\nRegla aplicable: Retírate si ya no puedes permanecer en rango de campeones."
       },
       {
         "itemName": "Morellonomicón",
@@ -32037,7 +31667,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -32065,10 +31694,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Syndra · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Esfera colocada antes del empuje.\nRegla aplicable: Conserva H3 hasta forzar la movilidad rival o necesitar cortar su entrada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Syndra · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Esfera colocada antes del empuje.\nRegla aplicable: Conserva H3 hasta forzar la movilidad rival o necesitar cortar su entrada."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -32170,7 +31795,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -32201,10 +31825,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Syndra · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Esfera colocada antes del empuje.\nRegla aplicable: Conserva H3 hasta forzar la movilidad rival o necesitar cortar su entrada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Syndra · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Esfera colocada antes del empuje.\nRegla aplicable: Conserva H3 hasta forzar la movilidad rival o necesitar cortar su entrada."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -32313,7 +31933,6 @@
     "situationalItems": [
       "Bastón del Vacío",
       "Cetro de cristal de Rylai",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -32346,10 +31965,6 @@
       {
         "itemName": "Cetro de cristal de Rylai",
         "description": "Diagnóstico del error/situación: Taliyah · Jungla · Cetro de cristal de Rylai. El enemigo sale de tu zona antes de recibir las siguientes aplicaciones de daño.\nDecisión Soberano: Usa la ralentización para mantener al objetivo en tu zona; no persigas si tu recurso de daño ya terminó.\nMicro y Macro detalle: Tierra preparada antes del desplazamiento.\nRegla aplicable: H4 corta una retirada confirmada y exige revisar el destino antes de viajar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Taliyah · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Tierra preparada antes del desplazamiento.\nRegla aplicable: H4 corta una retirada confirmada y exige revisar el destino antes de viajar."
       },
       {
         "itemName": "Morellonomicón",
@@ -32450,7 +32065,6 @@
     "situationalItems": [
       "Bastón del Vacío",
       "Cetro de cristal de Rylai",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
@@ -32481,10 +32095,6 @@
       {
         "itemName": "Cetro de cristal de Rylai",
         "description": "Diagnóstico del error/situación: Taliyah · Línea Central · Cetro de cristal de Rylai. El enemigo sale de tu zona antes de recibir las siguientes aplicaciones de daño.\nDecisión Soberano: Usa la ralentización para mantener al objetivo en tu zona; no persigas si tu recurso de daño ya terminó.\nMicro y Macro detalle: Tierra preparada antes del desplazamiento.\nRegla aplicable: H4 corta una retirada confirmada y exige revisar el destino antes de viajar."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Taliyah · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Tierra preparada antes del desplazamiento.\nRegla aplicable: H4 corta una retirada confirmada y exige revisar el destino antes de viajar."
       },
       {
         "itemName": "Morellonomicón",
@@ -32858,7 +32468,6 @@
       "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
       "Morellonomicón",
-      "Corona de la Reina Fragmentada",
       "Malla de espinas",
       "Fuerza de la naturaleza"
     ],
@@ -32893,10 +32502,6 @@
       {
         "itemName": "Morellonomicón",
         "description": "Diagnóstico del error/situación: Teemo · Línea de Barón · Morellonomicón. La curación rival ocurre durante tu daño mágico y puede neutralizar el intercambio.\nDecisión Soberano: Aplica daño cuando llegue la curación; no lo compres por un sanador al que tu rotación nunca alcanza.\nMicro y Macro detalle: Ceguera para el ataque del campeón.\nRegla aplicable: Hongos en rutas de aproximación y retirada, no solo en el centro del objetivo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Teemo · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Ceguera para el ataque del campeón.\nRegla aplicable: Hongos en rutas de aproximación y retirada, no solo en el centro del objetivo."
       },
       {
         "itemName": "Malla de espinas",
@@ -32989,8 +32594,7 @@
     "situationalItems": [
       "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
-      "Morellonomicón",
-      "Corona de la Reina Fragmentada"
+      "Morellonomicón"
     ],
     "runes": "Cometa Arcano, Banda de Maná, Trascendencia, Piroláser, Fuerzas Renovadas",
     "spells": [
@@ -33023,10 +32627,6 @@
       {
         "itemName": "Morellonomicón",
         "description": "Diagnóstico del error/situación: Teemo · Línea Central · Morellonomicón. La curación rival ocurre durante tu daño mágico y puede neutralizar el intercambio.\nDecisión Soberano: Aplica daño cuando llegue la curación; no lo compres por un sanador al que tu rotación nunca alcanza.\nMicro y Macro detalle: Ceguera para el ataque del campeón.\nRegla aplicable: Hongos en rutas de aproximación y retirada, no solo en el centro del objetivo."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Teemo · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Ceguera para el ataque del campeón.\nRegla aplicable: Hongos en rutas de aproximación y retirada, no solo en el centro del objetivo."
       }
     ],
     "coreRunes": [
@@ -33969,7 +33569,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
@@ -34000,10 +33599,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Twisted Fate · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Carta elegida antes de aterrizar.\nRegla aplicable: El destino debe cortar una retirada y tener apoyo aliado, no solo visión del rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Twisted Fate · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Carta elegida antes de aterrizar.\nRegla aplicable: El destino debe cortar una retirada y tener apoyo aliado, no solo visión del rival."
       },
       {
         "itemName": "Morellonomicón",
@@ -34096,7 +33691,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -34129,10 +33723,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Twisted Fate · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Carta elegida antes de aterrizar.\nRegla aplicable: El destino debe cortar una retirada y tener apoyo aliado, no solo visión del rival."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Twisted Fate · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Carta elegida antes de aterrizar.\nRegla aplicable: El destino debe cortar una retirada y tener apoyo aliado, no solo visión del rival."
       },
       {
         "itemName": "Morellonomicón",
@@ -35276,7 +34866,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -35304,10 +34893,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Veigar · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Borde de H3 sobre la ruta rival.\nRegla aplicable: H4 después del daño preparatorio, no antes de conocer la vida restante."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Veigar · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Borde de H3 sobre la ruta rival.\nRegla aplicable: H4 después del daño preparatorio, no antes de conocer la vida restante."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -35409,7 +34994,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -35437,10 +35021,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Veigar · Línea de Dragón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Borde de H3 sobre la ruta rival.\nRegla aplicable: H4 después del daño preparatorio, no antes de conocer la vida restante."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Veigar · Línea de Dragón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Borde de H3 sobre la ruta rival.\nRegla aplicable: H4 después del daño preparatorio, no antes de conocer la vida restante."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -35537,7 +35117,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón"
     ],
     "runes": "Cometa Arcano, Banda de Maná, Trascendencia, Piroláser, Revestimiento de Huesos",
@@ -35567,10 +35146,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Vel'Koz · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Prepara la pasiva y un ángulo protegido antes de H4.\nRegla aplicable: Usa el derribo para negar al rival que pueda interrumpirte."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Vel'Koz · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Prepara la pasiva y un ángulo protegido antes de H4.\nRegla aplicable: Usa el derribo para negar al rival que pueda interrumpirte."
       },
       {
         "itemName": "Morellonomicón",
@@ -35665,7 +35240,6 @@
     "situationalItems": [
       "Orbe infinito",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida",
       "Malla de espinas",
@@ -35699,10 +35273,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Vel'Koz · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Prepara la pasiva y un ángulo protegido antes de H4.\nRegla aplicable: Usa el derribo para negar al rival que pueda interrumpirte."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Vel'Koz · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Prepara la pasiva y un ángulo protegido antes de H4.\nRegla aplicable: Usa el derribo para negar al rival que pueda interrumpirte."
       },
       {
         "itemName": "Morellonomicón",
@@ -35806,7 +35376,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -35834,10 +35403,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Vex · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Miedo preparado antes de desafiar movilidad.\nRegla aplicable: Reactiva H4 solo si el punto de llegada permite daño y retirada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Vex · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Miedo preparado antes de desafiar movilidad.\nRegla aplicable: Reactiva H4 solo si el punto de llegada permite daño y retirada."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -35933,7 +35498,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -35964,10 +35528,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Vex · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Miedo preparado antes de desafiar movilidad.\nRegla aplicable: Reactiva H4 solo si el punto de llegada permite daño y retirada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Vex · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Miedo preparado antes de desafiar movilidad.\nRegla aplicable: Reactiva H4 solo si el punto de llegada permite daño y retirada."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -36647,7 +36207,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -36675,10 +36234,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Viktor · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Rayo desde alcance seguro y zona de control sobre la entrada.\nRegla aplicable: H4 interrumpe cuando el rival realmente canaliza."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Viktor · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Rayo desde alcance seguro y zona de control sobre la entrada.\nRegla aplicable: H4 interrumpe cuando el rival realmente canaliza."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -36780,7 +36335,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Tormento de Liandry",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -36810,10 +36364,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Viktor · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Rayo desde alcance seguro y zona de control sobre la entrada.\nRegla aplicable: H4 interrumpe cuando el rival realmente canaliza."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Viktor · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Rayo desde alcance seguro y zona de control sobre la entrada.\nRegla aplicable: H4 interrumpe cuando el rival realmente canaliza."
       },
       {
         "itemName": "Tormento de Liandry",
@@ -36917,7 +36467,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -36945,10 +36494,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Vladimir · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Transfusión potenciada preparada antes de avanzar.\nRegla aplicable: H2 para el daño decisivo después de aplicar tu presión."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Vladimir · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Transfusión potenciada preparada antes de avanzar.\nRegla aplicable: H2 para el daño decisivo después de aplicar tu presión."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -37044,7 +36589,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Impulso Cósmico",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -37074,10 +36618,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Vladimir · Línea de Barón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Transfusión potenciada preparada antes de avanzar.\nRegla aplicable: H2 para el daño decisivo después de aplicar tu presión."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Vladimir · Línea de Barón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Transfusión potenciada preparada antes de avanzar.\nRegla aplicable: H2 para el daño decisivo después de aplicar tu presión."
       },
       {
         "itemName": "Impulso Cósmico",
@@ -40258,7 +39798,6 @@
     "situationalItems": [
       "Tormento de Liandry",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
@@ -40289,10 +39828,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ziggs · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Conserva H2 para cortar la entrada o ejecutar la torre según su indicador.\nRegla aplicable: H4 acompaña una pelea ya localizada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ziggs · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Conserva H2 para cortar la entrada o ejecutar la torre según su indicador.\nRegla aplicable: H4 acompaña una pelea ya localizada."
       },
       {
         "itemName": "Morellonomicón",
@@ -40391,7 +39926,6 @@
     "situationalItems": [
       "Tormento de Liandry",
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Morellonomicón",
       "Tridente de Oceánida"
     ],
@@ -40422,10 +39956,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Ziggs · Línea de Dragón · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Conserva H2 para cortar la entrada o ejecutar la torre según su indicador.\nRegla aplicable: H4 acompaña una pelea ya localizada."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Ziggs · Línea de Dragón · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Conserva H2 para cortar la entrada o ejecutar la torre según su indicador.\nRegla aplicable: H4 acompaña una pelea ya localizada."
       },
       {
         "itemName": "Morellonomicón",
@@ -40517,7 +40047,6 @@
     ],
     "situationalItems": [
       "Incensario ardiente",
-      "Corona de la Reina Fragmentada",
       "Redención",
       "Bendición de Mikael",
       "Tridente de Oceánida",
@@ -40549,10 +40078,6 @@
       {
         "itemName": "Incensario ardiente",
         "description": "Diagnóstico del error/situación: Zilean · Soporte · Incensario ardiente. La tarea de esta compra es proteger al aliado que pueda mantener ataques durante la mejora, no al que ya se retira.\nDecisión Soberano: Proteger al aliado que pueda mantener ataques durante la mejora, no al que ya se retira.\nMicro y Macro detalle: Doble bomba sobre un objetivo ralentizado.\nRegla aplicable: H4 cubre el daño letal observado en quien pueda continuar la pelea."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Zilean · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Doble bomba sobre un objetivo ralentizado.\nRegla aplicable: H4 cubre el daño letal observado en quien pueda continuar la pelea."
       },
       {
         "itemName": "Redención",
@@ -40658,7 +40183,6 @@
     "buildTitle": "Build Línea Central (Flex) • Criterio Coach",
     "role": "Línea Central (Flex)",
     "coreItems": [
-      "Corona de la Reina Fragmentada",
       "Eco de Luden",
       "Orbe infinito"
     ],
@@ -40675,10 +40199,6 @@
       "Prender"
     ],
     "coreItemsWithDesc": [
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Zilean · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Doble bomba sobre un objetivo ralentizado.\nRegla aplicable: H4 cubre el daño letal observado en quien pueda continuar la pelea."
-      },
       {
         "itemName": "Eco de Luden",
         "description": "Diagnóstico del error/situación: Zilean · Línea Central · Eco de Luden. Necesitas convertir el primer impacto en presión sin gastar tu control para limpiar.\nDecisión Soberano: Reserva la activación para el campeón cuando la siguiente disputa sea inminente.\nMicro y Macro detalle: Doble bomba sobre un objetivo ralentizado.\nRegla aplicable: H4 cubre el daño letal observado en quien pueda continuar la pelea."
@@ -40791,7 +40311,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Perdición del liche",
       "Morellonomicón",
       "Tridente de Oceánida"
@@ -40819,10 +40338,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Zoe · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Punto inicial protegido antes de H4.\nRegla aplicable: Burbuja desde muro para forzar el blanco antes del recorrido largo de H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Zoe · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Punto inicial protegido antes de H4.\nRegla aplicable: Burbuja desde muro para forzar el blanco antes del recorrido largo de H1."
       },
       {
         "itemName": "Perdición del liche",
@@ -40918,7 +40433,6 @@
     ],
     "situationalItems": [
       "Bastón del Vacío",
-      "Corona de la Reina Fragmentada",
       "Perdición del liche",
       "Morellonomicón",
       "Tridente de Oceánida",
@@ -40949,10 +40463,6 @@
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Zoe · Soporte · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Punto inicial protegido antes de H4.\nRegla aplicable: Burbuja desde muro para forzar el blanco antes del recorrido largo de H1."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Zoe · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Punto inicial protegido antes de H4.\nRegla aplicable: Burbuja desde muro para forzar el blanco antes del recorrido largo de H1."
       },
       {
         "itemName": "Perdición del liche",
@@ -41062,7 +40572,6 @@
       "Morellonomicón",
       "Sombrero mortal de Rabadon",
       "Mandato imperial",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Malla de espinas",
       "Fuerza de la naturaleza",
@@ -41099,10 +40608,6 @@
       {
         "itemName": "Mandato imperial",
         "description": "Diagnóstico del error/situación: Zyra · Soporte · Mandato imperial. La tarea de esta compra es aplicar control cuando el equipo pueda concentrar daño durante la marca.\nDecisión Soberano: Aplicar control cuando el equipo pueda concentrar daño durante la marca.\nMicro y Macro detalle: Semillas antes de la habilidad que las activa.\nRegla aplicable: H4 asegura permanencia en la zona después del control, no sustituye la preparación."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Zyra · Soporte · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Semillas antes de la habilidad que las activa.\nRegla aplicable: H4 asegura permanencia en la zona después del control, no sustituye la preparación."
       },
       {
         "itemName": "Tridente de Oceánida",
@@ -41202,7 +40707,6 @@
     ],
     "situationalItems": [
       "Sombrero mortal de Rabadon",
-      "Corona de la Reina Fragmentada",
       "Eco de Luden",
       "Orbe infinito",
       "Tridente de Oceánida",
@@ -41231,10 +40735,6 @@
       {
         "itemName": "Sombrero mortal de Rabadon",
         "description": "Diagnóstico del error/situación: Zyra · Línea Central · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Semillas antes de la habilidad que las activa.\nRegla aplicable: H4 asegura permanencia en la zona después del control, no sustituye la preparación."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Zyra · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Semillas antes de la habilidad que las activa.\nRegla aplicable: H4 asegura permanencia en la zona después del control, no sustituye la preparación."
       },
       {
         "itemName": "Eco de Luden",
@@ -41334,7 +40834,6 @@
     ],
     "situationalItems": [
       "Sombrero mortal de Rabadon",
-      "Corona de la Reina Fragmentada",
       "Eco de Luden",
       "Orbe infinito",
       "Tridente de Oceánida",
@@ -41365,10 +40864,6 @@
       {
         "itemName": "Sombrero mortal de Rabadon",
         "description": "Diagnóstico del error/situación: Zyra · Jungla · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Semillas antes de la habilidad que las activa.\nRegla aplicable: H4 asegura permanencia en la zona después del control, no sustituye la preparación."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Zyra · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Semillas antes de la habilidad que las activa.\nRegla aplicable: H4 asegura permanencia en la zona después del control, no sustituye la preparación."
       },
       {
         "itemName": "Eco de Luden",
@@ -41478,7 +40973,6 @@
       "Creagrietas",
       "Bastón del Vacío",
       "Morellonomicón",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida"
     ],
     "runes": "Conquistador, Triunfo, Leyenda: Velocidad, Último Esfuerzo, Revestimiento de Huesos",
@@ -41512,10 +41006,6 @@
       {
         "itemName": "Morellonomicón",
         "description": "Diagnóstico del error/situación: Sylas · Línea Central · Morellonomicón. La curación rival ocurre durante tu daño mágico y puede neutralizar el intercambio.\nDecisión Soberano: Aplica daño cuando llegue la curación; no lo compres por un sanador al que tu rotación nunca alcanza.\nMicro y Macro detalle: Conecta H1 para preparar el intercambio y alterna habilidad con ataque de Arranque de petricita.\nRegla aplicable: Reserva H3 para responder al control y roba con H4 la definitiva que cambie la siguiente pelea."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Sylas · Línea Central · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Conecta H1 para preparar el intercambio y alterna habilidad con ataque de Arranque de petricita.\nRegla aplicable: Reserva H3 para responder al control y roba con H4 la definitiva que cambie la siguiente pelea."
       },
       {
         "itemName": "Tridente de Oceánida",
@@ -41605,7 +41095,6 @@
       "Vara de las edades",
       "Bastón del Vacío",
       "Morellonomicón",
-      "Corona de la Reina Fragmentada",
       "Tridente de Oceánida",
       "Malla de espinas",
       "Fuerza de la naturaleza"
@@ -41641,10 +41130,6 @@
       {
         "itemName": "Morellonomicón",
         "description": "Diagnóstico del error/situación: Sylas · Jungla · Morellonomicón. La curación rival ocurre durante tu daño mágico y puede neutralizar el intercambio.\nDecisión Soberano: Aplica daño cuando llegue la curación; no lo compres por un sanador al que tu rotación nunca alcanza.\nMicro y Macro detalle: Conecta H1 para preparar el intercambio y alterna habilidad con ataque de Arranque de petricita.\nRegla aplicable: Reserva H3 para responder al control y roba con H4 la definitiva que cambie la siguiente pelea."
-      },
-      {
-        "itemName": "Corona de la Reina Fragmentada",
-        "description": "Diagnóstico del error/situación: Sylas · Jungla · Corona de la Reina Fragmentada. El daño de entrada rival te elimina antes de poder usar tu herramienta defensiva.\nDecisión Soberano: Evita perder la protección ante hostigamiento menor justo antes de la pelea que necesitas soportar.\nMicro y Macro detalle: Conecta H1 para preparar el intercambio y alterna habilidad con ataque de Arranque de petricita.\nRegla aplicable: Reserva H3 para responder al control y roba con H4 la definitiva que cambie la siguiente pelea."
       },
       {
         "itemName": "Tridente de Oceánida",

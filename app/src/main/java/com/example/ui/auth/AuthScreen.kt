@@ -797,24 +797,22 @@ fun AuthenticatedProfilePanel(user: com.google.firebase.auth.FirebaseUser? = nul
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            var isEmailVisible by remember { mutableStateOf(false) }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .tactileClickable { isEmailVisible = !isEmailVisible },
+                    .padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = com.example.util.tr(if (isEmailVisible) effectiveEmail else "••••••••@••••.com"),
+                    text = com.example.util.tr(savedUserName.ifBlank { "Usuario" }),
                     color = activeTheme.textSecondary,
                     fontSize = 13.5.sp
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(
                     imageVector = Icons.Filled.Info,
-                    contentDescription = null,
+                    contentDescription = com.example.util.tr("Nombre de usuario"),
                     tint = activeTheme.textMuted,
                     modifier = Modifier.size(15.dp)
                 )

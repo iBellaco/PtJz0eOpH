@@ -66,6 +66,38 @@ object SupportReplyManager {
         val mirrorData: Map<String, Any>
     )
 
+    private val genericResponderNames = setOf(
+        "soporte", "soporte coach", "equipo coach", "equipo de soporte",
+        "equipo de soporte coach", "support", "support coach", "coach support"
+    )
+
+    /** Prevents legacy generic labels or an email address from replacing the
+     * registered username in support conversations. */
+    fun isPlaceholderResponderName(value: String?): Boolean {
+        val normalized = value.orEmpty().trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+        return normalized.isBlank() || normalized in genericResponderNames ||
+            normalized.startsWith("soporte coach (") || normalized.startsWith("equipo coach (")
+    }
+
+    fun resolveResponderName(explicitName: String?, authDisplayName: String?): String {
+        val explicit = explicitName.orEmpty().trim()
+        if (explicit.isNotBlank() && !explicit.contains("@") && !isPlaceholderResponderName(explicit)) return explicit
+        val profileName = authDisplayName.orEmpty().trim()
+        if (profileName.isNotBlank() && !profileName.contains("@") && !isPlaceholderResponderName(profileName)) return profileName
+        return if (explicit.isNotBlank() && !explicit.contains("@")) explicit else "Soporte Coach"
+    }
+
+    fun resolveResponderEmail(explicitEmail: String?, authEmail: String?): String? =
+        explicitEmail.orEmpty().trim().takeIf { it.contains("@") } ?: authEmail.orEmpty().trim().takeIf { it.contains("@") }
+
+    fun preferResponderName(messageName: String?, fallbackName: String?): String {
+        val message = messageName.orEmpty().trim()
+        if (message.isNotBlank() && !message.contains("@") && !isPlaceholderResponderName(message)) return message
+        val fallback = fallbackName.orEmpty().trim()
+        if (fallback.isNotBlank() && !fallback.contains("@") && !isPlaceholderResponderName(fallback)) return fallback
+        return message.ifBlank { fallback }
+    }
+
     /**
      * Identifica si un texto coincide con el saludo predeterminado del soporte de Coach.
      */

@@ -41,7 +41,7 @@ fun PremiumStatusCard(role: String, secondary: String = "", until: Long?, adminC
             Text(localizedString(when { lifetime -> R.string.premium_lifetime_label; active -> R.string.premium_active_label;
                 expired -> R.string.premium_expired_label; else -> R.string.premium_free_label }), color = com.example.ui.theme.HextechGold)
             if (active && !lifetime && until != null) Text(localizedString(R.string.premium_remaining_time,
-                PremiumAccessPolicy.remaining(until, now)), color = Color.White, modifier = Modifier.testTag("premium_remaining_time"))
+                PremiumAccessPolicy.remaining(until, now)), color = com.example.ui.theme.TextPrimary, modifier = Modifier.testTag("premium_remaining_time"))
             if (soon) Text(localizedString(R.string.premium_expiry_warning), color = Color(0xFFFBBF24), modifier = Modifier.testTag("premium_expiry_warning"))
             if (onRenew != null && (soon || expired)) TextButton(onClick = onRenew, modifier = Modifier.testTag("premium_renew_button")) {
                 Text(localizedString(R.string.premium_renew_label), color = com.example.ui.theme.HextechCyan)

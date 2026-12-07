@@ -1817,20 +1817,6 @@ WildRiftItem(
             iconUrl = "file:///android_asset/offline_images/immortal_shieldbow.webp"
         ),
 WildRiftItem(
-            id = "crown_of_the_shattered_queen",
-            name = "Corona de la Reina Fragmentada",
-            nameEn = "Crown of the Shattered Queen",
-            category = "Objetos de Daño Mágico",
-            goldCost = 3000,
-            stats = "+60 Poder de Habilidad • +200 Salud Máxima • +20 Aceleración de Habilidad • +7% Velocidad de Movimiento",
-            statsEn = "+60 Ability Power • +200 Max Health • +20 Ability Haste • +7% Move Speed",
-            passive = "Salvaguarda: Otorga un escudo protector que reduce el daño recibido en un 70% durante 1,5 s al recibir daño de campeones (enfriamiento de 40 s).\nPoise: Mientras Salvaguarda esté activa, otorga 20 de poder de habilidad adicional.",
-            passiveEn = "Safeguard: Grants a protective shield that reduces incoming damage by 70% for 1.5s upon taking champion damage (40s cooldown).\nPoise: While Safeguard is active, grants 20 bonus Ability Power.",
-            coachTip = "El objeto de supervivencia primordial para magos y asesinos de AP contra daño en ráfaga e iniciaciones letales.",
-            coachTipEn = "The premier survival item for mages and AP assassins against burst damage and hard engages.",
-            iconUrl = "file:///android_asset/offline_images/85536ee1d624a04cb68019aebba6d66e.webp"
-        ),
-WildRiftItem(
             id = "rapid_firecannon",
             name = "Cañón de Fuego Rápido",
             nameEn = "Rapid Firecannon",
@@ -2212,10 +2198,6 @@ WildRiftItem(
         "el arcoescudo inmortal" to "immortal_shieldbow",
         "arco escudo inmortal" to "immortal_shieldbow",
         "el arco escudo inmortal" to "immortal_shieldbow",
-        "la corona de la reina ahogada" to "crown_of_the_shattered_queen",
-        "corona de la reina fragmentada" to "crown_of_the_shattered_queen",
-        "la corona de la reina fragmentada" to "crown_of_the_shattered_queen",
-        "corona de la reina" to "crown_of_the_shattered_queen",
         "hullbreaker" to "hullbreaker",
         "rompecascos" to "hullbreaker",
         "el rompecascos" to "hullbreaker",
