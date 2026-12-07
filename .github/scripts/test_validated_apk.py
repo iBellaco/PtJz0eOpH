@@ -41,10 +41,9 @@ class ValidatedApkTest(unittest.TestCase):
             self.fail(path)
         return validated.find(self.repository, 'b' * 40, request)
 
-    def test_search_is_scoped_to_the_validation_branch_and_fetches_a_full_page(self):
+    def test_search_fetches_a_full_page_and_filters_validation_branch_locally(self):
         self.assertEqual(('42', 'a' * 40), self.invoke())
         runs_query = next(path for path in self.last_request_paths if '/workflows/' in path)
-        self.assertIn('branch=coach-validacion', runs_query)
         self.assertIn('status=completed', runs_query)
         self.assertIn('per_page=100', runs_query)
 

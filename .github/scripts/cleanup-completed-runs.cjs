@@ -14,11 +14,20 @@ module.exports = async ({ github, context, core }, workflowMinimum = 10, release
   }
   let removed = 0;
   for (const workflowRuns of byWorkflow.values()) {
+    // A successful validation run is the source of the APK reused by main.
+    // Keep those runs while the validation branch exists; deleting the run
+    // also deletes its artifact and leaves main unable to publish the exact
+    // APK that already passed the full device matrix.
+    const protectedValidationRuns = workflowRuns.filter(run =>
+      run.name === 'Build and Release APK'
+      && run.head_branch === 'coach-validacion'
+      && run.conclusion === 'success');
+    const deletableRuns = workflowRuns.filter(run => !protectedValidationRuns.includes(run));
     // The current run is not completed yet. Keep one fewer historical run for
     // this workflow so the completed run brings the visible total to ten.
     const reserveCurrent = workflowRuns.some(run => run.name === context.workflow) ? 1 : 0;
     const keepCompleted = Math.max(0, workflowMinimum - reserveCurrent);
-    for (const run of workflowRuns.slice(keepCompleted)) {
+    for (const run of deletableRuns.slice(keepCompleted)) {
       try {
         await github.rest.actions.deleteWorkflowRun({ ...repo, run_id: run.id });
         removed++;

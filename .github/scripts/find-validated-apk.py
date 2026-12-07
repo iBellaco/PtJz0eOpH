@@ -80,12 +80,12 @@ def same_apk_inputs(repository, source_tree, target_tree, request=api):
 def find(repository, target_sha, request=api):
     prefix = f'repos/{repository}'
     target_tree = request(f'{prefix}/git/commits/{target_sha}')['tree']['sha']
-    # Scope the search to the validation branch. The previous all-branches
-    # query could omit the correct run from the first page when several fix or
-    # main runs were created close together, causing main to rebuild every
-    # heavy suite even though a matching validation artifact existed.
+    # Query the repository-wide list and filter the validation branch in
+    # eligible(). GitHub's branch-filtered Actions endpoint can temporarily
+    # omit the newest run after it completes, which makes main rebuild (or
+    # fail to publish) even though the validated artifact still exists.
     runs = request(
-        f'{prefix}/actions/workflows/build-apk.yml/runs?branch={VALIDATED_BRANCH}&status=completed&per_page=100'
+        f'{prefix}/actions/workflows/build-apk.yml/runs?status=completed&per_page=100'
     )['workflow_runs']
     for run in runs:
         if not eligible(run, repository):
