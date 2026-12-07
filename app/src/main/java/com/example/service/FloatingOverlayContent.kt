@@ -638,6 +638,9 @@ internal fun FloatingOverlayContent(
                                         syncAlliedHud(result)
                                         syncEnemyHud(result)
                                         commitLastPickToHud(result)
+                                        if (result.needsAllyRecovery) {
+                                            scanNoticeMessage = context.getString(com.example.R.string.draft_waiting_ally_side)
+                                        }
                                     }
                                     // Start observing the tenth portrait on the frame that confirms title nine.
                                     // The classifier still requires another distinct frame before confirming it.
@@ -741,6 +744,8 @@ internal fun FloatingOverlayContent(
                                                 AppLogger.i("FloatingService", if(autoScanEnabled) "Último retrato visible: esperando cierre de selección." else "10/10 confirmados: escáner automático detenido.")
                                             } else if (result.isPreparationPhase && (finalAlliesPicked < 5 || finalEnemiesPicked < 5)) {
                                                 scanNoticeMessage = "Fase de Preparación: completando selección ($finalAlliesPicked/5 vs $finalEnemiesPicked/5)..."
+                                            } else if (result.needsAllyRecovery) {
+                                                scanNoticeMessage = context.getString(com.example.R.string.draft_waiting_ally_side)
                                             } else if (newAlliesAdded > 0 || newEnemiesAdded > 0) {
                                                 scanNoticeMessage = "Auto-Scan: +${newAlliesAdded + newEnemiesAdded} picks detectados ($finalAlliesPicked/5 vs $finalEnemiesPicked/5)"
                                             }

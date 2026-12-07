@@ -45,6 +45,7 @@ internal object CalibrationEvidenceImage {
             // lower JPEG quality to stay within the Firestore byte budget,
             // but it must never resize the evidence sent to the reviewer.
             working = source.copy(Bitmap.Config.ARGB_8888, true) ?: return null
+            if (working!!.width != source.width || working!!.height != source.height) return null
 
             if (visorActive) drawCalibrationOverlay(working!!, config, slotLabels)
             val bytes = compressBounded(working!!, maxBytes)
