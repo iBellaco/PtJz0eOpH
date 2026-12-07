@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.luminance
 import com.example.ui.theme.AppTheme
 import com.example.ui.theme.AppThemeManager
+import com.example.ui.theme.CoachNavStyle
 import com.example.ui.theme.NavBarColorOption
 import com.example.util.ChampionMatchupCoaching
 import com.example.model.Champion
@@ -74,6 +75,28 @@ class ApplicationThemeCatalogTest {
             val secondary = AppThemeManager.readableAccent(theme.secondary, theme)
             assertContrast("${theme.id} primary control", AppThemeManager.readableOn(primary), primary, 4.5f)
             assertContrast("${theme.id} secondary control", AppThemeManager.readableOn(secondary), secondary, 4.5f)
+        }
+    }
+
+    @Test
+    fun `signed out state clears premium visual selections`() {
+        val previousTheme = AppThemeManager.currentTheme
+        val previousNavStyle = AppThemeManager.currentNavStyle
+        val previousParticles = AppThemeManager.isParticlesEnabled
+        try {
+            AppThemeManager.setTheme(AppTheme.EMBER)
+            AppThemeManager.setNavStyle(CoachNavStyle.LIQUID)
+            AppThemeManager.setParticlesEnabled(true)
+
+            AppThemeManager.resetPremiumSelections()
+
+            assertEquals(AppTheme.PILTOVER, AppThemeManager.currentTheme)
+            assertEquals(CoachNavStyle.ORIGINAL, AppThemeManager.currentNavStyle)
+            assertTrue(!AppThemeManager.isParticlesEnabled)
+        } finally {
+            AppThemeManager.setTheme(previousTheme)
+            AppThemeManager.setNavStyle(previousNavStyle)
+            AppThemeManager.setParticlesEnabled(previousParticles)
         }
     }
 

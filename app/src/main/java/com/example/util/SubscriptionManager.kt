@@ -189,6 +189,7 @@ object SubscriptionManager {
             _currentUserUid.value = if (AuthManager.isGuestOrUnauthenticated(user)) "" else user?.uid.orEmpty()
             if (AuthManager.isGuestOrUnauthenticated(user)) {
                 presenceContext?.let { com.example.data.InboxPhoneNotifications.stop(it) }
+                com.example.ui.theme.AppThemeManager.resetPremiumSelections(presenceContext)
                 _userRole.value = "free"
                 _secondaryRole.value = ""
                 _userName.value = ""
@@ -276,6 +277,7 @@ object SubscriptionManager {
 
         if (AuthManager.isGuestOrUnauthenticated(user)) {
             com.example.data.InboxPhoneNotifications.stop(context)
+            com.example.ui.theme.AppThemeManager.resetPremiumSelections(context)
             _userRole.value = "free"
             _userName.value = ""
             _isPremium.value = false

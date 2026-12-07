@@ -897,6 +897,17 @@ object AppThemeManager {
             .edit().putString(PREFS_KEY_NAV_STYLE, style.id).apply() }
     }
 
+    /**
+     * Premium visual choices belong to the authenticated account. Clear them
+     * immediately when that account disappears so a signed-out user cannot
+     * keep an application-only theme, premium navigation, or particles.
+     */
+    fun resetPremiumSelections(context: Context? = null) {
+        if (currentTheme.isApplicationTheme) setTheme(AppTheme.PILTOVER, context)
+        if (currentNavStyle != CoachNavStyle.ORIGINAL) setNavStyle(CoachNavStyle.ORIGINAL, context)
+        if (isParticlesEnabled) setParticlesEnabled(false, context)
+    }
+
     fun toggleLightDark(context: Context? = null) {
         // No-op ya que todos los temas son oscuros inmersivos
     }
