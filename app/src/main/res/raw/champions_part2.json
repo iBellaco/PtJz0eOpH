@@ -5294,15 +5294,16 @@
         "role": "mid",
         "coreItems": [
           "Cetro de cristal de Rylai",
-          "Eco de Luden"
+          "Eco de Luden",
+          "Sombrero mortal de Rabadon"
         ],
         "items": [
           "Cetro de cristal de Rylai",
-          "Eco de Luden"
+          "Eco de Luden",
+          "Sombrero mortal de Rabadon"
         ],
         "situationalItems": [
           "Orbe infinito",
-          "Sombrero mortal de Rabadon",
           "Bastón del Vacío",
           "Impulso Cósmico",
           "Tridente de Oceánida",
@@ -5325,15 +5326,16 @@
         "role": "adc",
         "coreItems": [
           "Cetro de cristal de Rylai",
-          "Eco de Luden"
+          "Eco de Luden",
+          "Sombrero mortal de Rabadon"
         ],
         "items": [
           "Cetro de cristal de Rylai",
-          "Eco de Luden"
+          "Eco de Luden",
+          "Sombrero mortal de Rabadon"
         ],
         "situationalItems": [
           "Orbe infinito",
-          "Sombrero mortal de Rabadon",
           "Bastón del Vacío",
           "Impulso Cósmico",
           "Tridente de Oceánida",
@@ -13750,14 +13752,15 @@
         "role": "mid",
         "coreItems": [
           "Eco de Luden",
-          "Orbe infinito"
+          "Orbe infinito",
+          "Sombrero mortal de Rabadon"
         ],
         "items": [
           "Eco de Luden",
-          "Orbe infinito"
+          "Orbe infinito",
+          "Sombrero mortal de Rabadon"
         ],
         "situationalItems": [
-          "Sombrero mortal de Rabadon",
           "Bastón del Vacío",
           "Impulso Cósmico",
           "Morellonomicón",

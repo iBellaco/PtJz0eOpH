@@ -169,6 +169,13 @@ jobs:
           fi
         fi
         cp .env app/.env 2>/dev/null || true
+        # Force Gradle's Java toolchain lookup to use the complete JDK
+        # installed by setup-java. Some runners also expose a JRE under
+        # /usr/lib/jvm; auto-detection can select it and then fail because
+        # javac is missing during unit-test compilation.
+        if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
+          printf '\norg.gradle.java.installations.paths=%s\norg.gradle.java.installations.auto-detect=false\n' "$JAVA_HOME" >> gradle.properties
+        fi
     - &id004
       name: Set up Gradle 9.3.1
       uses: gradle/actions/setup-gradle@v4

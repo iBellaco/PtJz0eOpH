@@ -30,6 +30,9 @@ OVERRIDES = {
  'amumu':['Tormento de Liandry','Égida de fuego solar','Coraza dual purpúrea'],
  'malphite':['Guantelete de hielo','Égida de fuego solar','Coraza dual purpúrea'],
  'reksai':['Fuerza de trinidad','Cuchilla negra','Baile de la muerte'],
+ 'karma':['Eco de Luden','Orbe infinito','Sombrero mortal de Rabadon'],
+ 'seraphine':['Cetro de cristal de Rylai','Eco de Luden','Sombrero mortal de Rabadon'],
+ 'zilean':['Eco de Luden','Orbe infinito','Sombrero mortal de Rabadon'],
 }
 
 def read(path): return json.loads(path.read_text())

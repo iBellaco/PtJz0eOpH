@@ -13843,10 +13843,10 @@
     "role": "Línea Central (Flex)",
     "coreItems": [
       "Eco de Luden",
-      "Orbe infinito"
+      "Orbe infinito",
+      "Sombrero mortal de Rabadon"
     ],
     "situationalItems": [
-      "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
       "Impulso Cósmico",
       "Morellonomicón",
@@ -13865,13 +13865,13 @@
       {
         "itemName": "Orbe infinito",
         "description": "Diagnóstico del error/situación: Karma · Línea Central · Orbe infinito. Tu primer daño debe dejar al objetivo en el umbral de remate antes de comprometer la parte decisiva de la secuencia.\nDecisión Soberano: Mira la vida restante después del daño inicial; no atribuyas la amplificación a un rival todavía sano.\nMicro y Macro detalle: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo.\nRegla aplicable: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo."
-      }
-    ],
-    "situationalItemsWithDesc": [
+      },
       {
         "itemName": "Sombrero mortal de Rabadon",
         "description": "Diagnóstico del error/situación: Karma · Línea Central · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo.\nRegla aplicable: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo."
-      },
+      }
+    ],
+    "situationalItemsWithDesc": [
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Karma · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo.\nRegla aplicable: Decide la habilidad mejorada por la jugada siguiente: daño para presionar, escudo para entrar o retirar al equipo."
@@ -28208,11 +28208,11 @@
     "role": "Línea Central (Flex)",
     "coreItems": [
       "Cetro de cristal de Rylai",
-      "Eco de Luden"
+      "Eco de Luden",
+      "Sombrero mortal de Rabadon"
     ],
     "situationalItems": [
       "Orbe infinito",
-      "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
       "Impulso Cósmico",
       "Tridente de Oceánida",
@@ -28231,16 +28231,16 @@
       {
         "itemName": "Eco de Luden",
         "description": "Diagnóstico del error/situación: Seraphine · Línea Central · Eco de Luden. Necesitas convertir el primer impacto en presión sin gastar tu control para limpiar.\nDecisión Soberano: Reserva la activación para el campeón cuando la siguiente disputa sea inminente.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
+      },
+      {
+        "itemName": "Sombrero mortal de Rabadon",
+        "description": "Diagnóstico del error/situación: Seraphine · Línea Central · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
       }
     ],
     "situationalItemsWithDesc": [
       {
         "itemName": "Orbe infinito",
         "description": "Diagnóstico del error/situación: Seraphine · Línea Central · Orbe infinito. Tu primer daño debe dejar al objetivo en el umbral de remate antes de comprometer la parte decisiva de la secuencia.\nDecisión Soberano: Mira la vida restante después del daño inicial; no atribuyas la amplificación a un rival todavía sano.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
-      },
-      {
-        "itemName": "Sombrero mortal de Rabadon",
-        "description": "Diagnóstico del error/situación: Seraphine · Línea Central · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
       },
       {
         "itemName": "Bastón del Vacío",
@@ -28335,11 +28335,11 @@
     "role": "Línea de Dragón (Flex)",
     "coreItems": [
       "Cetro de cristal de Rylai",
-      "Eco de Luden"
+      "Eco de Luden",
+      "Sombrero mortal de Rabadon"
     ],
     "situationalItems": [
       "Orbe infinito",
-      "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
       "Impulso Cósmico",
       "Tridente de Oceánida",
@@ -28358,16 +28358,16 @@
       {
         "itemName": "Eco de Luden",
         "description": "Diagnóstico del error/situación: Seraphine · Línea de Dragón · Eco de Luden. Necesitas convertir el primer impacto en presión sin gastar tu control para limpiar.\nDecisión Soberano: Reserva la activación para el campeón cuando la siguiente disputa sea inminente.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
+      },
+      {
+        "itemName": "Sombrero mortal de Rabadon",
+        "description": "Diagnóstico del error/situación: Seraphine · Línea de Dragón · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
       }
     ],
     "situationalItemsWithDesc": [
       {
         "itemName": "Orbe infinito",
         "description": "Diagnóstico del error/situación: Seraphine · Línea de Dragón · Orbe infinito. Tu primer daño debe dejar al objetivo en el umbral de remate antes de comprometer la parte decisiva de la secuencia.\nDecisión Soberano: Mira la vida restante después del daño inicial; no atribuyas la amplificación a un rival todavía sano.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
-      },
-      {
-        "itemName": "Sombrero mortal de Rabadon",
-        "description": "Diagnóstico del error/situación: Seraphine · Línea de Dragón · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Prepara el eco por la próxima jugada.\nRegla aplicable: Alinea H4 con aliados para extender su trayecto hacia la retaguardia rival."
       },
       {
         "itemName": "Bastón del Vacío",
@@ -40194,10 +40194,10 @@
     "role": "Línea Central (Flex)",
     "coreItems": [
       "Eco de Luden",
-      "Orbe infinito"
+      "Orbe infinito",
+      "Sombrero mortal de Rabadon"
     ],
     "situationalItems": [
-      "Sombrero mortal de Rabadon",
       "Bastón del Vacío",
       "Impulso Cósmico",
       "Morellonomicón",
@@ -40216,13 +40216,13 @@
       {
         "itemName": "Orbe infinito",
         "description": "Diagnóstico del error/situación: Zilean · Línea Central · Orbe infinito. Tu primer daño debe dejar al objetivo en el umbral de remate antes de comprometer la parte decisiva de la secuencia.\nDecisión Soberano: Mira la vida restante después del daño inicial; no atribuyas la amplificación a un rival todavía sano.\nMicro y Macro detalle: Doble bomba sobre un objetivo ralentizado.\nRegla aplicable: H4 cubre el daño letal observado en quien pueda continuar la pelea."
-      }
-    ],
-    "situationalItemsWithDesc": [
+      },
       {
         "itemName": "Sombrero mortal de Rabadon",
         "description": "Diagnóstico del error/situación: Zilean · Línea Central · Sombrero mortal de Rabadon. Necesitas amplificar el poder de habilidad ya acumulado; adelantarlo no resuelve por sí solo maná, acceso ni defensa.\nDecisión Soberano: Compra después de asegurar que puedes ejecutar tu rotación; más poder no recupera una habilidad fallada.\nMicro y Macro detalle: Doble bomba sobre un objetivo ralentizado.\nRegla aplicable: H4 cubre el daño letal observado en quien pueda continuar la pelea."
-      },
+      }
+    ],
+    "situationalItemsWithDesc": [
       {
         "itemName": "Bastón del Vacío",
         "description": "Diagnóstico del error/situación: Zilean · Línea Central · Bastón del Vacío. La resistencia mágica rival ya reduce tu rotación; otro objeto de poder puro puede rendir menos.\nDecisión Soberano: Verifica la resistencia de los objetivos que realmente puedes golpear antes de adelantar penetración.\nMicro y Macro detalle: Doble bomba sobre un objetivo ralentizado.\nRegla aplicable: H4 cubre el daño letal observado en quien pueda continuar la pelea."
