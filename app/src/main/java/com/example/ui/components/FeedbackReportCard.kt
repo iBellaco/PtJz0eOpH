@@ -355,13 +355,16 @@ internal fun ComprehensiveFeedbackCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            val sender = report.parsedUserName?.takeIf { it.isNotBlank() }
-                ?: report.userName.takeIf { it.isNotBlank() }
-                ?: reporter?.get("name")?.toString()?.takeIf { it.isNotBlank() }
-                ?: reporter?.get("username")?.toString()?.takeIf { it.isNotBlank() }
-                ?: reporter?.get("displayName")?.toString()?.takeIf { it.isNotBlank() }
-                ?: "Invocador"
-            val safeSender = SupportIdentity.displayName(sender, "USER")
+            // Do not let an email-valued legacy field mask a real username
+            // available in a later profile field.
+            val sender = sequenceOf(
+                report.parsedUserName,
+                report.userName,
+                reporter?.get("name")?.toString(),
+                reporter?.get("username")?.toString(),
+                reporter?.get("displayName")?.toString()
+            ).mapNotNull { SupportIdentity.firstValid(it) }.firstOrNull() ?: "Invocador"
+            val safeSender = SupportIdentity.displayName(sender, "USER", "Invocador")
             val primaryRole = report.primaryRole.ifBlank { reporter?.get("role")?.toString().orEmpty() }
             val secondaryRole = report.secondaryRole.ifBlank { reporter?.get("secondaryRole")?.toString().orEmpty() }
             val primaryRoleLabel = com.example.model.AppUserRole.fromId(primaryRole).displayName
@@ -718,8 +721,10 @@ internal fun ComprehensiveFeedbackCard(
                         )
 
                         // Información del moderador que respondió
-                        val authorName = report.repliedBy?.takeIf { it.isNotBlank() } ?: localReply?.author
-                        val displayName = SupportIdentity.displayName(authorName, "SUPPORT")
+                        val displayName = sequenceOf(report.repliedBy, localReply?.author)
+                            .mapNotNull { SupportIdentity.firstValid(it) }
+                            .firstOrNull()
+                            ?: SupportIdentity.fallbackFor("SUPPORT")
                         if (displayName.isNotBlank()) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
