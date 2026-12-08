@@ -186,11 +186,6 @@ internal fun FloatingOverlayContent(
     val detectedBans by DraftVisionScanner.bannedChampionIdsFlow.collectAsStateWithLifecycle()
     val banSlots by DraftVisionScanner.banSlotsFlow.collectAsStateWithLifecycle()
     val bannedIds = detectedBans
-    val confirmedBanSlots = remember(banSlots) {
-        banSlots.count { ban ->
-            ban.state == com.example.service.screen.BanState.CONFIRMED && !ban.championId.isNullOrBlank()
-        }
-    }
     val isAdmin = com.example.ui.components.sessionPanelAccess(com.example.model.RolePanel.MODERATION)
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -265,39 +260,21 @@ internal fun FloatingOverlayContent(
     val autoScanPulse = if (autoScanEnabled) activeAutoScanPulse() else disabledAutoScanPulse()
 
     val geometryPreviewVisible by DraftVisionScanner.showCalibrationBoxes.collectAsStateWithLifecycle()
-    var initialCoordinates by remember(draftSessionId) {
-        mutableStateOf<com.example.service.screen.CoordinateCapturePair?>(null)
-    }
     var coordinatesSent by remember(draftSessionId) { mutableStateOf(false) }
     val completeCoordinates by DraftVisionScanner.coordinateCaptures.collectAsStateWithLifecycle()
-    LaunchedEffect(draftSessionId, autoScanEnabled, confirmedBanSlots > 0, isPremium, geometryPreviewVisible) {
-        if (!autoScanEnabled || geometryPreviewVisible ||
-            !AutomaticEvidencePolicy.shouldSendBanEvidence(isPremium, confirmedBanSlots, coordinatesSent)) return@LaunchedEffect
-        suspend fun latestPair() = withContext(Dispatchers.Default) {
-            val frame = DraftVisionScanner.calibrationEvidenceFrame() ?: return@withContext null
-            try {
-                if (DraftVisionScanner.showCalibrationBoxes.value ||
-                    android.os.SystemClock.elapsedRealtime() - frame.capturedAtElapsedMs > 4_000L) null
-                else com.example.service.screen.encodeCoordinatePair(frame, currentLang)
-            } finally { frame.bitmap.recycle() }
-        }
-        // Keep an early pair if the selection finishes before the usual delay.
-        if (initialCoordinates == null) initialCoordinates = latestPair()
-        delay(AutomaticEvidencePolicy.BAN_EVIDENCE_DELAY_MS)
-        if (completeCoordinates == null && state.draftSessionId == draftSessionId) {
-            latestPair()?.let { initialCoordinates = it }
-        }
-    }
 
-    LaunchedEffect(draftSessionId, completeCoordinates, isPremium) {
+    LaunchedEffect(draftSessionId, completeCoordinates) {
         val captures = completeCoordinates ?: return@LaunchedEffect
-        if (!isPremium || coordinatesSent) return@LaunchedEffect
+        if (!AutomaticEvidencePolicy.shouldSendDraftEvidence(
+                completeDraft = captures.pair.snapshot.hasCompleteSidePicks(),
+                alreadySent = coordinatesSent
+            )) return@LaunchedEffect
         val result = com.example.ui.components.submitCalibrationEvidence(
             context = context, captures = captures
         )
         coordinatesSent = result.isSuccess
         if (result.isFailure) {
-            AppLogger.w("AutomaticEvidence", "No se pudo enviar el informe con tres capturas: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+            AppLogger.w("AutomaticEvidence", "No se pudo enviar el informe con dos capturas: ${result.exceptionOrNull()?.javaClass?.simpleName}")
         }
     }
 
@@ -518,13 +495,12 @@ internal fun FloatingOverlayContent(
             val power = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
 
             fun collectCompleteCoordinates(bitmap: android.graphics.Bitmap, capturedAt: Long) {
-                if (!isPremium || DraftVisionScanner.coordinateCaptures.value != null ||
+                if (DraftVisionScanner.coordinateCaptures.value != null ||
                     !state.acceptsScanResult(scanGeneration)) return
                 val frame = DraftVisionScanner.completeSideEvidence(bitmap, capturedAt) ?: return
-                val initial = initialCoordinates ?: com.example.service.screen.encodeCoordinatePair(frame, currentLang) ?: return
-                val clean = com.example.service.screen.encodeCleanCoordinates(frame) ?: return
+                val pair = com.example.service.screen.encodeCoordinatePair(frame, currentLang) ?: return
                 if (state.acceptsScanResult(scanGeneration)) {
-                    DraftVisionScanner.coordinateCaptures.value = com.example.service.screen.CoordinateCaptures(initial, clean)
+                    DraftVisionScanner.coordinateCaptures.value = com.example.service.screen.CoordinateCaptures(pair)
                 }
             }
 

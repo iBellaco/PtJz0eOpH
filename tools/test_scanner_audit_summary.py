@@ -15,7 +15,6 @@ class ScannerAuditSummaryTest(unittest.TestCase):
             profiles = []
             for name, device in devices.items():
                 width, height = int(device['width']), int(device['height'])
-                scale = min(1.0, 1920 / width, 1080 / height)
                 for variant in sorted(module.VARIANTS):
                     checks = [dict(slot=i, expected='champion', recognized='champion', confirmed='champion',
                                    crop=[0, (i % 5) * 70, 60, (i % 5) * 70 + 60],
@@ -25,7 +24,7 @@ class ScannerAuditSummaryTest(unittest.TestCase):
                                     scanFramesExercised=2, centerErrorReferencePixels=1) for i in range(10)]
                     profiles.append(dict(profile=name, variant=variant, model=device['model'],
                                          manufacturer=device['manufacturer'], specification=device['evidence'],
-                                         display=[width, height], capture=[int(width * scale + .5), int(height * scale + .5)],
+                                         display=[width, height], capture=[width, height],
                                          checks=checks, status='PASS'))
             (directory / (group + '.json')).write_text(json.dumps(dict(
                 sourceSha256=module.SOURCE_SHA256, profiles=profiles, failures=[])))

@@ -50,12 +50,11 @@ class CaptureFrameDecoderTest {
     @Test fun truncatedPlaneIsSkippedWithoutReadingOutsideItsBuffer() {
         assertNull(CaptureFrameDecoder.decode(ByteBuffer.allocate(19), 2, 2, 4, 12))
     }
-    @Test fun deviceAspectRatioIsPreservedWithoutUpscaling() {
+    @Test fun captureDimensionsArePreservedExactly() {
         for ((width, height) in listOf(3120 to 1440, 2688 to 1216, 2712 to 1220, 2208 to 1840, 848 to 540)) {
             val (w, h) = CaptureFrameDecoder.captureSize(width, height)
-            assertTrue(w <= 1920 && h <= 1080)
-            assertTrue(w <= width && h <= height)
-            assertEquals(width.toDouble() / height, w.toDouble() / h, 0.005)
+            assertEquals(width, w)
+            assertEquals(height, h)
         }
     }
 }

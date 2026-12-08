@@ -162,7 +162,18 @@ internal data class CalibrationReportSnapshot(
 
     /** Labels used by the marked calibration image, including confirmed bans. */
     fun evidenceLabels(language: String): Map<String, String> {
-        val labels = slotLabels(language).toMutableMap()
+        val labels = mutableMapOf<String, String>()
+        // Picks 1–9 are validated by the lane/name text. Only the tenth pick
+        // is a portrait recognition, so the marked image must not suggest that
+        // the other nine avatars were used as visual detections.
+        picks.forEach { slot ->
+            val isVisualTenth = slot.index == 4 && tenthPickIsAlly == slot.isAlly
+            val recognized = if (isVisualTenth) slot.image ?: slot.champion else slot.title
+            recognized?.let {
+                labels["${if (slot.isAlly) "ally" else "enemy"}_${slot.index}"] =
+                    it.getLocalizedName(language)
+            }
+        }
         val knownChampions = WildRiftRepository.championSnapshot()
         bans.forEach { ban ->
             if (ban.state != BanState.CONFIRMED) return@forEach
@@ -184,6 +195,25 @@ internal data class CalibrationReportSnapshot(
             if (image != null) add(if (pt) "imagem=${image.name}" else "imagen=${image.name}")
         }.joinToString("; ").ifBlank { if (pt) "fonte=N/D" else "fuente=N/D" }
         val picksBySlot = picks.associateBy { it.isAlly to it.index }
+        val recognizedPicks = picks
+            .filter { it.title != null || it.image != null }
+            .distinctBy { it.isAlly to it.index }
+        val lastPick = if (tenthPickIsAlly != null) {
+            picksBySlot[tenthPickIsAlly to 4]
+        } else {
+            recognizedPicks.lastOrNull()
+        }
+        val lastName = lastPick?.champion?.getLocalizedName(language)
+            ?.takeIf { it.isNotBlank() } ?: if (pt) "N/D" else "N/D"
+        lines += if (pt) {
+            "Resumo do reconhecimento: campeões reconhecidos=${recognizedPicks.size}/10; " +
+                "sucesso=${if (hasCompleteSidePicks()) "Sim" else "Não"}; " +
+                "último campeão reconhecido=$lastName"
+        } else {
+            "Resumen del reconocimiento: campeones reconocidos=${recognizedPicks.size}/10; " +
+                "exitoso=${if (hasCompleteSidePicks()) "Sí" else "No"}; " +
+                "último campeón reconocido=$lastName"
+        }
         for (isAlly in listOf(true, false)) {
             for (index in 0..4) {
                 val slot = picksBySlot[isAlly to index]
@@ -561,12 +591,17 @@ object DraftVisionScanner {
      */
     private fun rememberCalibrationEvidenceFrame(frame: Bitmap, config: VisionCalibrationConfig, capturedAt: Long) {
         if (frame.isRecycled || frame.width <= 0 || frame.height <= 0) return
+        // Do not retain screenshots while the overlay is on another screen or
+        // while the draft is incomplete. Evidence is a draft-training artifact
+        // only, never a continuous monitor of the authorized display.
+        val snapshot = calibrationReportSnapshot(config)
+        if (!snapshot.hasCompleteSidePicks() || snapshot.tenthPickIsAlly == null) return
         val now = android.os.SystemClock.elapsedRealtime()
         synchronized(calibrationEvidenceLock) {
             if (now - lastCalibrationEvidenceCopyAtElapsedMs < CALIBRATION_EVIDENCE_INTERVAL_MS) return
             val copy = runCatching { frame.copy(Bitmap.Config.ARGB_8888, false) }.getOrNull() ?: return
             val previous = latestCalibrationEvidence
-            latestCalibrationEvidence = CalibrationEvidenceFrame(copy, capturedAt, calibrationReportSnapshot(config))
+            latestCalibrationEvidence = CalibrationEvidenceFrame(copy, capturedAt, snapshot)
             lastCalibrationEvidenceCopyAtElapsedMs = now
             runCatching { previous?.bitmap?.recycle() }
         }
@@ -813,17 +848,21 @@ object DraftVisionScanner {
         if (bitmap.width <= bitmap.height || showCalibrationBoxes.value) return null
         val snapshot = calibrationReportSnapshot()
         if (!snapshot.hasCompleteSidePicks() ||
-            snapshot.width != bitmap.width || snapshot.height != bitmap.height) return null
-        // Inspect only the ten outer portraits, never the center or manually filled HUD slots.
-        for (pick in snapshot.picks) {
-            val crop = AdaptiveScreenLayoutEngine.extractSlotAvatarBitmap(
-                bitmap, bitmap.width, bitmap.height, pick.isAlly, pick.index, snapshot.config,
-                preferSelectedAlly = pick.isAlly
-            ) ?: return null
-            try {
-                if (!LiteRTVisionClassifier.hasSlotRing(crop, pick.isAlly)) return null
-            } finally { crop.recycle() }
-        }
+            snapshot.width != bitmap.width || snapshot.height != bitmap.height ||
+            snapshot.tenthPickIsAlly == null) return null
+        // Slots 1–9 are text detections. Confirm only the visual tenth portrait
+        // here; the complete snapshot already proves that both sides contain
+        // five distinct picks, so no circles are drawn for the other avatars.
+        val tenth = snapshot.picks.firstOrNull {
+            it.isAlly == snapshot.tenthPickIsAlly && it.index == 4
+        } ?: return null
+        val crop = AdaptiveScreenLayoutEngine.extractSlotAvatarBitmap(
+            bitmap, bitmap.width, bitmap.height, tenth.isAlly, tenth.index, snapshot.config,
+            preferSelectedAlly = tenth.isAlly
+        ) ?: return null
+        try {
+            if (!LiteRTVisionClassifier.hasSlotRing(crop, tenth.isAlly)) return null
+        } finally { crop.recycle() }
         return CalibrationEvidenceFrame(bitmap, capturedAt, snapshot)
     }
 
