@@ -14,10 +14,25 @@ object SupportIdentity {
 
     fun isEmailLike(value: String?): Boolean = value?.trim()?.contains("@") == true
 
+    /**
+     * Removes private address data from legacy labels such as
+     * "Nombre <correo@ejemplo.com>" before the value reaches the UI.
+     */
+    private fun normalizedCandidate(value: String?): String? {
+        val clean = value?.trim()?.takeIf(String::isNotBlank) ?: return null
+        val labelled = Regex("""^(.+?)\s*<[^<>]*@[^<>]*>\s*$""")
+            .matchEntire(clean)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.trim()
+        val candidate = labelled?.takeIf(String::isNotBlank) ?: clean
+        return candidate.takeIf { !isEmailLike(it) }
+    }
+
     fun firstValid(vararg candidates: String?): String? = candidates
         .asSequence()
-        .mapNotNull { it?.trim()?.takeIf(String::isNotBlank) }
-        .firstOrNull { !isEmailLike(it) }
+        .mapNotNull(::normalizedCandidate)
+        .firstOrNull()
 
     fun displayName(raw: String?, senderRole: String = "", fallback: String? = null): String {
         return firstValid(raw, fallback) ?: fallbackFor(senderRole)
