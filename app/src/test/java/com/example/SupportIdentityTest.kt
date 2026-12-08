@@ -14,4 +14,8 @@ class SupportIdentityTest {
         assertEquals("CoachMaya", SupportIdentity.displayName("CoachMaya", "SUPPORT", "Equipo Coach"))
         assertEquals("CoachMaya", SupportIdentity.firstValid("staff@example.com", "CoachMaya"))
     }
+
+    @Test fun `legacy name and email label displays only the name`() {
+        assertEquals("Diego", SupportIdentity.displayName("Diego <diego@example.com>", "SUPPORT"))
+    }
 }
