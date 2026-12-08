@@ -242,6 +242,10 @@ internal fun FloatingOverlayContent(
     // applies an explicit viewer selection while auto-scan is paused.
     LaunchedEffect(state) {
         com.example.service.screen.LiteRTVisionClassifier.reportFlow.collect { report ->
+            if (!report.isConfirmed && report.stableFramesCount > 0 && report.pickedChampion != null &&
+                (report.slotDescription.startsWith("Aliado") || report.slotDescription.startsWith("Rival"))) {
+                state.clearChangedLastPick(report.slotDescription.startsWith("Aliado"), report.pickedChampion.id)
+            }
             if (report.isConfirmed && report.pickedChampion != null &&
                 (report.slotDescription.startsWith("Aliado") || report.slotDescription.startsWith("Rival"))) {
                 state.applyConfirmedLastPick(com.example.service.screen.DraftScanResult(

@@ -16,6 +16,7 @@ import com.example.service.screen.BanSide
 import com.example.service.screen.BanSlot
 import com.example.service.screen.BanState
 import com.example.service.screen.VisionCalibrationConfig
+import com.example.service.screen.AdaptiveScreenLayoutEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -83,6 +84,31 @@ class CalibrationEvidenceImageTest {
         }
     }
 
+    @Test fun markedCaptureUsesNameBandsForEarlierPicksAndAvatarForAlliedTenth() {
+        val background = Color.rgb(22, 32, 46)
+        val source = Bitmap.createBitmap(1280, 576, Bitmap.Config.ARGB_8888).apply { eraseColor(background) }
+        val config = VisionCalibrationConfig()
+        try {
+            val result = requireNotNull(CalibrationEvidenceImage.encode(
+                CalibrationEvidenceFrame(source, android.os.SystemClock.elapsedRealtime()), config,
+                tenthPickIsAlly = true
+            ))
+            val bytes = Base64.decode(result.base64, Base64.NO_WRAP)
+            val marked = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+            try {
+                val name = AdaptiveScreenLayoutEngine.calculateSlotNameRect(1280, 576, true, 0, config)
+                val avatar = AdaptiveScreenLayoutEngine.calculateSlotCropRect(1280, 576, true, 0, config)
+                val finalAvatar = AdaptiveScreenLayoutEngine.calculateSlotCropRect(1280, 576, true, 4, config,
+                    preferSelectedAlly = true)
+                assertTrue(Color.green(marked.getPixel(name.left + 2, name.top)) > 140)
+                assertTrue(Color.green(marked.getPixel(avatar.centerX(), avatar.top)) < 100)
+                assertTrue(Color.green(marked.getPixel(finalAvatar.centerX(), finalAvatar.top)) > 140)
+                val enemyLastName = AdaptiveScreenLayoutEngine.calculateSlotNameRect(1280, 576, false, 4, config)
+                assertTrue(Color.red(marked.getPixel(enemyLastName.left + 2, enemyLastName.top)) > 130)
+            } finally { marked.recycle() }
+        } finally { source.recycle() }
+    }
+
     @Test fun observedAndManualBanCoordinatesAreSharedByBothVisorsAndTheReport() {
         val config = VisionCalibrationConfig()
         val row = List(5) { index ->
@@ -95,7 +121,7 @@ class CalibrationEvidenceImageTest {
         assertEquals(config.banRegions(false), config.withTrackedBanRegions(row).banRegions(false))
     }
 
-    @Test fun attachmentKeepsGamePixelsInsidePicksAndBansAndDrawsOneHeaderRow() {
+    @Test fun attachmentKeepsGamePixelsAndPlacesBanNamesUnderEachAvatarWithoutLegendFrame() {
         val source = Bitmap.createBitmap(1280, 576, Bitmap.Config.ARGB_8888)
         val background = Color.rgb(22, 32, 46)
         val gameColor = Color.rgb(56, 171, 112)
@@ -141,8 +167,24 @@ class CalibrationEvidenceImageTest {
                 assertPixel(oldX, 13, background) // unmeasured default ban ring
                 val ring = decoded.getPixel(banX, ((.06f - .03f) * source.height).roundToInt())
                 assertTrue("Measured ban rim", Color.red(ring) > 145 && Color.green(ring) > 95)
-                val banLegend = decoded.getPixel((source.width * .02f).roundToInt(), (source.height * .11f).roundToInt())
-                assertTrue("Confirmed ban names are visible in the marked evidence", banLegend != background)
+                var visibleBanLabelPixels = 0
+                val labelCenterX = banX
+                val labelTop = (source.height * .078f).roundToInt()
+                val labelBottom = (source.height * .112f).roundToInt()
+                for (y in labelTop..labelBottom) {
+                    for (x in (labelCenterX - 20)..(labelCenterX + 20)) {
+                        val pixel = decoded.getPixel(x.coerceIn(0, decoded.width - 1), y)
+                        if (Color.red(pixel) > 120 && Color.green(pixel) > 120 && Color.blue(pixel) > 120) {
+                            visibleBanLabelPixels++
+                        }
+                    }
+                }
+                assertTrue("The confirmed ban name is directly below its avatar", visibleBanLabelPixels > 5)
+                val noLegendFrame = decoded.getPixel((source.width * .25f).roundToInt(), (source.height * .11f).roundToInt())
+                assertTrue("Ban names must not have a surrounding legend frame",
+                    abs(Color.red(noLegendFrame) - Color.red(background)) < 35 &&
+                        abs(Color.green(noLegendFrame) - Color.green(background)) < 35 &&
+                        abs(Color.blue(noLegendFrame) - Color.blue(background)) < 35)
                 assertEquals(background, source.getPixel(banX, 17))
             } finally { decoded.recycle() }
         } finally { source.recycle() }

@@ -144,7 +144,8 @@ internal data class CalibrationReportSnapshot(
     val config: VisionCalibrationConfig,
     val picks: List<CalibrationPickEvidence>,
     val bans: List<BanSlot>,
-    val allyRolesBySlot: Map<Int, LaneRole> = emptyMap()
+    val allyRolesBySlot: Map<Int, LaneRole> = emptyMap(),
+    val tenthPickIsAlly: Boolean? = null
 ) {
     fun hasCompleteSidePicks(): Boolean {
         val confirmed = picks.filter { it.title != null || it.image != null }
@@ -544,8 +545,12 @@ object DraftVisionScanner {
                 add(CalibrationPickEvidence(ally, index, champion, confirmed.takeIf { hasTitle }, image))
             }
         }
+        val tenthSide = DraftPickOrderPolicy.tenthSideFromTitles(
+            allySlotNameConfirmed.toList(), enemySlotNameConfirmed.toList()
+        ) ?: isFirstPickState.value?.not()
         return CalibrationReportSnapshot(alignedSize.first, alignedSize.second, Rect(activeViewport),
-            calibrationSourceFlow.value, config.withTrackedBanRegions(bans), picks, bans, allyRolesBySlotFlow.value.toMap())
+            calibrationSourceFlow.value, config.withTrackedBanRegions(bans), picks, bans,
+            allyRolesBySlotFlow.value.toMap(), tenthSide)
     }
 
     /**
@@ -761,6 +766,16 @@ object DraftVisionScanner {
     private val enemySlotNameConfirmed = BooleanArray(5)
     private val titleConfirmation = SlotTitleConfirmation()
     private var lastVisualPick: Pair<Boolean, Champion>? = null
+
+    /** A new tenth-pick portrait removes only the superseded visual preview. */
+    internal fun invalidateVisualTenthPick(isAlly: Boolean, previousId: String) {
+        val champions = if (isAlly) allySlotConfirmedChampions else enemySlotConfirmedChampions
+        val titles = if (isAlly) allySlotNameConfirmed else enemySlotNameConfirmed
+        val images = if (isAlly) allySlotImageEvidence else enemySlotImageEvidence
+        if (!titles[4] && champions[4]?.id == previousId) champions[4] = null
+        if (images[4]?.id == previousId) images[4] = null
+        if (lastVisualPick?.first == isAlly && lastVisualPick?.second?.id == previousId) lastVisualPick = null
+    }
     private val slotLifecycle = DraftSlotLifecycle()
 
     private fun recordVisualEvidence(isAlly: Boolean, slotIndex: Int, champion: Champion) {

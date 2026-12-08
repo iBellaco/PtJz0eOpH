@@ -10,7 +10,14 @@ import kotlinx.coroutines.tasks.await
  * delivery, but they are never acceptable as a displayed name.
  */
 object SupportIdentity {
-    private val staffNameFields = listOf("userName", "username", "name", "displayName", "summonerName")
+    // Username fields are ordered before legacy `name`, which may contain an
+    // email-derived value in older account documents.
+    private val staffNameFields = listOf("username", "userName", "displayName", "summonerName", "name")
+    private val genericStaffNames = setOf(
+        "soporte", "soporte coach", "equipo coach", "equipo de soporte",
+        "support", "support coach", "coach support", "usuario", "invocador",
+        "moderador", "moderator", "administrador", "administrator"
+    )
 
     fun isEmailLike(value: String?): Boolean = value?.trim()?.contains("@") == true
 
@@ -34,6 +41,30 @@ object SupportIdentity {
         .mapNotNull(::normalizedCandidate)
         .firstOrNull()
 
+    private fun isUsableStaffName(value: String?): Boolean {
+        val clean = firstValid(value) ?: return false
+        return clean.lowercase(java.util.Locale.ROOT).replace(Regex("\\s+"), " ") !in genericStaffNames
+    }
+
+    /**
+     * Chooses the public username for a staff message. This is deliberately
+     * pure so the send path can be tested without a Firebase session.
+     */
+    fun chooseStaffDisplayName(
+        profileNames: Iterable<String?>,
+        requestedName: String?,
+        authDisplayName: String?,
+        role: String
+    ): String {
+        profileNames.asSequence()
+            .mapNotNull { firstValid(it) }
+            .firstOrNull(::isUsableStaffName)
+            ?.let { return it }
+        if (isUsableStaffName(authDisplayName)) return firstValid(authDisplayName)!!
+        if (isUsableStaffName(requestedName)) return firstValid(requestedName)!!
+        return fallbackFor(role)
+    }
+
     fun displayName(raw: String?, senderRole: String = "", fallback: String? = null): String {
         return firstValid(raw, fallback) ?: fallbackFor(senderRole)
     }
@@ -53,14 +84,13 @@ object SupportIdentity {
         requestedName: String?,
         role: String
     ): String {
-        val registeredName = runCatching {
+        val registeredNames = runCatching {
             val profile = db.collection("users").document(user.uid).get().await()
             staffNameFields.asSequence()
-                .mapNotNull { profile.getString(it) }
-                .firstOrNull { firstValid(it) != null }
-        }.getOrNull()
+                .map { profile.getString(it) }
+                .toList()
+        }.getOrElse { emptyList() }
 
-        return firstValid(registeredName, requestedName, user.displayName)
-            ?: fallbackFor(role)
+        return chooseStaffDisplayName(registeredNames, requestedName, user.displayName, role)
     }
 }
