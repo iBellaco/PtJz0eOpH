@@ -16,6 +16,7 @@ import com.example.service.screen.BanSide
 import com.example.service.screen.BanSlot
 import com.example.service.screen.BanState
 import com.example.service.screen.VisionCalibrationConfig
+import com.example.service.screen.AdaptiveScreenLayoutEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -81,6 +82,31 @@ class CalibrationEvidenceImageTest {
         } finally {
             source.recycle()
         }
+    }
+
+    @Test fun markedCaptureUsesNameBandsForEarlierPicksAndAvatarForAlliedTenth() {
+        val background = Color.rgb(22, 32, 46)
+        val source = Bitmap.createBitmap(1280, 576, Bitmap.Config.ARGB_8888).apply { eraseColor(background) }
+        val config = VisionCalibrationConfig()
+        try {
+            val result = requireNotNull(CalibrationEvidenceImage.encode(
+                CalibrationEvidenceFrame(source, android.os.SystemClock.elapsedRealtime()), config,
+                tenthPickIsAlly = true
+            ))
+            val bytes = Base64.decode(result.base64, Base64.NO_WRAP)
+            val marked = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+            try {
+                val name = AdaptiveScreenLayoutEngine.calculateSlotNameRect(1280, 576, true, 0, config)
+                val avatar = AdaptiveScreenLayoutEngine.calculateSlotCropRect(1280, 576, true, 0, config)
+                val finalAvatar = AdaptiveScreenLayoutEngine.calculateSlotCropRect(1280, 576, true, 4, config,
+                    preferSelectedAlly = true)
+                assertTrue(Color.green(marked.getPixel(name.left + 2, name.top)) > 140)
+                assertTrue(Color.green(marked.getPixel(avatar.centerX(), avatar.top)) < 100)
+                assertTrue(Color.green(marked.getPixel(finalAvatar.centerX(), finalAvatar.top)) > 140)
+                val enemyLastName = AdaptiveScreenLayoutEngine.calculateSlotNameRect(1280, 576, false, 4, config)
+                assertTrue(Color.red(marked.getPixel(enemyLastName.left + 2, enemyLastName.top)) > 130)
+            } finally { marked.recycle() }
+        } finally { source.recycle() }
     }
 
     @Test fun observedAndManualBanCoordinatesAreSharedByBothVisorsAndTheReport() {

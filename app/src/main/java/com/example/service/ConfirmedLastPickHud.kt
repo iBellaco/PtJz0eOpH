@@ -120,3 +120,19 @@ internal fun OverlayState.applyConfirmedLastPick(result: DraftScanResult) {
         // Keep this preview replaceable until the selection screen disappears.
     }
 }
+
+/** A different visible portrait invalidates the earlier tenth-pick preview. */
+internal fun OverlayState.clearChangedLastPick(isAlly: Boolean, candidateId: String) {
+    val previous = trackedLastPick?.takeIf { it.first == isAlly && it.second != candidateId } ?: return
+    if (completedDraftLocked) return
+    com.example.service.screen.DraftVisionScanner.invalidateVisualTenthPick(isAlly, previous.second)
+    val team = if (isAlly) allies else enemies
+    val locks = if (isAlly) manualLockedAllySlots else manualLockedEnemySlots
+    androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+        for (index in team.indices) {
+            if (team[index]?.id == previous.second && locks[index] != true) team[index] = null
+        }
+        unassignedAllies.removeAll { isAlly && it.id == previous.second }
+        trackedLastPick = null
+    }
+}

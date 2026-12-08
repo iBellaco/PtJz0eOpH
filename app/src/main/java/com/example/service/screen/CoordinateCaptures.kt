@@ -49,6 +49,7 @@ internal class CoordinateCaptures(
 internal fun encodeCoordinatePair(frame: CalibrationEvidenceFrame, language: String): CoordinateCapturePair? {
     val snapshot = frame.snapshot ?: return null
     val marked = CalibrationEvidenceImage.encode(frame, snapshot.config, slotLabels = snapshot.evidenceLabels(language),
+        tenthPickIsAlly = snapshot.tenthPickIsAlly,
         maxBytes = COORDINATE_IMAGE_MAX_BYTES) ?: return null
     val clean = encodeCleanCoordinates(frame) ?: return null
     return CoordinateCapturePair(snapshot, marked, clean)

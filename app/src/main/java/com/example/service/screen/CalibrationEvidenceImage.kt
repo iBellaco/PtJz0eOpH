@@ -34,6 +34,7 @@ internal object CalibrationEvidenceImage {
         config: VisionCalibrationConfig,
         visorActive: Boolean = true,
         slotLabels: Map<String, String> = emptyMap(),
+        tenthPickIsAlly: Boolean? = null,
         maxBytes: Int = MAX_BYTES
     ): Encoded? {
         val source = frame.bitmap
@@ -47,7 +48,7 @@ internal object CalibrationEvidenceImage {
             working = source.copy(Bitmap.Config.ARGB_8888, true) ?: return null
             if (working!!.width != source.width || working!!.height != source.height) return null
 
-            if (visorActive) drawCalibrationOverlay(working!!, config, slotLabels)
+            if (visorActive) drawCalibrationOverlay(working!!, config, slotLabels, tenthPickIsAlly)
             val bytes = compressBounded(working!!, maxBytes)
             if (bytes.isEmpty() || bytes.size > maxBytes) return null
             val age = (android.os.SystemClock.elapsedRealtime() - frame.capturedAtElapsedMs).coerceAtLeast(0L)
@@ -68,7 +69,8 @@ internal object CalibrationEvidenceImage {
     private fun drawCalibrationOverlay(
         bitmap: Bitmap,
         config: VisionCalibrationConfig,
-        slotLabels: Map<String, String>
+        slotLabels: Map<String, String>,
+        tenthPickIsAlly: Boolean?
     ) {
         val canvas = Canvas(bitmap)
         val width = bitmap.width.toFloat()
@@ -86,14 +88,19 @@ internal object CalibrationEvidenceImage {
         val banPaint = paint(Color.rgb(255, 201, 83))
 
         for (index in 0..4) {
-            canvas.drawOval(
-                AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, true, index, config).toRectF(),
-                allyPaint
-            )
-            canvas.drawOval(
-                AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, false, index, config).toRectF(),
-                enemyPaint
-            )
+            for (ally in listOf(true, false)) {
+                val marker = if (ally) allyPaint else enemyPaint
+                if (index == 4 && tenthPickIsAlly == ally) {
+                    canvas.drawOval(AdaptiveScreenLayoutEngine.calculateSlotCropRect(
+                        bitmap.width, bitmap.height, ally, index, config,
+                        preferSelectedAlly = ally
+                    ).toRectF(), marker)
+                } else {
+                    canvas.drawRect(AdaptiveScreenLayoutEngine.calculateSlotNameRect(
+                        bitmap.width, bitmap.height, ally, index, config
+                    ).toRectF(), marker)
+                }
+            }
         }
 
         for (ally in listOf(true, false)) {
@@ -102,7 +109,7 @@ internal object CalibrationEvidenceImage {
             }
         }
 
-        // Label the crop above its rim so the original portrait and game title remain visible.
+        // Label the actual text band for picks 1–9. Only the final pick uses a portrait marker.
         fun drawSlotLabels(isAlly: Boolean) {
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.color = Color.WHITE
@@ -114,7 +121,10 @@ internal object CalibrationEvidenceImage {
             val background = paint(Color.argb(170, 5, 10, 20), Paint.Style.FILL)
             for (index in 0..4) {
                 val label = slotLabels["${if (isAlly) "ally" else "enemy"}_$index"] ?: continue
-                val crop = AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, isAlly, index, config)
+                val crop = if (index == 4 && tenthPickIsAlly == isAlly)
+                    AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, isAlly, index,
+                        config, preferSelectedAlly = isAlly)
+                else AdaptiveScreenLayoutEngine.calculateSlotNameRect(bitmap.width, bitmap.height, isAlly, index, config)
                 val x = if (isAlly) crop.left.toFloat() else crop.right.toFloat()
                 val available = if (isAlly) width - x else x
                 val count = textPaint.breakText(label, true, available.coerceAtLeast(0f), null)
