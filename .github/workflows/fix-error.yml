@@ -257,7 +257,7 @@ jobs:
           python3 tools/scanner-audit-summary.py app/build/reports/scanner-multidevice
           python3 tools/scanner-sequence-plan.py app/build/reports/scanner-multidevice/audit-summary.json "$RUNNER_TEMP/scanner-sequence-plan.json"
 
-      - name: Conservar la regresión de la captura reducida
+      - name: Conservar la evidencia de captura nativa
         if: always()
         uses: actions/upload-artifact@v5
         with:

@@ -38,8 +38,9 @@ def summarize(directory):
         device = devices.get(name)
         if device:
             width, height = int(device['width']), int(device['height'])
-            scale = min(1.0, 1920 / width, 1080 / height)
-            if profile.get('capture') != [int(width * scale + .5), int(height * scale + .5)]:
+            # Production keeps the MediaProjection pixel space intact so
+            # calibration coordinates map directly to the submitted image.
+            if profile.get('capture') != [width, height]:
                 failures.append('Captura distinta de la superficie de producción: ' + name)
         if (not device or profile.get('display') != [int(device['width']), int(device['height'])]
                 or profile.get('manufacturer') != device['manufacturer'] or profile.get('model') != device['model']
