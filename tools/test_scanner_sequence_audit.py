@@ -20,9 +20,9 @@ class SequenceAuditTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         plan = json.loads((root / 'app/src/test/resources/scanner/targeted-sequence-plan.json').read_text())
         cases = {case['id']: case for case in plan['cases']}
-        for name, dimensions in [('sequence-red-magic-reference-enemy-first', [1920, 869]),
-                                 ('sequence-xiaomi-pad-6-ally-first', [1728, 1080]),
-                                 ('sequence-galaxy-tab-s6-lite-2020-enemy-first', [1800, 1080])]:
+        for name, dimensions in [('sequence-red-magic-reference-enemy-first', [2688, 1216]),
+                                 ('sequence-xiaomi-pad-6-ally-first', [2880, 1800]),
+                                 ('sequence-galaxy-tab-s6-lite-2020-enemy-first', [2000, 1200])]:
             self.assertEqual(dimensions, cases[name]['capture'])
             self.assertEqual(0, cases[name]['shard'])
         workflow = (root / '.github/workflows/fix-error.yml').read_text()
@@ -30,7 +30,7 @@ class SequenceAuditTest(unittest.TestCase):
             self.assertIn("preflight: 'false'\n            targets: '" + name + "'", workflow)
 
     def fixture(self):
-        profiles = [dict(profile=name, model=name, manufacturer='Xiaomi', display=[2400, 1080], capture=[1920, 864],
+        profiles = [dict(profile=name, model=name, manufacturer='Xiaomi', display=[2400, 1080], capture=[2400, 1080],
                          layout='uniform-fit-reference', calibration={'nameBandScale': 1}, specification=None,
                          gameplayEvidence='docs/device-compatibility.md', variant='original')
                     for name in ['red-magic-reference', 'poco-x7-pro', 'redmi', 'xiaomi']]

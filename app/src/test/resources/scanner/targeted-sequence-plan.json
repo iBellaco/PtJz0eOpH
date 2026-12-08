@@ -5,7 +5,7 @@
   "physicalDevicesTested": [],
   "cases": [
     {
-      "capture": [1920, 869],
+      "capture": [2688, 1216],
       "layout": "uniform-fit-reference",
       "prior": "default",
       "calibration": {
@@ -33,7 +33,7 @@
       "shard": 0
     },
     {
-      "capture": [1920, 869],
+      "capture": [2688, 1216],
       "layout": "uniform-fit-reference",
       "prior": "default",
       "calibration": {
@@ -61,7 +61,7 @@
       "shard": 0
     },
     {
-      "capture": [1920, 864],
+      "capture": [2712, 1220],
       "layout": "uniform-fit-reference",
       "prior": "poco",
       "calibration": {
@@ -89,7 +89,7 @@
       "shard": 0
     },
     {
-      "capture": [1728, 1080],
+      "capture": [2880, 1800],
       "layout": "uniform-fit-reference",
       "prior": "default",
       "calibration": {
@@ -117,7 +117,7 @@
       "shard": 0
     },
     {
-      "capture": [1800, 1080],
+      "capture": [2000, 1200],
       "layout": "uniform-fit-reference",
       "prior": "default",
       "calibration": {

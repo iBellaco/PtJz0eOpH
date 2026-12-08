@@ -6,11 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AutomaticEvidencePolicyTest {
-    @Test fun `cualquier baneo confirmado habilita la evidencia tras 51 segundos`() {
-        assertTrue(AutomaticEvidencePolicy.shouldSendBanEvidence(true, 1, alreadySent = false))
-        assertTrue(AutomaticEvidencePolicy.shouldSendBanEvidence(true, 10, alreadySent = false))
-        assertFalse(AutomaticEvidencePolicy.shouldSendBanEvidence(true, 0, alreadySent = false))
-        assertFalse(AutomaticEvidencePolicy.shouldSendBanEvidence(true, 1, alreadySent = true))
+    @Test fun `solo un draft completo habilita la evidencia`() {
+        assertTrue(AutomaticEvidencePolicy.shouldSendDraftEvidence(completeDraft = true, alreadySent = false))
+        assertFalse(AutomaticEvidencePolicy.shouldSendDraftEvidence(completeDraft = false, alreadySent = false))
+        assertFalse(AutomaticEvidencePolicy.shouldSendDraftEvidence(completeDraft = true, alreadySent = true))
     }
 
     @Test fun `diagnostico automatico requiere dos minutos de Auto Scan y Premium`() {
@@ -20,8 +19,7 @@ class AutomaticEvidencePolicyTest {
         assertFalse(AutomaticEvidencePolicy.shouldSendDiagnostic(true, autoScanEnabled = true, alreadySent = true))
     }
 
-    @Test fun `los temporizadores conservan los valores solicitados`() {
-        assertTrue(AutomaticEvidencePolicy.BAN_EVIDENCE_DELAY_MS == 51_000L)
+    @Test fun `el diagnóstico conserva el retraso de dos minutos`() {
         assertTrue(AutomaticEvidencePolicy.DIAGNOSTIC_DELAY_MS == 120_000L)
     }
 }

@@ -36,19 +36,20 @@ class FloatingWindowLifecycleTest {
         try {
             resize.invoke(manager, 0, 0)
             resize.invoke(manager, 2688, 1216)
-            org.mockito.Mockito.verifyNoInteractions(display)
+            val qhd = field("imageReader").get(manager) as android.media.ImageReader
+            assertEquals(2688 to 1216, qhd.width to qhd.height)
+            org.mockito.Mockito.verify(first).close()
+            org.mockito.Mockito.verify(display).resize(2688, 1216, field("screenDensity").getInt(manager))
             resize.invoke(manager, 2880, 1800)
             val tablet = field("imageReader").get(manager) as android.media.ImageReader
-            assertEquals(1728 to 1080, tablet.width to tablet.height)
-            org.mockito.Mockito.verify(first).close()
-            org.mockito.Mockito.verify(display).resize(1728, 1080, field("screenDensity").getInt(manager))
-            org.mockito.Mockito.verifyNoMoreInteractions(display)
+            assertEquals(2880 to 1800, tablet.width to tablet.height)
+            org.mockito.Mockito.verify(display).resize(2880, 1800, field("screenDensity").getInt(manager))
             resize.invoke(manager, 2880, 1800)
             assertSame(tablet, field("imageReader").get(manager))
             field("surfaceAttached").setBoolean(manager, true)
             resize.invoke(manager, 2000, 1200)
             val active = field("imageReader").get(manager) as android.media.ImageReader
-            assertEquals(1800 to 1080, active.width to active.height)
+            assertEquals(2000 to 1200, active.width to active.height)
             org.mockito.Mockito.verify(display).setSurface(active.surface)
         } finally { manager.release() }
     }
