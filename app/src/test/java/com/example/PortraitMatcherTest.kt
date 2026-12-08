@@ -63,6 +63,20 @@ class PortraitMatcherTest {
         } finally { crop.recycle() }
     }
 
+    @Test fun changedPreselectionInvalidatesEarlierTenthPickUntilNewPortraitStabilizes() = runBlocking {
+        val first = fixture("volibear-slot")
+        val changed = viFixture()
+        try {
+            repeat(2) { LiteRTVisionClassifier.executeTenthPickInference(first, false, emptySet(), 9, context = context) }
+            assertEquals("volibear", LiteRTVisionClassifier.finishLastVisibleSelection()?.pickedChampion?.id)
+            assertNull(LiteRTVisionClassifier.executeTenthPickInference(changed, false, emptySet(), 9, context = context))
+            assertNull(LiteRTVisionClassifier.finishLastVisibleSelection())
+            assertEquals("vi", LiteRTVisionClassifier.executeTenthPickInference(changed, false, emptySet(), 9,
+                context = context)?.first?.id)
+            assertEquals("vi", LiteRTVisionClassifier.finishLastVisibleSelection()?.pickedChampion?.id)
+        } finally { first.recycle(); changed.recycle() }
+    }
+
     private fun viFixture(name: String = "vi-tenth-slot"): Bitmap {
         val json = javaClass.classLoader!!.getResourceAsStream("portraits/$name.json")!!
             .bufferedReader().use { it.readText() }

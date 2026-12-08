@@ -72,6 +72,13 @@ class TenthPickRegressionTest {
         assertEquals(false, DraftVisionScanner.recoverFirstPick(5, 5))
     }
 
+    @Test fun calibrationMarksTenthOnTheOppositeSideOfTheFirstPick() {
+        DraftVisionScanner.isFirstPickState.value = false
+        assertEquals(true, DraftVisionScanner.calibrationReportSnapshot().tenthPickIsAlly)
+        DraftVisionScanner.isFirstPickState.value = true
+        assertEquals(false, DraftVisionScanner.calibrationReportSnapshot().tenthPickIsAlly)
+    }
+
     @Test
     fun excludesOnlyTheTargetSlotOnEitherSide() {
         for (isAlly in listOf(true, false)) {

@@ -613,6 +613,7 @@ object LiteRTVisionClassifier {
         }
         if (!allowVisualConfirmation) {
             resetStabilityTracker()
+            lastVisibleSelection = null
             _reportFlow.value = LiteRTInferenceReport(status = EngineStatus.WAITING_FOR_TENTH_PICK,
                 slotDescription = slotDesc, evaluatedPicksCount = confirmedPicksCount,
                 decisionReason = "Línea aliada visible; esperando selección.")
@@ -629,15 +630,26 @@ object LiteRTVisionClassifier {
         val now = android.os.SystemClock.elapsedRealtime()
         if (cropBitmap == null || cropBitmap.isRecycled || cropBitmap.width < 16 ||
             cropBitmap.height < 16 || !hasSlotRing(cropBitmap, isAlly)) {
-            if (previous.isConfirmed && previous.pickedChampion != null) {
-                return@withContext previous.pickedChampion to previous.confidencePercent
-            }
-            // A recent stable portrait can survive the slot disappearing at loading.
-            if (frameStability.isRecent(now) && frameStability.count >= REQUIRED_STABLE_FRAMES &&
-                confirmedPicksCount >= 9 && previous.pickedChampion != null) {
-                _reportFlow.value = previous.copy(status = EngineStatus.COMPLETED, isConfirmed = true,
+            // Departure can use only the most recent stable visible identity.
+            // A former preselection was invalidated when the portrait changed.
+            val stable = lastVisibleSelection
+            if (stable != null && frameStability.isRecent(now) &&
+                confirmedPicksCount >= 9 && stable.pickedChampion != null) {
+                _reportFlow.value = stable.copy(status = EngineStatus.COMPLETED, isConfirmed = true,
                     evaluatedPicksCount = confirmedPicksCount,
                     decisionReason = "Retrato estable conservado al desaparecer el slot.")
+                return@withContext stable.pickedChampion to stable.confidencePercent
+            }
+            // The ninth text may be recognized just after the final portrait
+            // disappears. Preserve a candidate that was already stable while
+            // eight names were known, provided it was not replaced meanwhile.
+            if (stable == null && frameStability.isRecent(now) &&
+                frameStability.count >= REQUIRED_STABLE_FRAMES && confirmedPicksCount >= 9 &&
+                previous.pickedChampion != null && previous.stableFramesCount >= REQUIRED_STABLE_FRAMES) {
+                _reportFlow.value = previous.copy(status = EngineStatus.COMPLETED, isConfirmed = true,
+                    evaluatedPicksCount = confirmedPicksCount,
+                    decisionReason = "Retrato estable antes de confirmar el noveno nombre.")
+                lastVisibleSelection = _reportFlow.value
                 return@withContext previous.pickedChampion to previous.confidencePercent
             }
             if (!frameStability.isRecent(now)) resetStabilityTracker()
@@ -645,6 +657,7 @@ object LiteRTVisionClassifier {
         }
         if (isSlotWaitingIcon(cropBitmap, isAlly)) {
             resetStabilityTracker()
+            lastVisibleSelection = null
             _reportFlow.value = LiteRTInferenceReport(status = EngineStatus.WAITING_FOR_TENTH_PICK,
                 slotDescription = slotDesc, evaluatedPicksCount = confirmedPicksCount,
                 decisionReason = "Icono de espera; todavía no hay retrato.")
@@ -654,6 +667,12 @@ object LiteRTVisionClassifier {
         val best = ranked.firstOrNull() ?: return@withContext null
         val second = ranked.getOrNull(1)?.second ?: 0f
         val accepted = PortraitMatcher.accepts(best.second, second, threshold)
+        if (accepted && lastVisibleSelection?.pickedChampion?.id != null &&
+            lastVisibleSelection?.pickedChampion?.id != best.first.id) {
+            // The earlier confirmed portrait was a preselection. Until the new
+            // champion is stable, departure must remain unconfirmed.
+            lastVisibleSelection = null
+        }
         if (accepted && confirmedPicksCount >= 7) {
             frameStability.record(best.first.id,now,android.os.SystemClock.elapsedRealtime())
         } else resetStabilityTracker()

@@ -34,6 +34,7 @@ internal object CalibrationEvidenceImage {
         config: VisionCalibrationConfig,
         visorActive: Boolean = true,
         slotLabels: Map<String, String> = emptyMap(),
+        tenthPickIsAlly: Boolean? = null,
         maxBytes: Int = MAX_BYTES
     ): Encoded? {
         val source = frame.bitmap
@@ -47,7 +48,7 @@ internal object CalibrationEvidenceImage {
             working = source.copy(Bitmap.Config.ARGB_8888, true) ?: return null
             if (working!!.width != source.width || working!!.height != source.height) return null
 
-            if (visorActive) drawCalibrationOverlay(working!!, config, slotLabels)
+            if (visorActive) drawCalibrationOverlay(working!!, config, slotLabels, tenthPickIsAlly)
             val bytes = compressBounded(working!!, maxBytes)
             if (bytes.isEmpty() || bytes.size > maxBytes) return null
             val age = (android.os.SystemClock.elapsedRealtime() - frame.capturedAtElapsedMs).coerceAtLeast(0L)
@@ -68,7 +69,8 @@ internal object CalibrationEvidenceImage {
     private fun drawCalibrationOverlay(
         bitmap: Bitmap,
         config: VisionCalibrationConfig,
-        slotLabels: Map<String, String>
+        slotLabels: Map<String, String>,
+        tenthPickIsAlly: Boolean?
     ) {
         val canvas = Canvas(bitmap)
         val width = bitmap.width.toFloat()
@@ -86,14 +88,19 @@ internal object CalibrationEvidenceImage {
         val banPaint = paint(Color.rgb(255, 201, 83))
 
         for (index in 0..4) {
-            canvas.drawOval(
-                AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, true, index, config).toRectF(),
-                allyPaint
-            )
-            canvas.drawOval(
-                AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, false, index, config).toRectF(),
-                enemyPaint
-            )
+            for (ally in listOf(true, false)) {
+                val marker = if (ally) allyPaint else enemyPaint
+                if (index == 4 && tenthPickIsAlly == ally) {
+                    canvas.drawOval(AdaptiveScreenLayoutEngine.calculateSlotCropRect(
+                        bitmap.width, bitmap.height, ally, index, config,
+                        preferSelectedAlly = ally
+                    ).toRectF(), marker)
+                } else {
+                    canvas.drawRect(AdaptiveScreenLayoutEngine.calculateSlotNameRect(
+                        bitmap.width, bitmap.height, ally, index, config
+                    ).toRectF(), marker)
+                }
+            }
         }
 
         for (ally in listOf(true, false)) {
@@ -102,7 +109,7 @@ internal object CalibrationEvidenceImage {
             }
         }
 
-        // Label the crop above its rim so the original portrait and game title remain visible.
+        // Label the actual text band for picks 1–9. Only the final pick uses a portrait marker.
         fun drawSlotLabels(isAlly: Boolean) {
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.color = Color.WHITE
@@ -114,7 +121,10 @@ internal object CalibrationEvidenceImage {
             val background = paint(Color.argb(170, 5, 10, 20), Paint.Style.FILL)
             for (index in 0..4) {
                 val label = slotLabels["${if (isAlly) "ally" else "enemy"}_$index"] ?: continue
-                val crop = AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, isAlly, index, config)
+                val crop = if (index == 4 && tenthPickIsAlly == isAlly)
+                    AdaptiveScreenLayoutEngine.calculateSlotCropRect(bitmap.width, bitmap.height, isAlly, index,
+                        config, preferSelectedAlly = isAlly)
+                else AdaptiveScreenLayoutEngine.calculateSlotNameRect(bitmap.width, bitmap.height, isAlly, index, config)
                 val x = if (isAlly) crop.left.toFloat() else crop.right.toFloat()
                 val available = if (isAlly) width - x else x
                 val count = textPaint.breakText(label, true, available.coerceAtLeast(0f), null)
@@ -129,52 +139,44 @@ internal object CalibrationEvidenceImage {
         drawSlotLabels(true)
         drawSlotLabels(false)
 
-        // Ban portraits live in a narrow top row, so a full name below every
-        // circle would overlap its neighbor. Keep the slot order explicit in
-        // two compact legends: BA1..BA5 and BR1..BR5 map to the gold circles.
+        // Put each detected ban name directly below its own portrait. Do not
+        // draw a legend or a background box: the reviewer must be able to
+        // associate the name with the exact avatar that was detected.
         fun drawBanLabels(isAlly: Boolean) {
-            val prefix = if (isAlly) "BA" else "BR"
-            val entries = (0..4).mapNotNull { index ->
-                slotLabels["ban_${if (isAlly) "ally" else "enemy"}_$index"]
-                    ?.takeIf(String::isNotBlank)
-                    ?.let { "$prefix${index + 1}: $it" }
-            }
-            if (entries.isEmpty()) return
-
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
-                textSize = max(8f, min(16f, height * .014f))
+                textSize = max(7f, min(14f, height * .018f))
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
                 setShadowLayer(2f, 0f, 0f, Color.BLACK)
             }
-            val maxWidth = width * .47f
-            val lines = mutableListOf<String>()
-            var current = ""
-            entries.joinToString(" · ").split(" ").forEach { word ->
-                val candidate = if (current.isBlank()) word else "$current $word"
-                if (current.isNotBlank() && textPaint.measureText(candidate) > maxWidth) {
-                    lines += current
-                    current = word
-                } else {
-                    current = candidate
+            val regions = config.banRegions(isAlly)
+            for (index in 0..4) {
+                val label = slotLabels["ban_${if (isAlly) "ally" else "enemy"}_$index"]
+                    ?.trim()
+                    ?.takeIf(String::isNotBlank)
+                    ?: continue
+                val region = regions.getOrNull(index) ?: continue
+                val centerX = width * region.x
+                val centerY = height * region.y
+                val previousX = regions.getOrNull(index - 1)?.let { width * it.x }
+                val nextX = regions.getOrNull(index + 1)?.let { width * it.x }
+                val gap = min(
+                    previousX?.let { kotlin.math.abs(centerX - it) } ?: Float.MAX_VALUE,
+                    nextX?.let { kotlin.math.abs(it - centerX) } ?: Float.MAX_VALUE
+                )
+                val maxLabelWidth = (gap * .90f).coerceAtLeast(textPaint.textSize * 2f)
+                textPaint.textSize = max(7f, min(14f, height * .018f))
+                val measured = textPaint.measureText(label)
+                if (measured > maxLabelWidth && measured > 0f) {
+                    textPaint.textSize = max(7f, textPaint.textSize * maxLabelWidth / measured)
                 }
-            }
-            if (current.isNotBlank()) lines += current
-            if (lines.isEmpty()) return
-
-            val lineHeight = textPaint.textSize * 1.25f
-            val boxLeft = if (isAlly) stroke * 2f else width * .51f
-            val boxRight = if (isAlly) width * .49f else width - stroke * 2f
-            val boxTop = (height * .105f).coerceAtMost(height - lineHeight * lines.size - stroke * 2f)
-            val boxBottom = boxTop + lineHeight * lines.size + stroke * 2f
-            val background = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(185, 5, 10, 20)
-                style = Paint.Style.FILL
-            }
-            canvas.drawRoundRect(boxLeft, boxTop, boxRight, boxBottom, stroke * 2f, stroke * 2f, background)
-            lines.forEachIndexed { lineIndex, line ->
-                canvas.drawText(line, boxLeft + stroke * 2f,
-                    boxTop + stroke + textPaint.textSize + lineIndex * lineHeight, textPaint)
+                val fitted = if (textPaint.measureText(label) <= maxLabelWidth) label else {
+                    val count = textPaint.breakText(label, true, maxLabelWidth, null)
+                    if (count <= 1) label.take(1) else label.take(count - 1) + "…"
+                }
+                val baseline = centerY + height * region.radius + stroke + textPaint.textSize
+                canvas.drawText(fitted, centerX, baseline, textPaint)
             }
         }
         drawBanLabels(true)
