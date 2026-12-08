@@ -18,4 +18,8 @@ class SupportIdentityTest {
     @Test fun `legacy name and email label displays only the name`() {
         assertEquals("Diego", SupportIdentity.displayName("Diego <diego@example.com>", "SUPPORT"))
     }
+    @Test fun `email candidate does not hide a later real username`() {
+        assertEquals("barbachavezdiego", SupportIdentity.firstValid("barbachavezdiego@gmail.com", "barbachavezdiego"))
+    }
+
 }
