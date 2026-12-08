@@ -1,6 +1,8 @@
 package com.example
 
 import com.example.data.SupportIdentity
+import com.example.data.SupportConversationPolicy
+import com.example.data.SupportMessageEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -20,6 +22,32 @@ class SupportIdentityTest {
     }
     @Test fun `email candidate does not hide a later real username`() {
         assertEquals("barbachavezdiego", SupportIdentity.firstValid("barbachavezdiego@gmail.com", "barbachavezdiego"))
+    }
+
+    @Test fun `staff reply chooses registered username instead of generic label or email`() {
+        assertEquals(
+            "SolrakDiaz",
+            SupportIdentity.chooseStaffDisplayName(
+                profileNames = listOf("solrakdiaz@example.com", "Equipo Coach"),
+                requestedName = "Soporte Coach",
+                authDisplayName = "SolrakDiaz",
+                role = "ADMIN"
+            )
+        )
+    }
+
+    @Test fun `support wire message exposes username and never staff email`() {
+        val encoded = SupportConversationPolicy.encode(
+            SupportMessageEntry(
+                senderName = "SolrakDiaz",
+                senderRole = "SUPPORT",
+                senderEmail = "private@example.com",
+                text = "Respuesta de prueba"
+            ),
+            senderUid = "staff-uid"
+        )
+        assertEquals("SolrakDiaz", encoded["senderName"])
+        assertEquals("", encoded["senderEmail"])
     }
 
 }
