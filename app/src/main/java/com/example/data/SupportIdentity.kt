@@ -20,7 +20,7 @@ object SupportIdentity {
      */
     private fun normalizedCandidate(value: String?): String? {
         val clean = value?.trim()?.takeIf(String::isNotBlank) ?: return null
-        val labelled = Regex("""^(.+?)\\s*<[^<>]*@[^<>]*>\\s*$""")
+        val labelled = Regex("""^(.+?)\s*<[^<>]*@[^<>]*>\s*$""")
             .matchEntire(clean)
             ?.groupValues
             ?.getOrNull(1)
