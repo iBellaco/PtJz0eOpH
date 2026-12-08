@@ -208,9 +208,9 @@ class ScreenCaptureManager(private val context: Context) {
                 // Start with the landscape display until Android reports the bounds of the shared content.
                 val rawW = maxOf(screenWidth, screenHeight)
                 val rawH = minOf(screenWidth, screenHeight)
-                // En pantallas QHD+ (como Samsung Galaxy S24/S25/S26 Ultra 3120x1440), limitar la resolución de captura
-                // a un máximo de 1920x1080 para evitar consumo excesivo de memoria en la cola nativa de ImageReader
-                // y prevenir cierres forzados por falta de memoria (OOM) o saturación de Game Booster.
+                // Keep the native dimensions. Calibration evidence and all
+                // normalized coordinates must use the same pixel space as the
+                // screen selected in Android's MediaProjection dialog.
                 val (captureWidth, captureHeight) = CaptureFrameDecoder.captureSize(rawW, rawH)
 
                 // ImageReader configurado con 2 buffers bajo demanda para reducir huella de memoria en segundo plano

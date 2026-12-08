@@ -2,7 +2,6 @@ package com.example.service.screen
 
 import android.graphics.Bitmap
 import java.nio.ByteBuffer
-import kotlin.math.roundToInt
 
 /** Handles RGBA planes whose last row omits the vendor's alignment padding. */
 internal object CaptureFrameDecoder {
@@ -19,9 +18,12 @@ internal object CaptureFrameDecoder {
     }
     fun captureSize(width: Int, height: Int): Pair<Int, Int> {
         require(width > 0 && height > 0)
-        val scale = minOf(1.0, 1920.0 / width, 1080.0 / height)
-        return (width * scale).roundToInt().coerceAtLeast(1) to
-            (height * scale).roundToInt().coerceAtLeast(1)
+        // Evidence coordinates must be measured in the same pixel space as the
+        // original MediaProjection frame. Downscaling here made a 2400x1080
+        // device arrive as 1920x864, so support could not calibrate the real
+        // device coordinates. Memory pressure is handled by bounded frame
+        // lifetime and JPEG payload limits, never by changing the geometry.
+        return width to height
     }
 
     fun decode(source: ByteBuffer, width: Int, height: Int, pixelStride: Int, rowStride: Int,

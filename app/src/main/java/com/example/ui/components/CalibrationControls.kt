@@ -99,7 +99,7 @@ internal suspend fun submitCalibrationEvidence(
 ): Result<Unit> {
     // Authentication feedback must take precedence over capture completeness.
     // A signed-out user should be told to verify the session even when the
-    // scanner has not produced the three required frames yet.
+    // scanner has not produced the two required images yet.
     val account = runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser }.getOrNull()
     if (account == null || !account.isEmailVerified) {
         return Result.failure(CalibrationSubmissionException(CalibrationSendError.VERIFIED_EMAIL_REQUIRED))
@@ -132,17 +132,16 @@ private suspend fun submitCoordinateReport(
             com.example.data.EvidenceSubmissionQuota.Channel.COORDINATES
         ) ?: return Result.failure(CalibrationSubmissionException(CalibrationSendError.DAILY_LIMIT))
 
-        val metrics = context.resources.displayMetrics
         val displayName = CalibrationUserName.resolve(account)
         val language = AppLanguage.current.value
-        val snapshot = evidence.initial.snapshot
+        val snapshot = evidence.pair.snapshot
         val coordinates = snapshot.config.toFormattedCoordinatesString(snapshot.allyRolesBySlot)
         val detectionEvidence = listOf(snapshot.detectionEvidenceReport(language), evidence.description(language))
             .joinToString("\n")
         val payload = CalibrationReport.build(
             "${Build.MANUFACTURER} ${Build.MODEL}",
             "",
-            "${metrics.widthPixels}x${metrics.heightPixels}",
+            "${evidence.pair.marked.width}x${evidence.pair.marked.height}",
             "",
             coordinates,
             userName = displayName,

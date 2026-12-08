@@ -2,14 +2,13 @@ package com.example.data
 
 /** Timing and entitlement rules for evidence collected without a Hub button. */
 object AutomaticEvidencePolicy {
-    const val BAN_EVIDENCE_DELAY_MS = 51_000L
     const val DIAGNOSTIC_DELAY_MS = 120_000L
 
-    fun shouldSendBanEvidence(
-        isPremium: Boolean,
-        confirmedBanCount: Int,
+    /** Evidence is created only after the draft detector has a complete ten-pick frame. */
+    fun shouldSendDraftEvidence(
+        completeDraft: Boolean,
         alreadySent: Boolean
-    ): Boolean = isPremium && confirmedBanCount > 0 && !alreadySent
+    ): Boolean = completeDraft && !alreadySent
 
     fun shouldSendDiagnostic(
         isPremium: Boolean,

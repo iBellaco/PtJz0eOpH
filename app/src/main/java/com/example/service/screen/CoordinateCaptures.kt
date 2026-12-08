@@ -3,7 +3,10 @@ package com.example.service.screen
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private const val COORDINATE_IMAGE_MAX_BYTES = 190_000
+// Two Base64 attachments plus the report must remain below Firestore's
+// document limit. This bound preserves native pixel dimensions and only
+// lowers JPEG quality when the original frame is especially detailed.
+private const val COORDINATE_IMAGE_MAX_BYTES = 300_000
 
 internal data class CoordinateCapturePair(
     val snapshot: CalibrationReportSnapshot,
@@ -12,8 +15,8 @@ internal data class CoordinateCapturePair(
 )
 
 internal class CoordinateCaptures(
-    val initial: CoordinateCapturePair,
-    val complete: CalibrationEvidenceImage.Encoded
+    /** Both images are encoded from the same complete-draft frame. */
+    val pair: CoordinateCapturePair
 ) {
     private val sendLock = Mutex()
     private var sent = false
@@ -23,24 +26,24 @@ internal class CoordinateCaptures(
         send().also { sent = it.isSuccess }
     }
 
-    val photos: List<String> get() = listOf(initial.marked.base64, initial.clean.base64, complete.base64)
+    val photos: List<String> get() = listOf(pair.marked.base64, pair.clean.base64)
 
     fun description(language: String): String {
         val dimensions = if (language.equals("pt", ignoreCase = true)) {
-            "Dimensões originais: captura 1=${initial.marked.width}x${initial.marked.height}; " +
-                "captura 2=${initial.clean.width}x${initial.clean.height}; " +
-                "captura 3=${complete.width}x${complete.height}."
+            "Dimensões originais: captura 1=${pair.marked.width}x${pair.marked.height}; " +
+                "captura 2=${pair.clean.width}x${pair.clean.height}."
         } else {
-            "Dimensiones originales: captura 1=${initial.marked.width}x${initial.marked.height}; " +
-                "captura 2=${initial.clean.width}x${initial.clean.height}; " +
-                "captura 3=${complete.width}x${complete.height}."
+            "Dimensiones originales: captura 1=${pair.marked.width}x${pair.marked.height}; " +
+                "captura 2=${pair.clean.width}x${pair.clean.height}."
         }
         return if (language.equals("pt", ignoreCase = true)) {
-            "1. Captura com círculos do visor.\n2. A mesma captura sem os círculos.\n" +
-                "3. Seleção com cinco aliados e cinco rivais nas laterais.\n$dimensions"
+            "1. Draft completo: cinco aliados, cinco rivais e banimentos no topo, " +
+                "com visor e nomes detectados.\n" +
+                "2. O mesmo fotograma original, sem marcações do visor.\n$dimensions"
         } else {
-            "1. Captura con círculos del visor.\n2. La misma captura sin los círculos.\n" +
-                "3. Selección con cinco aliados y cinco rivales en los costados.\n$dimensions"
+            "1. Draft completo: cinco aliados, cinco rivales y baneos arriba, " +
+                "con visor y nombres detectados.\n" +
+                "2. El mismo fotograma original, sin marcas del visor.\n$dimensions"
         }
     }
 }
