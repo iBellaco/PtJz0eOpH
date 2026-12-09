@@ -9,4 +9,13 @@ object EssenceEconomyRepository {
         Unit
     }
 
+    suspend fun resolvePremiumSubscription(subscriptionId: String, approved: Boolean): Result<Unit> = runCatching {
+        EconomyServiceClient.call(
+            "PREMIUM_RESOLVE",
+            mapOf("subscriptionId" to subscriptionId, "approved" to approved),
+            java.util.UUID.randomUUID().toString()
+        )
+        Unit
+    }
+
 }

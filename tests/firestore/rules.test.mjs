@@ -197,6 +197,16 @@ try {
     await assertFails(getDoc(doc(moderator,'support_reports/subscription-private')));
     await assertFails(getDoc(doc(economy,'support_reports/subscription-private')));
   });
+  await test('Premium reservation is readable by its owner or administrator but never writable by clients', async()=>{
+    await env.withSecurityRulesDisabled(async context=>setDoc(doc(context.firestore(),'pending_premium_subscriptions/premium-rule-test'),{
+      userId:'economy', status:'PENDING', currency:'BLUE', cost:100, days:30
+    }));
+    await assertSucceeds(getDoc(doc(economy,'pending_premium_subscriptions/premium-rule-test')));
+    await assertSucceeds(getDoc(doc(admin,'pending_premium_subscriptions/premium-rule-test')));
+    await assertFails(getDoc(doc(other,'pending_premium_subscriptions/premium-rule-test')));
+    await assertFails(setDoc(doc(economy,'pending_premium_subscriptions/forged'),{userId:'economy',status:'PENDING'}));
+    await assertFails(updateDoc(doc(economy,'pending_premium_subscriptions/premium-rule-test'),{status:'APPROVED'}));
+  });
   await test('pending advertisements cannot bypass the server debit',async()=>{
     for(const store of [economy,admin]) await assertFails(setDoc(doc(store,'pending_sponsor_ads/free-ad'),{sponsorEmail:'economy@test.invalid',isApproved:false}));
   });

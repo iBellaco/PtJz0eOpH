@@ -52,6 +52,11 @@ test('premium purchase accepts only supported notification languages', () => {
   assert.equal(validateInput({action:'PURCHASE', id:'purchase_lang_pt', plan:'MONTHLY', currency:'BLUE', language:'pt'}).language, 'pt');
   assert.throws(() => validateInput({action:'PURCHASE', id:'purchase_lang_bad', plan:'MONTHLY', currency:'BLUE', language:'en'}));
 });
+test('premium resolution accepts only an administrator decision payload', () => {
+  assert.equal(validateInput({action:'PREMIUM_RESOLVE', id:'premium_resolution_1', subscriptionId:'premium_request_1', approved:true}).approved, true);
+  assert.throws(() => validateInput({action:'PREMIUM_RESOLVE', id:'premium_resolution_2', subscriptionId:'bad/path', approved:true}));
+  assert.throws(() => validateInput({action:'PREMIUM_RESOLVE', id:'premium_resolution_3', subscriptionId:'premium_request_3', approved:'yes'}));
+});
 test('sponsor pricing uses server publication count and verified fields', () => {
   const notice = {title: 'Anuncio', content: 'Contenido', videoUrl: '', expandedImageUrl: '', externalUrl: '', durationValue: 1, durationUnit: 'day'};
   assert.deepEqual(sponsorPrice(notice, 1), {budget: 2.5, cost: 25});

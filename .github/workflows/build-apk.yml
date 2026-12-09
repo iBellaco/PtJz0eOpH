@@ -69,8 +69,7 @@ jobs:
       source_sha: ${{ steps.validated.outputs.source_sha }}
     steps:
     - uses: actions/checkout@v5
-    - name: Validate production version is newer than the last release
-      if: github.ref == 'refs/heads/main'
+    - name: Validate versionCode before any validation or artifact lookup
       run: |
         git fetch --tags --force origin
         python3 -m unittest discover -s .github/scripts -p test_validate_version_bump.py

@@ -57,7 +57,9 @@ def main() -> int:
     if not valid:
         print(
             f"ERROR: versionCode {current} no es mayor que el último release "
-            f"({latest}). Incrementa versionCode y versionName antes de publicar.",
+            f"({latest}). Antes de ejecutar cualquier flujo, incrementa versionCode "
+            "y actualiza versionName en app/build.gradle.kts; después vuelve a validar "
+            "desde fix-error.",
             file=sys.stderr,
         )
         return 1

@@ -9,6 +9,7 @@ data class FeedbackReport(
     val userId: String = "",
     val userName: String = "",
     val userEmail: String = "",
+    val subscriptionId: String = "",
     val primaryRole: String = "",
     val secondaryRole: String = "",
     val photosBase64: List<String> = emptyList(),
