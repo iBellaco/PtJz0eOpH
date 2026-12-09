@@ -2,10 +2,11 @@ import {initializeApp, applicationDefault} from 'firebase-admin/app';
 import {getFirestore, FieldValue} from 'firebase-admin/firestore';
 import {pathToFileURL} from 'node:url';
 import {integer, DAY} from './policy.mjs';
+import {resolvePremiumSubscription} from './service.mjs';
 
 /** Run by the existing hourly trusted worker; never infer a refund from a legacy client budget. */
 export async function maintainEconomy(db, now = Date.now()) {
-  integer(now); const stats = {refundedSponsors: 0, expiredRequests: 0, expiredResults: 0}; let last;
+  integer(now); const stats = {refundedSponsors: 0, refundedPremiumRequests: 0, expiredRequests: 0, expiredResults: 0}; let last;
   do {
     const query = db.collection('pending_sponsor_ads').where('isApproved', '==', false);
     const page = await (last ? query.startAfter(last) : query).limit(100).get();
@@ -31,6 +32,15 @@ export async function maintainEconomy(db, now = Date.now()) {
     }
     last = page.size === 100 ? page.docs.at(-1) : null;
   } while (last);
+  const premiumPending = await db.collection('pending_premium_subscriptions').where('status', '==', 'PENDING').limit(100).get();
+  for (const request of premiumPending.docs) {
+    const created = request.get('createdAtMillis');
+    if (!Number.isSafeInteger(created) || created + 7 * DAY > now) continue;
+    const result = await resolvePremiumSubscription(db, request.id, false, now, `premium_expiry_${request.id}`, {
+      allowMissing: true, reason: 'La solicitud caducó después de siete días sin decisión.'
+    });
+    if (result?.status === 'REJECTED') stats.refundedPremiumRequests++;
+  }
   const expired = await db.collection('cash_redemptions').where('historyDeleteAtMillis', '<=', now).limit(400).get();
   const removable = expired.docs.filter(doc => ['PAID', 'REJECTED'].includes(doc.get('status')));
   if (removable.length) { const batch = db.batch(); removable.forEach(doc => batch.delete(doc.ref)); await batch.commit(); }

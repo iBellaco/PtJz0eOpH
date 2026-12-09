@@ -10,12 +10,12 @@ object EconomyRequestPolicy {
      */
     private val queueableActions = setOf(
         "PURCHASE", "SUBSCRIBE", "UNSUBSCRIBE", "SPONSOR",
-        "RESOLVE", "SPONSOR_RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE"
+        "RESOLVE", "SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE"
     )
 
     /** Privileged retries reuse the same server id and are therefore idempotent. */
     private val privilegedDirectRetryActions = setOf(
-        "RESOLVE", "SPONSOR_RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE"
+        "RESOLVE", "SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE"
     )
 
     fun canQueue(action: String, administrator: Boolean): Boolean = action in queueableActions

@@ -19,7 +19,7 @@ import kotlin.coroutines.resumeWithException
 
 /** Only a private command is submitted here. The trusted worker owns every balance and receipt. */
 class EconomyPendingException : IllegalStateException(appTr(
-    "Tienes una solicitud pendiente. Se procesará automáticamente."))
+    "Tienes una solicitud pendiente. Las esencias ya están reservadas; espera la decisión del administrador y no la repitas."))
 class EconomyReviewException : IllegalStateException(appTr(
     "Tu solicitud requiere revisión. Contacta con Soporte; no la repitas."))
 class EconomyUnconfirmedException : IllegalStateException(com.google.firebase.FirebaseApp.getInstance()
@@ -28,7 +28,7 @@ class EconomyUnconfirmedException : IllegalStateException(com.google.firebase.Fi
 object EconomyServiceClient {
     /** Keep administrative resolutions independent from the legacy user queue slot. */
     private fun usesIndependentRequestDocument(action: String): Boolean = action in setOf(
-        "PURCHASE", "SPONSOR", "SPONSOR_RESOLVE", "RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE",
+        "PURCHASE", "SPONSOR", "SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE",
         "PURCHASE_ESSENCE"
     )
 
@@ -54,7 +54,7 @@ object EconomyServiceClient {
         // already open. Refresh once for privileged operations so moderation
         // and administrator sponsorship do not fall through to a slow queue
         // merely because the cached ID token is stale.
-        if (action in setOf("SPONSOR_RESOLVE", "ADJUST", "RESOLVE", "ROLE", "PREMIUM_GRANT", "PREMIUM_REMOVE", "SPONSOR") &&
+        if (action in setOf("SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST", "RESOLVE", "ROLE", "PREMIUM_GRANT", "PREMIUM_REMOVE", "SPONSOR") &&
             token.claims["admin"] != true) {
             token = withTimeoutOrNull(10_000L) { user.getIdToken(true).await() } ?: token
         }
@@ -66,7 +66,7 @@ object EconomyServiceClient {
         // row first added several seconds to every approval/rejection and could
         // surface a false "pendiente" state while the server was available.
         // The server still verifies the signed admin claim and the target data.
-        val isImmediateAdminAction = admin && action in setOf("SPONSOR_RESOLVE", "ADJUST")
+        val isImmediateAdminAction = admin && action in setOf("SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST")
         val retryQueuedDirect = EconomyRequestPolicy.canRetryQueuedDirect(action, admin)
         val commandKey = EconomyRequestPolicy.operationKey(user.uid, action,
             if (action == "SPONSOR") fields + ("publicationId" to id) else fields)
