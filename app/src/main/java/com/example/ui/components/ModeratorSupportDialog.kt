@@ -54,7 +54,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.FeedbackRepository
+import com.example.data.EssenceEconomyRepository
 import com.example.data.SupportConversationPolicy
+import com.example.data.SupportTicketAccess
 import com.example.data.SupportTicketPresentation
 import com.example.model.RolePanel
 import com.example.model.RolePanelAccess
@@ -223,7 +225,19 @@ fun ModeratorSupportDialog(onDismiss: () -> Unit) {
                                     ).show()
                                 } else {
                                     scope.launch {
-                                        val result = FeedbackRepository.setFeedbackStatusAndSync(context, report, newStatus)
+                                        val subscriptionRequest = getFeedbackCategory(report) == "SUBSCRIPTION" &&
+                                            SupportTicketAccess.isAdmin()
+                                        val subscriptionId = report.subscriptionId.ifBlank {
+                                            report.id.orEmpty().removePrefix("subscription_")
+                                        }
+                                        val result = if (subscriptionRequest && subscriptionId.isNotBlank()) {
+                                            EssenceEconomyRepository.resolvePremiumSubscription(
+                                                subscriptionId,
+                                                SupportTicketPresentation.status(newStatus) == FeedbackRepository.STATUS_ACCEPTED
+                                            )
+                                        } else {
+                                            FeedbackRepository.setFeedbackStatusAndSync(context, report, newStatus)
+                                        }
                                         if (result.isSuccess) {
                                             statusMap = statusMap + (reportKey to SupportTicketPresentation.status(newStatus))
                                         } else {

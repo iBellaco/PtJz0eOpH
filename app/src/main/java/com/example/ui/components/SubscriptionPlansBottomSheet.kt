@@ -61,7 +61,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                     operationId = java.util.UUID.randomUUID().toString(); feedback = null; selected = plan to currency
                 }
                 feedback?.let { Text(tr(it), color = HextechCyan) }
-                Text(tr("Elige tu plan y confirma antes de descontar esencias."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(tr("Elige tu plan y confirma para reservar las esencias. El Premium se activa cuando el administrador apruebe la solicitud."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Cerrar")) }
             }
         }
@@ -72,7 +72,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
             title = { Text(tr("Confirmar suscripción")) },
             text = { Column {
                 Text(
-                    tr("Se descontarán {0} {1}. El plan {2} añade {3} días a tu tiempo premium.")
+                    tr("Se reservarán y descontarán {0} {1}. El plan {2} se activará al aprobarse y añade {3} días a tu tiempo premium.")
                         .replace("{0}", plan.cost(currency).toString())
                         .replace("{1}", currency.abbreviation)
                         .replace("{2}", planLabel)
@@ -85,7 +85,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                 scope.launch {
                     val result = EssenceEconomyRepository.purchase(operationId, plan, currency)
                     busy = false
-                    if (result.isSuccess) { selected = null; feedback = "Suscripción activada" }
+                    if (result.isSuccess) { selected = null; feedback = "Solicitud enviada. Esencias reservadas; espera la aprobación del administrador." }
                     else feedback = economyFailure(result.exceptionOrNull())
                 }
             }) { Text(tr(if (busy) "Procesando…" else "Confirmar")) } },

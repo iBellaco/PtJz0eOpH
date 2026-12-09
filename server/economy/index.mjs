@@ -4,7 +4,7 @@ import {getAuth} from 'firebase-admin/auth';
 import {onCall, HttpsError} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {onDocumentCreated, onDocumentUpdated} from 'firebase-functions/v2/firestore';
-import {executeEconomy} from './service.mjs';
+import {executeEconomy, resolvePremiumSubscription} from './service.mjs';
 import {processQueue, processQueueRow} from './queue.mjs';
 import {EconomyError} from './policy.mjs';
 initializeApp();
@@ -45,6 +45,28 @@ export const processReplacedEconomyRequest = onDocumentUpdated({
   const after = event.data?.after;
   if (after?.get('status') !== 'PENDING' || before?.get('operationId') === after.get('operationId')) return;
   await processQueueRow(getFirestore(), getAuth(), after, {expectedOperationId: after.get('operationId')});
+});
+
+// The separate administration app may still update a subscription report
+// directly. Reconcile that legacy path through the same atomic settlement so
+// approval activates Premium and rejection refunds the reserved essence once.
+export const resolvePremiumSupportReport = onDocumentUpdated({
+  document: 'support_reports/{reportId}',
+  region: 'us-central1',
+  timeoutSeconds: 60,
+  memory: '256MiB',
+  retry: true
+}, async event => {
+  const before = event.data?.before;
+  const after = event.data?.after;
+  if (!after?.exists || before?.get('status') === after.get('status')) return;
+  const tag = String(after.get('tag') ?? after.get('type') ?? '').trim().toUpperCase();
+  if (!['SUSCRIPCION', 'SUSCRIPCIÓN', 'SUBSCRIPTION', 'ASSINATURA'].includes(tag)) return;
+  const status = String(after.get('status') ?? '').trim().toUpperCase();
+  if (!['ACCEPTED', 'REJECTED'].includes(status) || after.get('premiumDecisionAtMillis')) return;
+  const subscriptionId = String(after.get('subscriptionId') ?? after.id.replace(/^subscription_/, ''));
+  await resolvePremiumSubscription(getFirestore(), subscriptionId, status === 'ACCEPTED', Date.now(),
+    `support_${after.id}_${status.toLowerCase()}`, {allowMissing: true});
 });
 
 // Drain requests that predate the trigger and recover abandoned leases.
