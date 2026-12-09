@@ -1859,12 +1859,11 @@ internal fun FloatingOverlayContent(
             },
             text = {
                 Text(
-                    text = tr(
-                        "Cambiar ${if (pending.isAlly) "aliado" else "rival"} " +
-                            "${role?.displayName?.let { com.example.util.tr(it) } ?: "slot"} " +
-                            "a ${com.example.util.tr(pending.champion.name)}? " +
-                            "El Auto-Scan seguirá detenido para respetar esta selección."
-                    ),
+                    text = "${tr("Cambiar")} " +
+                        "${tr(if (pending.isAlly) "aliado" else "rival")} " +
+                        "${role?.displayName?.let { com.example.util.tr(it) } ?: tr("slot")} " +
+                        "${tr("a")} ${com.example.util.tr(pending.champion.name)}? " +
+                        tr("El Auto-Scan seguirá detenido para respetar esta selección."),
                     color = TextSecondary
                 )
             },
