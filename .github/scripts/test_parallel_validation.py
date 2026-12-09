@@ -187,8 +187,8 @@ class ParallelValidationTest(unittest.TestCase):
         self.assertNotIn('COACH_SIGNING_KEY_ALIAS', build['env'])
         self.assertNotIn('STORE_PASSWORD', build['env'])
         self.assertNotIn('KEY_PASSWORD', build['env'])
-        self.assertEqual("github.ref == 'refs/heads/main'", self.step('find-validated-apk',
-            'Validate production version is newer than the last release')['if'])
+        self.assertNotIn('if', self.step('find-validated-apk',
+            'Validate versionCode before any validation or artifact lookup'))
         restore = self.step('build-apk', 'Prepare signing keystore')['env']
         self.assertEqual("${{ github.ref == 'refs/heads/main' && 'true' || 'false' }}",
                          restore['COACH_REQUIRE_PERSISTENT_SIGNING'])
