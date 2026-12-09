@@ -43,6 +43,7 @@ class OverlayState {
         get() = automaticScanState
         set(value) {
             if (automaticScanState != value) scanGeneration++
+            com.example.service.screen.DraftVisionScanner.setAutoScanActive(value)
             com.example.service.screen.TenthPickDiagnosticManager.setAutomaticScanActive(value)
             automaticScanState = value
             if (!value) {
@@ -50,6 +51,53 @@ class OverlayState {
                 com.example.service.screen.DraftVisionScanner.debugVisualMatches.value = emptyMap()
             }
         }
+
+    /** Stop and invalidate any in-flight scan before a user edits a draft slot. */
+    internal fun beginManualDraftEdit() {
+        if (autoScanEnabled) autoScanEnabled = false else scanGeneration++
+        isScanning = false
+        completedDraftLocked = false
+        autoSavePendingRequested = false
+        trackedLastPick = null
+        com.example.service.screen.DraftVisionScanner.isVisionEngineBusy.value = false
+        scanNoticeMessage = "Edición manual activa: el Auto-Scan permanece detenido"
+    }
+
+    /** Apply only after the user confirms the pending manual choice. */
+    internal fun applyManualChampionSelection(isAlly: Boolean, slotIndex: Int, champion: Champion): Boolean {
+        if (slotIndex !in 0 until 5) return false
+        val roles = listOf(LaneRole.TOP, LaneRole.JUNGLE, LaneRole.MID, LaneRole.ADC, LaneRole.SUPPORT)
+        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+            // A champion may not remain duplicated after a manual correction.
+            allies.indices.forEach { index ->
+                val isDifferentTarget = isAlly && index != slotIndex
+                if (allies[index]?.id == champion.id && (!isAlly || isDifferentTarget)) {
+                    allies[index] = null
+                    manualLockedAllySlots.remove(index)
+                }
+            }
+            enemies.indices.forEach { index ->
+                val isDifferentTarget = !isAlly && index != slotIndex
+                if (enemies[index]?.id == champion.id && (isAlly || isDifferentTarget)) {
+                    enemies[index] = null
+                    manualLockedEnemySlots.remove(index)
+                    enemyConfidences.remove(roles[index])
+                }
+            }
+            if (isAlly) {
+                allies[slotIndex] = champion
+                manualLockedAllySlots[slotIndex] = true
+            } else {
+                enemies[slotIndex] = champion
+                manualLockedEnemySlots[slotIndex] = true
+                enemyConfidences[roles[slotIndex]] = 100
+            }
+        }
+        completedDraftLocked = false
+        trackedLastPick = null
+        scanNoticeMessage = "Cambio manual confirmado: ${champion.name}"
+        return true
+    }
     internal fun startAutomaticScan() {
         if (autoScanEnabled || completedDraftLocked) return
         val scanner = com.example.service.screen.DraftVisionScanner

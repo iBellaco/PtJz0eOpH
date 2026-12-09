@@ -78,9 +78,9 @@ WildRiftItem(
             stats = "+40 Daño de ataque • +30% Velocidad de ataque • +12% Robo de vida",
             statsPt = "+40 Dano de ataque • +30% Velocidade de ataque • +12% Roubo de vida",
             statsEn = "+40 Attack Damage • +30% Attack Speed • +10% Physical Vamp",
-            passive = "Golpes de ruina: Los ataques infligen daño físico adicional equivalente a un 6% de la vida actual del enemigo al golpear, los ataques cuerpo a cuerpo infligen un 8%. Daño mínimo: 15. Daño máximo contra monstruos: 100.\nDrenaje: Golpear a un campeón con 3 ataques o habilidades lo ralentiza un 30% durante 1,5 s, enfriamiento de 30 s.",
-            passivePt = "Golpes de Ruína: Os ataques causam dano físico adicional equivalente a 6% da vida atual do inimigo ao contato; ataques corpo a corpo causam 8%. Dano mínimo: 15. Dano máximo contra monstros: 100.\nDrenagem: Atingir um campeão com 3 ataques ou habilidades causa 30% de lentidão por 1,5 s, tempo de recarga de 30 s.",
-            passiveEn = "Thirst Strikes: Basic attacks deal bonus physical damage equal to 10% (6% for ranged) target current health.\nSiphon: Hitting a champion with 3 basic attacks slows target and steals movement speed.",
+            passive = "Golpes de ruina: Los ataques infligen daño físico adicional equivalente a un 6% de la vida actual del enemigo al golpear, los ataques cuerpo a cuerpo infligen un 9%. Daño mínimo: 15. Daño máximo contra monstruos: 100.\nDrenaje: Golpear a un campeón con 3 ataques o habilidades lo ralentiza un 30% durante 1,5 s, enfriamiento de 30 s.",
+            passivePt = "Golpes de Ruína: Os ataques causam dano físico adicional equivalente a 6% da vida atual do inimigo ao contato; ataques corpo a corpo causam 9%. Dano mínimo: 15. Dano máximo contra monstros: 100.\nDrenagem: Atingir um campeão com 3 ataques ou habilidades causa 30% de lentidão por 1,5 s, tempo de recarga de 30 s.",
+            passiveEn = "Thirst Strikes: Basic attacks deal bonus physical damage equal to 9% (6% for ranged) of the target's current health.\nSiphon: Hitting a champion with 3 basic attacks slows the target and steals movement speed.",
             coachTip = "El mejor objeto de primer pico de poder contra tanques y luchadores con altos valores de vida.",
             coachTipEn = "Top core spike item against health-stacking tanks and bruisers.",
             iconUrl = "file:///android_asset/offline_images/537435e5e6691bd654c89dba3aa169ef.webp"

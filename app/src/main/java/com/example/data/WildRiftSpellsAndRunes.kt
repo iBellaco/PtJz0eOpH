@@ -237,6 +237,17 @@ object WildRiftSpellsAndRunes {
             category = "Movilidad & Utilidad"
         ),
         SummonerSpellItem(
+            id = "teleport",
+            name = "Teleportación",
+            nameEn = "Teleport",
+            namePt = "Teleporte",
+            cooldown = "180s",
+            iconUrl = SPELL_TELEPORT,
+            description = "Mapa aplicable: Wild Rift\n\nTras canalizar durante 3,5 s, te teletransportas a una estructura, campeón o guardián aliado (excepto en las áreas al alcance de los inhibidores enemigos). Solo puedes teletransportarte a estructuras durante los primeros 6 min de la partida.",
+            descriptionPt = "Mapa aplicável: Wild Rift\n\nApós canalizar por 3,5 s, teletransporta-se para uma estrutura, campeão ou sentinela aliada (exceto áreas ao alcance dos inibidores inimigos). Você só pode se teletransportar para estruturas durante os primeiros 6 min de jogo.",
+            category = "Movilidad & Utilidad"
+        ),
+        SummonerSpellItem(
             id = "ignite",
             name = "Prender",
             cooldown = "100s",

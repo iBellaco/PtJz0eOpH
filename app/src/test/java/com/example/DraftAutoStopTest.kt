@@ -15,6 +15,39 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=Application::class)
 class DraftAutoStopTest {
+    @Test fun manualCorrectionStopsScanConfirmsOnceAndLocksTheSlot() {
+        val hud = OverlayState()
+        val wrong = Champion(id = "wrong", name = "Wrong")
+        val corrected = Champion(id = "corrected", name = "Corrected")
+        hud.allies[0] = wrong
+        hud.enemies[1] = corrected
+        hud.autoScanEnabled = true
+        val generationBeforeEdit = hud.scanGeneration
+
+        hud.beginManualDraftEdit()
+
+        assertFalse(hud.autoScanEnabled)
+        assertTrue(hud.scanGeneration > generationBeforeEdit)
+        assertFalse(hud.isScanning)
+        assertTrue(hud.applyManualChampionSelection(true, 0, corrected))
+        assertEquals("corrected", hud.allies[0]?.id)
+        assertNull(hud.enemies[1])
+        assertEquals(true, hud.manualLockedAllySlots[0])
+        assertEquals("Cambio manual confirmado: Corrected", hud.scanNoticeMessage)
+    }
+
+    @Test fun manualCorrectionWhenAlreadyStoppedStillInvalidatesLateResult() {
+        val hud = OverlayState()
+        val generationBeforeEdit = hud.scanGeneration
+
+        hud.beginManualDraftEdit()
+
+        assertTrue(hud.scanGeneration > generationBeforeEdit)
+        assertTrue(hud.applyManualChampionSelection(false, 4, Champion(id = "enemy", name = "Enemy")))
+        assertEquals("enemy", hud.enemies[4]?.id)
+        assertEquals(true, hud.manualLockedEnemySlots[4])
+    }
+
     @Test fun openingBuildWithTenUniqueChampionsStopsAndSavesOnlyOnce() {
         val hud = OverlayState()
         repeat(5) {

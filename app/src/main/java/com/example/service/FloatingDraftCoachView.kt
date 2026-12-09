@@ -173,13 +173,15 @@ internal fun FloatingDraftCoachView(
             onRemoveChampionForRole = { isAlly, role ->
                 val roleIndex = defaultRoles.indexOf(role)
                 if (roleIndex in 0 until 5) {
+                    // Invalidate an in-flight OCR result before mutating the HUD.
+                    // Otherwise a late frame can immediately restore the removed pick.
+                    onManualEdit()
                     if (isAlly) {
                         allies[roleIndex] = null
                     } else {
                         enemies[roleIndex] = null
                         enemyConfidences.remove(role)
                     }
-                    onManualEdit()
                 }
             }
         )

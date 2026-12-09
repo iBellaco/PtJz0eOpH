@@ -215,9 +215,9 @@ object WildRiftComponentItemsData {
         ),
         WildRiftItem(
             id = "fated_ashes", name = "Cenizas predestinadas", namePt = "Cinzas Predestinadas",
-            category = "Nivel Medio", goldCost = 900,
-            stats = "+40 Poder de habilidad",
-            statsPt = "+40 Poder de habilidade",
+            category = "Nivel Medio", goldCost = 800,
+            stats = "+30 Poder de habilidad",
+            statsPt = "+30 Poder de habilidade",
             passive = "Inflamar: Las habilidades infligen 5 de daño mágico adicional durante 3 s; infligen 15 de daño adicional a monstruos.",
             passivePt = "Inflamar: As habilidades causam 5 de dano mágico adicional por 3 s; causam 15 de dano adicional a monstros.", iconUrl = "file:///android_asset/component_icons/fated_ashes.webp"
         ),

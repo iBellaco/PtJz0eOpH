@@ -888,12 +888,12 @@
           "id": "fated_ashes",
           "nombre": "Cenizas predestinadas",
           "nombre_pt": "Cinzas Predestinadas",
-          "coste_oro": 900,
+          "coste_oro": 800,
           "estadisticas": [
-            "+40 Poder de habilidad"
+            "+30 Poder de habilidad"
           ],
           "estadisticas_pt": [
-            "+40 Poder de habilidade"
+            "+30 Poder de habilidade"
           ],
           "efectos": [
             {

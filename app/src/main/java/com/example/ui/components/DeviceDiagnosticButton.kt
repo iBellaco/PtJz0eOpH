@@ -32,6 +32,17 @@ internal class DeviceDiagnosticSubmissionException(
     cause: Throwable? = null
 ) : IllegalStateException(reason.name, cause)
 
+private fun thermalStatusLabel(status: Int): String = when (status) {
+    PowerManager.THERMAL_STATUS_NONE -> "normal"
+    PowerManager.THERMAL_STATUS_LIGHT -> "ligero"
+    PowerManager.THERMAL_STATUS_MODERATE -> "moderado"
+    PowerManager.THERMAL_STATUS_SEVERE -> "severo: Android puede limitar rendimiento"
+    PowerManager.THERMAL_STATUS_CRITICAL -> "crítico"
+    PowerManager.THERMAL_STATUS_EMERGENCY -> "emergencia"
+    PowerManager.THERMAL_STATUS_SHUTDOWN -> "apagado inminente"
+    else -> "desconocido"
+}
+
 /** Sends an administrator-only operational diagnostic without visual evidence. */
 internal suspend fun submitDeviceDiagnostic(
     context: Context,
@@ -57,6 +68,8 @@ internal suspend fun submitDeviceDiagnostic(
         val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val metrics = context.resources.displayMetrics
         val batterySession = DeviceDiagnosticTelemetry.snapshot(context)
+        val performance = DraftVisionScanner.performanceSnapshot()
+        val scanIsActive = autoScanActive ?: com.example.service.screen.TenthPickDiagnosticManager.automaticScanActiveFlow.value
         val lastFrameAge = DraftVisionScanner.lastFrameAtMillis.value.takeIf { it > 0L }?.let {
             (android.os.SystemClock.elapsedRealtime() - it).coerceAtLeast(0L)
         }
@@ -68,16 +81,15 @@ internal suspend fun submitDeviceDiagnostic(
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Pantalla: ${metrics.widthPixels}x${metrics.heightPixels}; density=${metrics.density}; font=${context.resources.configuration.fontScale}; orientación=${context.resources.configuration.orientation}")
             appendLine("Captura lista: ${screenCaptureManager?.isReady() == true}; último frame: ${DraftVisionScanner.lastFrameWidth.value}x${DraftVisionScanner.lastFrameHeight.value}; antigüedad: ${lastFrameAge?.let { "${it} ms" } ?: "N/D"}")
-            appendLine("Escáner: ${"%.2f".format(java.util.Locale.US, DraftVisionScanner.liveScanFps.value)} FPS; promedio: ${"%.2f".format(java.util.Locale.US, DraftVisionScanner.fpsAverage.value)}; rango: ${"%.2f".format(java.util.Locale.US, DraftVisionScanner.fpsMinimum.value)}-${"%.2f".format(java.util.Locale.US, DraftVisionScanner.fpsMaximum.value)} FPS")
-            appendLine("Frames recibidos/procesados: ${DraftVisionScanner.framesReceivedCount.value}/${DraftVisionScanner.framesProcessedCount.value}")
+            appendLine("Capturas recibidas: ${performance.framesReceived}; tasa efectiva: ${"%.2f".format(java.util.Locale.US, performance.captureFps)} FPS; promedio de ventanas: ${"%.2f".format(java.util.Locale.US, performance.captureFpsAverage)}; rango: ${"%.2f".format(java.util.Locale.US, performance.captureFpsMinimum)}-${"%.2f".format(java.util.Locale.US, performance.captureFpsMaximum)} FPS")
+            appendLine("Procesamiento: ${performance.framesProcessed} frames; tasa efectiva: ${"%.2f".format(java.util.Locale.US, performance.processingFps)} FPS; completados: ${"%.1f".format(java.util.Locale.US, performance.processedPercent)}% de las capturas recibidas")
+            appendLine("Frames recibidos/procesados/omitidos: ${performance.framesReceived}/${performance.framesProcessed}/${performance.framesSkipped}; omisiones: ${"%.1f".format(java.util.Locale.US, performance.skippedPercent)}% de los ciclos considerados")
             appendLine("Procesamiento último/promedio/mín-máx: ${DraftVisionScanner.lastProcessingDurationMs.value}/${DraftVisionScanner.processingAverageDurationMs.value}/${DraftVisionScanner.processingMinDurationMs.value}-${DraftVisionScanner.processingMaxDurationMs.value} ms")
-            appendLine("Fotogramas omitidos: ${DraftVisionScanner.framesSkippedCount.value}; procesando: ${DraftVisionScanner.isVisionEngineBusy.value}")
-            appendLine("Auto-Scan: ${if (autoScanActive ?: com.example.service.screen.TenthPickDiagnosticManager.automaticScanActiveFlow.value) "activo" else "inactivo"}; visor de geometría: ${if (DraftVisionScanner.showCalibrationBoxes.value) "activo" else "inactivo"}")
+            appendLine("OCR: ${performance.lastOcrRequests} solicitudes en el último procesamiento; ${performance.totalOcrRequests} acumuladas en la sesión")
+            appendLine("Auto-Scan: ${if (scanIsActive) "activo" else "inactivo"}; tiempo efectivo escaneando: ${performance.autoScanDurationMs / 1000}s; visor de geometría: ${if (DraftVisionScanner.showCalibrationBoxes.value) "activo" else "inactivo"}")
             appendLine("FPS del juego / latencia de red: no medidos por Coach")
             appendLine("Diagnósticos enviados hoy: ${usage.used}/${usage.limit}")
-            val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            appendLine("Batería: ${if (level >= 0 && scale > 0) "${level * 100 / scale}%" else "N/D"}; carga conectada: ${(battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0}")
+            appendLine("Batería: ${batterySession.batteryPercent?.let { "$it%" } ?: "N/D"}; alimentación conectada: ${batterySession.batteryPlugged?.let { if (it) "sí" else "no" } ?: "N/D"}")
             appendLine("Temperatura batería: ${battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)?.takeIf { it >= 0 }?.div(10.0) ?: "N/D"} °C")
             appendLine("Salud batería: ${batterySession.batteryHealth ?: "N/D"}")
             appendLine("Sesión diagnóstico: ${batterySession.sessionDurationMs / 1000}s")
@@ -90,19 +102,20 @@ internal suspend fun submitDeviceDiagnostic(
                 }
             )
             appendLine("Adjuntos: ninguno; este diagnóstico operativo no envía capturas, coordenadas ni datos del draft")
-            appendLine("Batería inicio/actual: ${batterySession.batteryStartPercent?.let { "$it%" } ?: "N/D"}/${batterySession.batteryPercent?.let { "$it%" } ?: "N/D"}; consumo observado: ${batterySession.batteryDrainPercent?.let { "%.2f%%".format(java.util.Locale.US, it) } ?: "N/D"}")
-            appendLine("Carga acumulada inicio/actual: ${batterySession.chargeStartMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.chargeMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}; consumo real medido: ${batterySession.chargeDrainMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}")
+            appendLine("Batería inicio/actual: ${batterySession.batteryStartPercent?.let { "$it%" } ?: "N/D"}/${batterySession.batteryPercent?.let { "$it%" } ?: "N/D"}; descenso observado: ${batterySession.batteryDrainPercent?.let { "%.2f%%".format(java.util.Locale.US, it) } ?: "N/D"}; ventana solo descarga: ${if (batterySession.batteryStartPlugged == false && batterySession.batteryPlugged == false) "sí" else "no"}")
+            appendLine("Carga acumulada inicio/actual: ${batterySession.chargeStartMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.chargeMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}; consumo medido: ${batterySession.chargeDrainMah?.let { "%.1f mAh".format(java.util.Locale.US, it) } ?: "N/D"}; fiable: ${batterySession.chargeMeasurementReliable}")
             val sessionHours = batterySession.sessionDurationMs / 3_600_000.0
             val averageDrain = batterySession.chargeDrainMah?.takeIf { sessionHours > 0.0 }
                 ?.div(sessionHours)
-            appendLine("Consumo medio estimado de la sesión: ${averageDrain?.let { "%.1f mAh/h".format(java.util.Locale.US, it) } ?: "N/D"}; medición del dispositivo completo")
-            appendLine("Energía inicio/actual: ${batterySession.energyStartWh?.let { "%.3f Wh".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.energyWh?.let { "%.3f Wh".format(java.util.Locale.US, it) } ?: "N/D"}; consumo: ${batterySession.energyDrainWh?.let { "%.3f Wh".format(java.util.Locale.US, it) } ?: "N/D"}")
-            appendLine("Corriente/voltaje/potencia instantánea: ${batterySession.currentMa?.let { "%.0f mA".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.voltageV?.let { "%.2f V".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.powerW?.let { "%.2f W".format(java.util.Locale.US, it) } ?: "N/D"}")
+            appendLine("Consumo medio estimado de la sesión: ${averageDrain?.let { "%.1f mAh/h".format(java.util.Locale.US, it) } ?: "N/D"}; medición del dispositivo completo, no atribuible solo a Coach")
+            appendLine("Energía inicio/actual: ${batterySession.energyStartWh?.let { "%.3f Wh".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.energyWh?.let { "%.3f Wh".format(java.util.Locale.US, it) } ?: "N/D"}; consumo: ${batterySession.energyDrainWh?.let { "%.3f Wh".format(java.util.Locale.US, it) } ?: "N/D"}; fiable: ${batterySession.energyMeasurementReliable}")
+            appendLine("Corriente/voltaje/potencia instantánea: ${batterySession.currentMaSigned?.let { "%+.0f mA".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.voltageV?.let { "%.2f V".format(java.util.Locale.US, it) } ?: "N/D"}/${batterySession.powerW?.let { "%.2f W".format(java.util.Locale.US, it) } ?: "N/D"}; sentido: ${batterySession.currentDirection ?: "N/D"}; sensor del dispositivo completo")
             appendLine("Ahorro batería: ${power.isPowerSaveMode}")
-            if (Build.VERSION.SDK_INT >= 29) appendLine("Estado térmico Android: ${power.currentThermalStatus}")
+            if (Build.VERSION.SDK_INT >= 29) appendLine("Estado térmico Android: ${power.currentThermalStatus} (${thermalStatusLabel(power.currentThermalStatus)})")
+            appendLine("CPU del proceso Coach: ${batterySession.processCpuTimeMs?.let { "$it ms acumulados" } ?: "N/D"}; uso durante la sesión: ${batterySession.processCpuPercent?.let { "%.1f%%".format(java.util.Locale.US, it) } ?: "N/D"}")
             appendLine("RAM disponible/total: ${memory.availMem / 1048576}/${memory.totalMem / 1048576} MiB; memoria baja: ${memory.lowMemory}")
             appendLine("Memoria proceso: ${android.os.Debug.getPss()} KiB")
-            appendLine("Medición puntual; escáner pausado puede conservar la última duración registrada.")
+            appendLine("Medición puntual, sin monitoreo continuo; si el escáner estuvo pausado se conserva la última duración registrada.")
         }
         FeedbackRepository.submitFeedback(
             "DIAGNOSTICO",

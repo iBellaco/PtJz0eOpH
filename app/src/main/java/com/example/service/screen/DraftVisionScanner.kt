@@ -268,6 +268,23 @@ internal data class CalibrationReportSnapshot(
 
 object DraftVisionScanner {
     private const val TAG = "DraftVisionScanner"
+
+    /** A consistent diagnostic snapshot; values are sampled on report creation. */
+    data class PerformanceSnapshot(
+        val autoScanDurationMs: Long,
+        val framesReceived: Long,
+        val framesProcessed: Long,
+        val framesSkipped: Long,
+        val captureFps: Float,
+        val captureFpsAverage: Float,
+        val captureFpsMinimum: Float,
+        val captureFpsMaximum: Float,
+        val processingFps: Float,
+        val processedPercent: Float,
+        val skippedPercent: Float,
+        val lastOcrRequests: Int,
+        val totalOcrRequests: Long
+    )
     @Volatile private var overlayMasks = CaptureMaskSnapshot(emptyList())
     @Volatile private var diagnosticMasks = CaptureMaskSnapshot(emptyList())
     internal val screenOverlayBoundsFlow = kotlinx.coroutines.flow.MutableStateFlow<Rect?>(null)
@@ -317,6 +334,12 @@ object DraftVisionScanner {
     private var lastCalibrationEvidenceCopyAtElapsedMs: Long = 0L
     private var totalProcessingDurationMs = 0L
     private var fpsSampleCount = 0L
+    private var receivedFpsWindowStartedAt = 0L
+    private var receivedFpsWindowCount = 0L
+    private var autoScanStartedAt = 0L
+    private var totalAutoScanDurationMs = 0L
+    private val lastOcrRequests = kotlinx.coroutines.flow.MutableStateFlow(0)
+    private var totalOcrRequests = 0L
     val isFirstPickState = kotlinx.coroutines.flow.MutableStateFlow<Boolean?>(null)
 
     val allySlotRolesCache = mutableMapOf<Int, LaneRole>()
@@ -365,10 +388,19 @@ object DraftVisionScanner {
     }
 
     fun recordFrameReceived(width: Int, height: Int) = synchronized(performanceLock) {
+        val now = android.os.SystemClock.elapsedRealtime()
         framesReceivedCount.value = framesReceivedCount.value + 1L
-        lastFrameAtMillis.value = android.os.SystemClock.elapsedRealtime()
+        lastFrameAtMillis.value = now
         lastFrameWidth.value = width
         lastFrameHeight.value = height
+        if (receivedFpsWindowStartedAt == 0L) receivedFpsWindowStartedAt = now
+        receivedFpsWindowCount++
+        val windowMs = now - receivedFpsWindowStartedAt
+        if (windowMs >= 1_000L) {
+            updateFpsLocked(receivedFpsWindowCount * 1_000f / windowMs.coerceAtLeast(1L))
+            receivedFpsWindowStartedAt = now
+            receivedFpsWindowCount = 0L
+        }
     }
 
     fun recordFrameProcessed(durationMs: Long) {
@@ -382,16 +414,61 @@ object DraftVisionScanner {
         }
     }
 
-    fun updateFps(fps: Float) {
-        synchronized(performanceLock) {
-            liveScanFps.value = fps
-            if (fps > 0f) {
-                fpsSampleCount++
-                fpsAverage.value = ((fpsAverage.value * (fpsSampleCount - 1)) + fps) / fpsSampleCount
-                fpsMinimum.value = if (fpsMinimum.value == 0f) fps else minOf(fpsMinimum.value, fps)
-                fpsMaximum.value = maxOf(fpsMaximum.value, fps)
-            }
+    private fun updateFpsLocked(fps: Float) {
+        liveScanFps.value = fps
+        if (fps > 0f) {
+            fpsSampleCount++
+            fpsAverage.value = ((fpsAverage.value * (fpsSampleCount - 1)) + fps) / fpsSampleCount
+            fpsMinimum.value = if (fpsMinimum.value == 0f) fps else minOf(fpsMinimum.value, fps)
+            fpsMaximum.value = maxOf(fpsMaximum.value, fps)
         }
+    }
+
+    fun updateFps(fps: Float) = synchronized(performanceLock) { updateFpsLocked(fps) }
+
+    /** Marks transitions only; there is no background telemetry loop. */
+    fun setAutoScanActive(active: Boolean) = synchronized(performanceLock) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (active) {
+            if (autoScanStartedAt == 0L) autoScanStartedAt = now
+        } else if (autoScanStartedAt != 0L) {
+            totalAutoScanDurationMs += (now - autoScanStartedAt).coerceAtLeast(0L)
+            autoScanStartedAt = 0L
+        }
+    }
+
+    fun recordOcrRequests(count: Int) = synchronized(performanceLock) {
+        val safeCount = count.coerceAtLeast(0)
+        lastOcrRequests.value = safeCount
+        totalOcrRequests += safeCount.toLong()
+    }
+
+    fun performanceSnapshot(): PerformanceSnapshot = synchronized(performanceLock) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        val activeMs = totalAutoScanDurationMs + if (autoScanStartedAt != 0L) {
+            (now - autoScanStartedAt).coerceAtLeast(0L)
+        } else 0L
+        val seconds = activeMs / 1_000f
+        val received = framesReceivedCount.value
+        val processed = framesProcessedCount.value
+        val skipped = framesSkippedCount.value
+        val considered = (received + skipped).coerceAtLeast(1L)
+        val effectiveCaptureFps = if (seconds > 0f) received / seconds else liveScanFps.value
+        PerformanceSnapshot(
+            autoScanDurationMs = activeMs,
+            framesReceived = received,
+            framesProcessed = processed,
+            framesSkipped = skipped,
+            captureFps = effectiveCaptureFps,
+            captureFpsAverage = fpsAverage.value,
+            captureFpsMinimum = fpsMinimum.value,
+            captureFpsMaximum = fpsMaximum.value,
+            processingFps = if (seconds > 0f) processed / seconds else 0f,
+            processedPercent = if (received > 0L) processed * 100f / received else 0f,
+            skippedPercent = skipped * 100f / considered,
+            lastOcrRequests = lastOcrRequests.value,
+            totalOcrRequests = totalOcrRequests
+        )
     }
 
     internal fun preferFullScreenAllyChampion(fullScreenChampion: Champion?, targetedChampion: Champion?): Champion? =
@@ -934,6 +1011,7 @@ object DraftVisionScanner {
     }
 
     fun clearSessionState() {
+        setAutoScanActive(false)
         resetSlotMemory()
         clearCalibrationEvidenceFrame()
         overlayRect = null
@@ -957,6 +1035,12 @@ object DraftVisionScanner {
             fpsMaximum.value = 0f
             totalProcessingDurationMs = 0L
             fpsSampleCount = 0L
+            receivedFpsWindowStartedAt = 0L
+            receivedFpsWindowCount = 0L
+            totalAutoScanDurationMs = 0L
+            autoScanStartedAt = 0L
+            lastOcrRequests.value = 0
+            totalOcrRequests = 0L
         }
         synchronized(this) {
             calibrationSourceFlow.value = "sin captura"
@@ -2383,6 +2467,7 @@ object DraftVisionScanner {
         }
 
         rememberCalibrationEvidenceFrame(bitmap, calib, capturedAt)
+        recordOcrRequests(ocrRequestCount)
         return DraftScanResult(
             allies = allyChampsList,
             enemies = enemyChampsList,

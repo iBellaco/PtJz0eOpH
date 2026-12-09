@@ -9,9 +9,9 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 
-class Patch73fCatalogTest {
-    @Test fun officialBalanceMatchesPatch73g() {
-        assertEquals("7.3g", GamePatch.VERSION)
+class Patch73hCatalogTest {
+    @Test fun officialBalanceMatchesPatch73h() {
+        assertEquals("7.3h", GamePatch.VERSION)
         fun item(id: String) = WildRiftItemsData.getItemById(id)!!
         assertTrue(item("eclipse").stats.contains("+60 Daño"))
         assertEquals(2550, item("morellonomicon").goldCost)
@@ -36,6 +36,10 @@ class Patch73fCatalogTest {
         assertTrue(item("warmog_s_armor").stats.contains("+1200"))
         assertTrue(WildRiftSpellsAndRunes.runes.single { it.id == "absolute_focus" }
             .description.contains("70%"))
+        assertTrue(item("blade_of_the_ruined_king").passive.contains("cuerpo a cuerpo infligen un 9%"))
+        assertEquals(800, item("fated_ashes")!!.goldCost)
+        assertTrue(item("fated_ashes")!!.stats.contains("+30 Poder de habilidad"))
+        assertEquals("180s", WildRiftSpellsAndRunes.summonerSpells.single { it.id == "teleport" }.cooldown)
     }
 
     @Test fun sylasHasTranslatedAbilitiesAndCatalogBuildsWithoutInventedStats() {

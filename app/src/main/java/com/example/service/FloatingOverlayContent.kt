@@ -59,12 +59,14 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -127,6 +129,12 @@ internal fun overlayDraftPickerDefaultRole(slotIndex: Int): LaneRole? =
 private data class AutoScanPulse(
     val alpha: androidx.compose.runtime.State<Float>,
     val scale: androidx.compose.runtime.State<Float>
+)
+
+private data class PendingManualChampionSelection(
+    val isAlly: Boolean,
+    val slotIndex: Int,
+    val champion: Champion
 )
 
 @Composable
@@ -331,6 +339,9 @@ internal fun FloatingOverlayContent(
     var showChampionPickerForSlot by state::showChampionPickerForSlot
     var isLoadingScreenMode by state::isLoadingScreenMode
     var isOverlayTabsMinimized by state::isOverlayTabsMinimized
+    var pendingManualSelection by remember(draftSessionId) {
+        mutableStateOf<PendingManualChampionSelection?>(null)
+    }
     var redirectedDraftKey by remember(draftSessionId) { mutableStateOf<String?>(null) }
 
     fun selectHubTab(tab: OverlayHubTab) {
@@ -490,8 +501,6 @@ internal fun FloatingOverlayContent(
             }
             var quickReadCount = 0
             var lastGlobalSyncFinishedAt = android.os.SystemClock.elapsedRealtime()
-            var fpsLastTime = System.currentTimeMillis()
-            var framesInSecond = 0
             val power = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
 
             fun collectCompleteCoordinates(bitmap: android.graphics.Bitmap, capturedAt: Long) {
@@ -524,16 +533,6 @@ internal fun FloatingOverlayContent(
                 }
 
                 val cycleStartTime = android.os.SystemClock.elapsedRealtime()
-
-                // Medición de fotogramas de escaneo por segundo (Scan FPS)
-                framesInSecond++
-                val nowTime = System.currentTimeMillis()
-                if (nowTime - fpsLastTime >= 1000L) {
-                    val computedFps = (framesInSecond * 1000f) / (nowTime - fpsLastTime).coerceAtLeast(1L)
-                    DraftVisionScanner.updateFps(computedFps)
-                    framesInSecond = 0
-                    fpsLastTime = nowTime
-                }
 
                 try {
                     DraftVisionScanner.isVisionEngineBusy.value = true
@@ -1370,7 +1369,8 @@ internal fun FloatingOverlayContent(
                                                 champion?.let(openChampionDetails)
                                             },
                                             onOpenChampionPicker = { isAlly, idx ->
-                                                autoScanEnabled = false
+                                                state.beginManualDraftEdit()
+                                                pendingManualSelection = null
                                                 showChampionPickerForSlot = Pair(isAlly, idx)
                                             },
                                              onSaveDraftClick = {
@@ -1391,7 +1391,7 @@ internal fun FloatingOverlayContent(
                                                 state.clearDraftAndCrops(context)
                                                 android.widget.Toast.makeText(context, com.example.util.appTr("Equipos vaciados"), android.widget.Toast.LENGTH_SHORT).show()
                                             },
-                                            onManualEdit = { autoScanEnabled = false }
+                                            onManualEdit = { state.beginManualDraftEdit() }
                                         )
                                         }
                                     }
@@ -1693,7 +1693,10 @@ internal fun FloatingOverlayContent(
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.5.sp
                         )
-                        IconButton(onClick = { showChampionPickerForSlot = null }, modifier = Modifier.size(22.dp)) {
+                        IconButton(onClick = {
+                            pendingManualSelection = null
+                            showChampionPickerForSlot = null
+                        }, modifier = Modifier.size(22.dp)) {
                             Icon(Icons.Default.Close, contentDescription = tr("Cerrar"), tint = TextMuted, modifier = Modifier.size(16.dp))
                         }
                     }
@@ -1800,27 +1803,16 @@ internal fun FloatingOverlayContent(
                                     .clip(RoundedCornerShape(6.dp))
                                     .background(HextechSurface)
                                     .clickable {
-                                        if (isAllySlot) {
-                                            manualLockedAllySlots[slotIndex] = true
-                                            for (i in 0 until 5) {
-                                                if (allies[i]?.id == champ.id) allies[i] = null
-                                                if (enemies[i]?.id == champ.id) enemies[i] = null
-                                            }
-                                            if (slotIndex in 0 until 5) {
-                                                allies[slotIndex] = champ
-                                            }
-                                        } else {
-                                            manualLockedEnemySlots[slotIndex] = true
-                                            for (i in 0 until 5) {
-                                                if (allies[i]?.id == champ.id) allies[i] = null
-                                                if (enemies[i]?.id == champ.id) enemies[i] = null
-                                            }
-                                            if (slotIndex in 0 until 5) {
-                                                enemies[slotIndex] = champ
-                                            }
-                                        }
+                                        // Do not mutate the draft on the first tap. The
+                                        // confirmation is the commit point and the scan
+                                        // generation was already invalidated when the
+                                        // picker opened.
+                                        pendingManualSelection = PendingManualChampionSelection(
+                                            isAlly = isAllySlot,
+                                            slotIndex = slotIndex,
+                                            champion = champ
+                                        )
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        showChampionPickerForSlot = null
                                     }
                                     .padding(horizontal = 6.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -1851,5 +1843,51 @@ internal fun FloatingOverlayContent(
                 }
             }
         }
+    }
+
+    if (pendingManualSelection != null) {
+        val pending = pendingManualSelection!!
+        val role = overlayDraftPickerDefaultRole(pending.slotIndex)
+        AlertDialog(
+            onDismissRequest = { pendingManualSelection = null },
+            title = {
+                Text(
+                    text = tr("Confirmar cambio manual"),
+                    color = HextechGold,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = tr(
+                        "Cambiar ${if (pending.isAlly) "aliado" else "rival"} " +
+                            "${role?.displayName?.let { com.example.util.tr(it) } ?: "slot"} " +
+                            "a ${com.example.util.tr(pending.champion.name)}? " +
+                            "El Auto-Scan seguirá detenido para respetar esta selección."
+                    ),
+                    color = TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (state.applyManualChampionSelection(
+                            pending.isAlly,
+                            pending.slotIndex,
+                            pending.champion
+                        )
+                    ) {
+                        pendingManualSelection = null
+                        showChampionPickerForSlot = null
+                    }
+                }) {
+                    Text(tr("Confirmar"), color = HextechCyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingManualSelection = null }) {
+                    Text(tr("Cancelar"), color = TextMuted)
+                }
+            }
+        )
     }
 }

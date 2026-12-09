@@ -40,5 +40,12 @@
     "cooldown": 90,
     "description": "Aumenta la velocidad de movimiento y permite atravesar unidades durante 8 segundos. Los derribos prolongan su duración.",
     "iconUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/summoner-spells/6.png"
+  },
+  {
+    "id": "teleport",
+    "name": "Teleportación",
+    "cooldown": 180,
+    "description": "Tras canalizar durante 3,5 s, te teletransportas a una estructura, campeón o guardián aliado. Solo puedes teletransportarte a estructuras durante los primeros 6 min de la partida.",
+    "iconUrl": "file:///android_asset/spells/teleport.png"
   }
 ]
