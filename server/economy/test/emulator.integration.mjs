@@ -26,7 +26,12 @@ try {
     assert.equal((await db.doc(`pending_premium_subscriptions/${purchaseId}`).get()).get('status'), 'PENDING');
     assert.equal((await db.doc(`support_reports/subscription_${purchaseId}`).get()).get('status'), 'PENDING');
     assert.equal((await db.doc(`users/${owner.uid}/messages/subscription_pending_${purchaseId}`).get()).get('status'), 'PENDING');
-    await assert.rejects(call('PURCHASE', 'premium_second_pending', {plan: 'MONTHLY', currency: 'BLUE'}), /solicitud de suscripción pendiente/);
+    const duplicate = await call('PURCHASE', 'premium_second_pending', {plan: 'MONTHLY', currency: 'BLUE'});
+    assert.equal(duplicate.duplicatePending, true);
+    assert.equal(duplicate.operationId, purchaseId);
+    assert.equal((await ref.get()).get('blueEssence'), before.blueEssence - 100);
+    assert.equal((await db.collection('pending_premium_subscriptions').where('userId', '==', owner.uid).get()).docs.filter(doc => doc.get('status') === 'PENDING').length, 1);
+    assert.equal((await db.doc(`premium_subscription_locks/${owner.uid}`).get()).get('subscriptionId'), purchaseId);
     await call('PREMIUM_RESOLVE', 'premium_monthly_blue_approval', {subscriptionId: purchaseId, approved: true}, admin);
     const approved = (await ref.get()).data();
     assert.equal(approved.premiumUntil, old + 30 * 86400000);
@@ -63,7 +68,12 @@ try {
   await test('two concurrent purchases cannot overdraw', async () => {
     await db.doc('users/economy-poor').set({role: 'free', orangeEssence: 10});
     const outcomes = await Promise.allSettled(['one', 'two'].map(id => call('PURCHASE', `concurrent_${id}`, {plan: 'MONTHLY', currency: 'ORANGE'}, auth('economy-poor'))));
-    assert.equal(outcomes.filter(r => r.status === 'fulfilled').length, 1); assert.equal((await db.doc('users/economy-poor').get()).get('orangeEssence'), 1);
+    assert.equal(outcomes.filter(r => r.status === 'fulfilled').length, 2);
+    assert.equal(outcomes.filter(r => r.status === 'fulfilled' && r.value.duplicatePending === true).length, 1);
+    assert.equal((await db.doc('users/economy-poor').get()).get('orangeEssence'), 1);
+    const pending = (await db.collection('pending_premium_subscriptions').where('userId', '==', 'economy-poor').get()).docs.filter(doc => doc.get('status') === 'PENDING');
+    assert.equal(pending.length, 1);
+    assert.equal((await db.doc('premium_subscription_locks/economy-poor').get()).get('subscriptionId'), pending[0].id);
   });
   const destination = {amount: 10, network: 'ERC20', wallet: '0x1111111111111111111111111111111111111111', binanceEmail: '', expectedFee: 5};
   await test('retired redemption rejects old clients without debiting', async () => {

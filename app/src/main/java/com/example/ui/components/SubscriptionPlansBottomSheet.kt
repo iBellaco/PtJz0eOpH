@@ -49,6 +49,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
     var selected by remember { mutableStateOf<Pair<EssencePremiumPlan, EssenceCurrency>?>(null) }
     var operationId by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var submitted by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     if (selected == null) {
@@ -57,9 +58,15 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                 PremiumPlansOverview(blue, orange)
                 PanelReadControl(NotificationPanel.PLANS)
                 if (PremiumAccessPolicy.isLifetime(role, secondary, claim)) Text(tr("Tu acceso premium es vitalicio"), color = HextechGold)
-                else EssencePlanOptions(blue, orange, !busy) { plan, currency ->
+                else EssencePlanOptions(blue, orange, !busy && !submitted) { plan, currency ->
+                    if (submitted) return@EssencePlanOptions
                     operationId = java.util.UUID.randomUUID().toString(); feedback = null; selected = plan to currency
                 }
+                if (submitted) Text(
+                    tr("Ya hay una solicitud pendiente. Las esencias ya están reservadas; espera la decisión del administrador."),
+                    color = HextechGold,
+                    style = MaterialTheme.typography.bodyMedium
+                )
                 feedback?.let { Text(tr(it), color = HextechCyan) }
                 Text(tr("Elige tu plan y confirma para reservar las esencias. El Premium se activa cuando el administrador apruebe la solicitud."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Cerrar")) }
@@ -85,7 +92,11 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                 scope.launch {
                     val result = EssenceEconomyRepository.purchase(operationId, plan, currency)
                     busy = false
-                    if (result.isSuccess) { selected = null; feedback = "Solicitud enviada. Esencias reservadas; espera la aprobación del administrador." }
+                    if (result.isSuccess) {
+                        selected = null
+                        submitted = true
+                        feedback = "Solicitud enviada. Esencias reservadas; espera la aprobación del administrador."
+                    }
                     else feedback = economyFailure(result.exceptionOrNull())
                 }
             }) { Text(tr(if (busy) "Procesando…" else "Confirmar")) } },
