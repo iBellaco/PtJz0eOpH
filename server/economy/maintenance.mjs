@@ -4,9 +4,9 @@ import {pathToFileURL} from 'node:url';
 import {integer, DAY} from './policy.mjs';
 import {resolvePremiumSubscription} from './service.mjs';
 
-/** Run by the existing hourly trusted worker; never infer a refund from a legacy client budget. */
+/** Run by the existing trusted worker; expiry rejects pending requests without charging new ones. */
 export async function maintainEconomy(db, now = Date.now()) {
-  integer(now); const stats = {refundedSponsors: 0, refundedPremiumRequests: 0, expiredRequests: 0, expiredResults: 0}; let last;
+  integer(now); const stats = {refundedSponsors: 0, rejectedPremiumRequests: 0, expiredRequests: 0, expiredResults: 0}; let last;
   do {
     const query = db.collection('pending_sponsor_ads').where('isApproved', '==', false);
     const page = await (last ? query.startAfter(last) : query).limit(100).get();
@@ -39,7 +39,7 @@ export async function maintainEconomy(db, now = Date.now()) {
     const result = await resolvePremiumSubscription(db, request.id, false, now, `premium_expiry_${request.id}`, {
       allowMissing: true, reason: 'La solicitud caducó después de siete días sin decisión.'
     });
-    if (result?.status === 'REJECTED') stats.refundedPremiumRequests++;
+    if (result?.status === 'REJECTED') stats.rejectedPremiumRequests++;
   }
   const expired = await db.collection('cash_redemptions').where('historyDeleteAtMillis', '<=', now).limit(400).get();
   const removable = expired.docs.filter(doc => ['PAID', 'REJECTED'].includes(doc.get('status')));

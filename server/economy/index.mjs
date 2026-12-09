@@ -47,9 +47,10 @@ export const processReplacedEconomyRequest = onDocumentUpdated({
   await processQueueRow(getFirestore(), getAuth(), after, {expectedOperationId: after.get('operationId')});
 });
 
-// The separate administration app may still update a subscription report
-// directly. Reconcile that legacy path through the same atomic settlement so
-// approval activates Premium and rejection refunds the reserved essence once.
+// The separate administration app may update a subscription report directly.
+// Reconcile that path through the same atomic settlement so approval is the
+// only moment that charges and activates Premium. New requests are not charged
+// at submission; legacy charged requests remain backward-compatible.
 export const resolvePremiumSupportReport = onDocumentUpdated({
   document: 'support_reports/{reportId}',
   region: 'us-central1',
@@ -65,8 +66,9 @@ export const resolvePremiumSupportReport = onDocumentUpdated({
   const status = String(after.get('status') ?? '').trim().toUpperCase();
   if (!['ACCEPTED', 'REJECTED'].includes(status) || after.get('premiumDecisionAtMillis')) return;
   const subscriptionId = String(after.get('subscriptionId') ?? after.id.replace(/^subscription_/, ''));
+  const reason = String(after.get('resolutionReason') ?? after.get('rejectionReason') ?? '').trim().slice(0, 1000);
   await resolvePremiumSubscription(getFirestore(), subscriptionId, status === 'ACCEPTED', Date.now(),
-    `support_${after.id}_${status.toLowerCase()}`, {allowMissing: true});
+    `support_${after.id}_${status.toLowerCase()}`, {allowMissing: true, reason});
 });
 
 // Drain requests that predate the trigger and recover abandoned leases.
