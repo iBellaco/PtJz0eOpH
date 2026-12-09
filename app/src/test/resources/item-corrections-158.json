@@ -18,8 +18,8 @@
     "statsPt": "+75 Dano de ataque • +15% Roubo de vida físico"
   },
   "blade_of_the_ruined_king": {
-    "passive": "Golpes de ruina: Los ataques infligen daño físico adicional equivalente a un 6% de la vida actual del enemigo al golpear, los ataques cuerpo a cuerpo infligen un 8%. Daño mínimo: 15. Daño máximo contra monstruos: 100.\nDrenaje: Golpear a un campeón con 3 ataques o habilidades lo ralentiza un 30% durante 1,5 s, enfriamiento de 30 s.",
-    "passivePt": "Golpes de Ruína: Os ataques causam dano físico adicional equivalente a 6% da vida atual do inimigo ao contato; ataques corpo a corpo causam 8%. Dano mínimo: 15. Dano máximo contra monstros: 100.\nDrenagem: Atingir um campeão com 3 ataques ou habilidades causa 30% de lentidão por 1,5 s, tempo de recarga de 30 s.",
+    "passive": "Golpes de ruina: Los ataques infligen daño físico adicional equivalente a un 6% de la vida actual del enemigo al golpear, los ataques cuerpo a cuerpo infligen un 9%. Daño mínimo: 15. Daño máximo contra monstruos: 100.\nDrenaje: Golpear a un campeón con 3 ataques o habilidades lo ralentiza un 30% durante 1,5 s, enfriamiento de 30 s.",
+    "passivePt": "Golpes de Ruína: Os ataques causam dano físico adicional equivalente a 6% da vida atual do inimigo ao contato; ataques corpo a corpo causam 9%. Dano mínimo: 15. Dano máximo contra monstros: 100.\nDrenagem: Atingir um campeão com 3 ataques ou habilidades causa 30% de lentidão por 1,5 s, tempo de recarga de 30 s.",
     "stats": "+40 Daño de ataque • +30% Velocidad de ataque • +12% Robo de vida",
     "statsPt": "+40 Dano de ataque • +30% Velocidade de ataque • +12% Roubo de vida"
   },

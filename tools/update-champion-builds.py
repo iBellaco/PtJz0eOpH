@@ -35,6 +35,17 @@ OVERRIDES = {
  'zilean':['Eco de Luden','Orbe infinito','Sombrero mortal de Rabadon'],
 }
 
+# Portuguese translations for the patch-specific tactical advice kept in the
+# champion source data.  Keeping these in the generator prevents a future
+# catalog refresh from reintroducing Spanish into generated draft coaching.
+PATCH_ADVICE_TRANSLATIONS = {
+ 'Su vida y regeneración de maná base bajaron en 7.3h. Juega por control de zona y castigo seguro; conserva maná con H2 antes de una rotación larga y evita intercambios extendidos sin una salida clara.': 'A vida e a regeneração de mana base diminuíram na 7.3h. Jogue pelo controle de área e por um poke seguro; conserve mana com H2 antes de uma rotação longa e evite trocas prolongadas sem uma rota de fuga clara.',
+ 'El hostigamiento de H1 y la frecuencia de H3 mejoraron en 7.3h. Presiona desde una distancia segura y guarda Polimorfia (H2) para el asesino que amenace a tu tirador.': 'O poke de H1 e a frequência de H3 melhoraram na 7.3h. Pressione de uma distância segura e guarde Polimorfia (H2) para o assassino que ameaçar seu atirador.',
+ 'Golpe Absorbente (H1) otorga más cargas por súbdito en 7.3h. Prioriza cargas seguras sin perder vida por un súbdito disputado y convierte la ventaja en presión de demolición.': 'Golpe Absorvente (H1) concede mais acúmulos por tropa na 7.3h. Priorize acúmulos seguros sem perder vida por uma tropa disputada e transforme a vantagem em pressão para derrubar torres.',
+ 'Tiene más daño de ataque base, pero menos crecimiento de AD y una bonificación de H4 más contenida en 7.3h. Prioriza rutas limpias, aterrizajes con cobertura y guarda H2 para la primera respuesta tras caer.': 'Ele tem mais dano de ataque básico, mas menor crescimento de AD e um bônus de H4 mais contido na 7.3h. Priorize rotas limpas, ganks com cobertura e guarde H2 para a primeira resposta após aterrissar.',
+ 'La probabilidad de crítico de su pasiva y la velocidad de ataque de H1 mejoraron en 7.3h. Mantén distancia, acumula ataques desde cobertura y no alargues el duelo cuando termine la ventana potenciada.': 'A chance de acerto crítico da passiva e a velocidade de ataque de H1 melhoraram na 7.3h. Mantenha distância, acumule ataques a partir de uma posição protegida e não prolongue o duelo quando a janela fortalecida terminar.',
+}
+
 def read(path): return json.loads(path.read_text())
 def output(path, value, check):
     if path.name == 'translations_pt.json': value=dict(sorted(value.items()))
@@ -145,6 +156,7 @@ def main(check=False):
         champ['coreItems']=primary['coreItems']; champ['situationalItems']=primary['situationalItems']
         champ['coreItemsIcons']=[items[n].get('iconUrl','') for n in champ['coreItems']]
         champ['situationalItemsIcons']=[items[n].get('iconUrl','') for n in champ['situationalItems']]
+    translations.update(PATCH_ADVICE_TRANSLATIONS)
     translations.update({'CRITERIO COACH':'CRITÉRIO COACH','Análisis del coach':'Análise do coach','Criterio del coach':'Critério do coach','Coach (Criterio Táctico)':'Coach (Critério Tático)'})
     translations['Criterio del coach • Coach (Criterio Táctico)']='Critério do coach • Coach (Critério Tático)'
     for lane, label in LANES.items():
