@@ -343,7 +343,10 @@ service cloud.firestore {
         && resource.data.get('userId', '') == request.auth.uid);
     }
     match /pending_premium_subscriptions/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.get('userId', '') == request.auth.uid);
+      // The request is an internal administrator message. The user receives
+      // only the later approval/rejection notice in their inbox, never the
+      // internal label, email or balance snapshot.
+      allow read: if isAdmin();
       allow write: if false;
     }
     // Avisos públicos y notificaciones generales
@@ -391,7 +394,7 @@ service cloud.firestore {
           && (request.resource.data.get('tag', '') != 'VERIFICAR' || validVerificationPhotos())
           && (request.resource.data.staffVisible == !sponsor(request.resource.data)
             || (request.resource.data.get('adminOnly', false) == true
-              && request.resource.data.get('tag', '').upper() in ['COORDENADAS', 'CALIBRACION', 'CALIBRAÇÃO', 'DIAGNOSTICO']
+              && request.resource.data.get('tag', '').upper() in ['COORDENADAS', 'CALIBRACION', 'CALIBRAÇÃO', 'DIAGNOSTICO', 'CRASHEO']
               && request.resource.data.staffVisible == false))
           && request.resource.data.status == 'PENDING' && request.resource.data.get('adminReply', '') == ''
           && request.resource.data.get('userCanReply', false) == false

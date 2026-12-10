@@ -265,6 +265,10 @@ private fun PrivacyPolicyContent() {
         title = localizedString(R.string.legal_5_seguridad_y_cifrado_de_conexion),
         body = localizedString(R.string.legal_todas_las_comunicaciones_entre_la_aplicacion_y_los_servicios_de_b)
     )
+    PolicySection(
+        title = localizedString(R.string.legal_diagnosticos_de_fallos_y_estabilidad),
+        body = localizedString(R.string.legal_coach_puede_registrar_automaticamente_fallos_no_controlados)
+    )
     PolicySection(title = localizedString(R.string.legal_deletion_title), body = localizedString(R.string.legal_deletion_body))
 }
 
