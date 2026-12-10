@@ -109,9 +109,10 @@ function publicSponsorNotice(id, data) {
   return Object.fromEntries(allowed.filter(key => data[key] !== undefined).map(key => [key, data[key]]).concat([['id', id], ['tag', 'PUBLICIDAD']]));
 }
 /**
- * Settles a Premium request exactly once. The purchase transaction reserves
- * the essence and creates the request; this transaction is the only path that
- * may activate Premium or refund the reservation.
+ * Settles a Premium request exactly once. Creating the request only validates
+ * the balance; this transaction is the only path that may charge the essence
+ * and activate Premium. Legacy requests created before this contract charged
+ * at submission and are still reconciled without a second charge.
  */
 export async function resolvePremiumSubscription(
   db,
@@ -182,56 +183,83 @@ export async function resolvePremiumSubscription(
     const label = String(pending.label ?? 'Premium');
     const abbreviation = currency === 'BLUE' ? 'EA' : 'EN';
     const language = pending.language === 'pt' ? 'pt' : 'es';
-    const finalStatus = approved ? 'APPROVED' : 'REJECTED';
-    const premiumUntil = approved ? integer(Math.max(deadline(account.premiumUntil), now) + days * DAY) : deadline(account.premiumUntil);
-    const text = approved
+    const approvalDebit = pending.chargeOnApproval === true || pending.billingMode === 'APPROVE_DEBIT';
+    const essenceWasDebited = pending.essenceDebited === true || !approvalDebit;
+    let decisionApproved = approved;
+    let resolutionReason = String(reason ?? '').trim().slice(0, 1000);
+    const available = balance(account, currency);
+    // A user can spend the balance while the administrator is reviewing the
+    // request. Resolve that race as a rejection instead of leaving the ticket
+    // pending or allowing a negative balance.
+    if (decisionApproved && approvalDebit && !essenceWasDebited && available < cost) {
+      decisionApproved = false;
+      resolutionReason = resolutionReason || (language === 'pt'
+        ? 'Saldo insuficiente no momento da aprovação.'
+        : 'Saldo insuficiente al momento de la aprobación.');
+    }
+    const shouldCharge = decisionApproved && approvalDebit && !essenceWasDebited;
+    const shouldRefund = !decisionApproved && essenceWasDebited;
+    const finalStatus = decisionApproved ? 'APPROVED' : 'REJECTED';
+    const premiumUntil = decisionApproved ? integer(Math.max(deadline(account.premiumUntil), now) + days * DAY) : deadline(account.premiumUntil);
+    const text = decisionApproved
       ? (language === 'pt'
-        ? `Sua solicitação de Premium (${label}) foi aprovada. O Premium está ativo até ${new Date(premiumUntil).toISOString()}.`
-        : `Tu solicitud de Premium (${label}) fue aprobada. Premium está activo hasta ${new Date(premiumUntil).toISOString()}.`)
+        ? `Sua solicitação de Premium (${label}) foi aprovada. Foram descontadas ${cost} ${abbreviation}. O Premium está ativo até ${new Date(premiumUntil).toISOString()}.`
+        : `Tu solicitud de Premium (${label}) fue aprobada. Se descontaron ${cost} ${abbreviation}. Premium está activo hasta ${new Date(premiumUntil).toISOString()}.`)
       : (language === 'pt'
-        ? `Sua solicitação de Premium (${label}) foi rejeitada. ${cost} ${abbreviation} foram devolvidas ao seu saldo${reason ? `: ${reason}` : '.'}`
-        : `Tu solicitud de Premium (${label}) fue rechazada. Se devolvieron ${cost} ${abbreviation} a tu saldo${reason ? `: ${reason}` : '.'}`);
+        ? `Sua solicitação de Premium (${label}) foi rejeitada. ${shouldRefund ? `${cost} ${abbreviation} foram devolvidas ao seu saldo` : 'Nenhuma essência foi descontada'}${resolutionReason ? `: ${resolutionReason}` : '.'}`
+        : `Tu solicitud de Premium (${label}) fue rechazada. ${shouldRefund ? `Se devolvieron ${cost} ${abbreviation} a tu saldo` : 'No se descontaron esencias'}${resolutionReason ? `: ${resolutionReason}` : '.'}`);
     const updates = {
-      ...(approved ? {premiumUntil, subscriptionPlan: `Suscripción Premium ${label}`} : {
-        [currency === 'BLUE' ? 'blueEssence' : 'orangeEssence']: integer(balance(account, currency) + cost)
-      }),
+      ...(decisionApproved ? {premiumUntil, subscriptionPlan: `Suscripción Premium ${label}`} : {}),
+      ...(shouldCharge ? {[currency === 'BLUE' ? 'blueEssence' : 'orangeEssence']: integer(available - cost)} : {}),
+      ...(shouldRefund ? {[currency === 'BLUE' ? 'blueEssence' : 'orangeEssence']: integer(available + cost)} : {}),
       ...(activePendingId === subscriptionId ? {pendingPremiumSubscriptionId: FieldValue.delete()} : {}),
       lastEconomyOperation: resolutionOperationId
     };
-    const settledReceipt = receipt(subscriptionId, now, approved ? 'ESSENCE_PURCHASE_APPROVED' : 'PREMIUM_REFUND',
-      approved ? `Suscripción Premium ${label}` : 'Suscripción Premium rechazada y reembolsada',
-      approved ? `-${cost} ${abbreviation}` : `+${cost} ${abbreviation}`,
-      approved ? 'Completado' : 'Rechazado y reembolsado', approved ? days : 0);
+    const settledReceipt = receipt(subscriptionId, now,
+      decisionApproved ? 'ESSENCE_PURCHASE_APPROVED' : shouldRefund ? 'PREMIUM_REFUND' : 'PREMIUM_REQUEST_REJECTED',
+      decisionApproved ? `Suscripción Premium ${label}` : 'Solicitud de suscripción Premium rechazada',
+      decisionApproved ? `-${cost} ${abbreviation}` : shouldRefund ? `+${cost} ${abbreviation}` : 'Sin cargo',
+      decisionApproved ? 'Completado' : shouldRefund ? 'Rechazado y reembolsado' : 'Rechazado sin cargo', decisionApproved ? days : 0);
     const priorHistory = historySnapshot.data() ?? {};
     const priorOperation = operationSnapshot.data() ?? {};
     const support = supportSnapshot.data();
     const pendingMessage = pendingMessageSnapshot.data() ?? {};
     const resultMessage = {
       id: `subscription_result_${subscriptionId}`,
-      title: approved ? 'Suscripción Premium aprobada' : 'Suscripción Premium rechazada',
+      title: decisionApproved
+        ? (language === 'pt' ? 'Assinatura Premium aprovada' : 'Suscripción Premium aprobada')
+        : (language === 'pt' ? 'Assinatura Premium rejeitada' : 'Suscripción Premium rechazada'),
       content: text,
-      tag: 'SUSCRIPCION', panel: 'INBOX', timestamp: now, timestampMillis: now,
+      // The internal SUSCRIPCION label belongs only to the administrator's
+      // request. The user receives a normal inbox result message.
+      tag: 'GENERAL', panel: 'INBOX', timestamp: now, timestampMillis: now,
       createdAt: serverTime(), isRead: false, status: finalStatus,
       subscriptionId, historyRecord: settledReceipt
     };
-    if (!approved) ensure(!refundSnapshot.exists, 'already-exists', 'El reembolso ya fue aplicado');
+    if (shouldRefund) ensure(!refundSnapshot.exists, 'already-exists', 'El reembolso ya fue aplicado');
     tx.update(profile, updates);
     tx.set(pendingRef, {
-      ...pending, status: finalStatus, isApproved: approved, resolvedAtMillis: now,
-      resolvedAt: serverTime(), resolutionOperationId, premiumUntil: approved ? premiumUntil : 0,
-      refundedAtMillis: approved ? 0 : now, resolutionReason: reason
+      ...pending, status: finalStatus, isApproved: decisionApproved, resolvedAtMillis: now,
+      resolvedAt: serverTime(), resolutionOperationId, premiumUntil: decisionApproved ? premiumUntil : 0,
+      essenceDebited: essenceWasDebited || shouldCharge,
+      chargedAtMillis: shouldCharge ? now : (pending.chargedAtMillis ?? 0),
+      refundedAtMillis: shouldRefund ? now : (pending.refundedAtMillis ?? 0),
+      resolutionReason
     }, {merge: true});
     tx.set(premiumLockRef, {
       userId: uid, subscriptionId, status: finalStatus, plan: pending.plan ?? '',
-      currency, cost, days, resolvedAtMillis: now, updatedAtMillis: now, updatedAt: serverTime()
+      currency, cost, days, chargeOnApproval: approvalDebit,
+      essenceDebited: essenceWasDebited || shouldCharge,
+      resolvedAtMillis: now, updatedAtMillis: now, updatedAt: serverTime()
     }, {merge: true});
     tx.set(operationRef, {
       ...priorOperation, id: subscriptionId, userId: uid, status: finalStatus,
       settledAtMillis: now, resolutionOperationId, receipt: settledReceipt,
-      ...(approved ? {premiumUntil} : {refunded: cost, refundOperationId: refundId})
+      ...(decisionApproved ? {premiumUntil, charged: shouldCharge ? cost : 0, chargedAtMillis: shouldCharge ? now : (priorOperation.chargedAtMillis ?? 0)} :
+        {refunded: shouldRefund ? cost : 0, ...(shouldRefund ? {refundOperationId: refundId} : {})})
     }, {merge: true});
     tx.set(historyRef, {...priorHistory, ...settledReceipt}, {merge: true});
-    if (!approved) {
+    if (shouldRefund) {
       const refundRecord = receipt(refundId, now, 'PREMIUM_REFUND', 'Suscripción Premium rechazada y reembolsada', `+${cost} ${abbreviation}`);
       tx.create(refundOperationRef, {id: refundId, userId: uid, actorUid: 'service', kind: 'PREMIUM_REFUND', cost, currency, receipt: refundRecord, createdAt: serverTime(), timestamp: now});
       tx.set(profile.collection('subscription_history').doc(refundId), refundRecord);
@@ -239,12 +267,14 @@ export async function resolvePremiumSubscription(
     if (pendingMessageSnapshot.exists) tx.set(pendingMessageRef, {...pendingMessage, status: finalStatus, resolvedAtMillis: now, content: text}, {merge: true});
     tx.set(resultMessageRef, resultMessage, {merge: true});
     if (support) tx.set(supportRef, {
-      status: approved ? 'ACCEPTED' : 'REJECTED', isCompleted: true, staffRead: true, userCanReply: false,
+      status: finalStatus === 'APPROVED' ? 'ACCEPTED' : 'REJECTED', isCompleted: true, staffRead: true, userCanReply: false,
       updatedAt: serverTime(), lastMessageAt: serverTime(), premiumDecision: finalStatus,
-      premiumDecisionAtMillis: now, premiumUntil: approved ? premiumUntil : 0,
+      premiumDecisionAtMillis: now, premiumUntil: decisionApproved ? premiumUntil : 0,
       adminReply: text, lastAdminReply: text, repliedBy: 'Administrador', repliedAt: serverTime()
     }, {merge: true});
-    return {ok: true, account: visible({...account, ...updates}, uid), subscriptionId, status: finalStatus, refunded: approved ? 0 : cost};
+    return {ok: true, account: visible({...account, ...updates}, uid), subscriptionId, status: finalStatus,
+      refunded: shouldRefund ? cost : 0, charged: shouldCharge ? cost : 0,
+      autoRejected: approved && !decisionApproved};
   });
 }
 
@@ -294,7 +324,7 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
   }
   const now = integer(clock()), digest = fingerprint(input);
   if (input.action === 'PREMIUM_RESOLVE') {
-    return resolvePremiumSubscription(db, input.subscriptionId, input.approved, now, input.id);
+    return resolvePremiumSubscription(db, input.subscriptionId, input.approved, now, input.id, {reason: input.reason ?? ''});
   }
   const operator = db.doc(`users/${auth.uid}`);
   if (input.action === 'CLEANUP') {
@@ -454,38 +484,39 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
         return {ok: true, account: visible(account, uid), status: 'PENDING', pending: true,
           operationId: existingPendingId, replay: true, duplicatePending: true};
       }
-      // Only price/debit a genuinely new request. Doing this after the lock
-      // check is important: a retry must not fail on the already-reserved
-      // balance or create a second reservation when funds remain.
+      // Only validate/price a genuinely new request. The balance is checked
+      // here but the debit happens only inside administrative approval.
       result = premiumPurchase(account, input.plan, input.currency, now, admin);
-      updates[input.currency === 'BLUE' ? 'blueEssence' : 'orangeEssence'] = result.remaining;
       updates.pendingPremiumSubscriptionId = input.id;
-      record = receipt(input.id, now, 'ESSENCE_PURCHASE', `Solicitud de Suscripción Premium ${result.label}`, `-${result.cost} ${input.currency === 'BLUE' ? 'EA' : 'EN'}`, 'Pendiente', result.days);
-      metadata = {kind: 'PREMIUM_RESERVATION', plan: input.plan, currency: input.currency, cost: result.cost, days: result.days, status: 'PENDING'};
+      const abbreviation = input.currency === 'BLUE' ? 'EA' : 'EN';
+      const blueAtRequest = balance(account, 'BLUE');
+      const orangeAtRequest = balance(account, 'ORANGE');
+      record = receipt(input.id, now, 'PREMIUM_REQUEST', `Solicitud de Suscripción Premium ${result.label}`, 'Sin cargo', 'Pendiente', result.days);
+      metadata = {kind: 'PREMIUM_REQUEST', billingMode: 'APPROVE_DEBIT', plan: input.plan, currency: input.currency, cost: result.cost, days: result.days, status: 'PENDING'};
       const noticeId = `subscription_${input.id}`;
       const language = input.language === 'pt' ? 'pt' : 'es';
       const text = language === 'pt'
-        ? `${account.name ?? 'Usuário'} solicitou Premium (${result.label}) com ${result.cost} ${input.currency === 'BLUE' ? 'EA' : 'EN'}. O saldo foi reservado e a solicitação aguarda aprovação do administrador.`
-        : `${account.name ?? 'Usuario'} solicitó Premium (${result.label}) con ${result.cost} ${input.currency === 'BLUE' ? 'EA' : 'EN'}. El saldo fue reservado y la solicitud espera la aprobación del administrador.`;
+        ? `${account.name ?? 'Usuário'} solicitou Premium (${result.label}). Custo: ${result.cost} ${abbreviation}. Duração: ${result.days} dias. Saldo no pedido: ${blueAtRequest} EA e ${orangeAtRequest} EN. A cobrança ocorrerá somente se o administrador aprovar.`
+        : `${account.name ?? 'Usuario'} solicitó Premium (${result.label}). Costo: ${result.cost} ${abbreviation}. Duración: ${result.days} días. Saldo al solicitar: ${blueAtRequest} EA y ${orangeAtRequest} EN. El cobro ocurrirá únicamente si el administrador aprueba.`;
       const pendingData = {
         id: input.id, operationId: input.id, userId: uid, userName: account.name ?? 'Usuario', userEmail: auth.token.email ?? '',
         plan: input.plan, label: result.label, currency: input.currency, cost: result.cost, days: result.days, language,
-        status: 'PENDING', isApproved: false, createdAt: serverTime(), createdAtMillis: now, supportReportId: noticeId
+        status: 'PENDING', isApproved: false, chargeOnApproval: true, billingMode: 'APPROVE_DEBIT',
+        essenceDebited: false, blueEssenceAtRequest: blueAtRequest, orangeEssenceAtRequest: orangeAtRequest,
+        requestVersion: 3, adminOnly: true, createdAt: serverTime(), createdAtMillis: now, supportReportId: noticeId
       };
       tx.set(premiumLockRef, {
         userId: uid, subscriptionId: input.id, status: 'PENDING', plan: input.plan,
         currency: input.currency, cost: result.cost, days: result.days,
+        chargeOnApproval: true, essenceDebited: false,
         createdAtMillis: now, updatedAtMillis: now, createdAt: serverTime(), updatedAt: serverTime()
       }, {merge: true});
-      const pendingMessage = {
-        id: `subscription_pending_${input.id}`, title: 'Solicitud de suscripción Premium', content: text,
-        tag: 'SUSCRIPCION', panel: 'INBOX', timestamp: now, timestampMillis: now, createdAt: serverTime(),
-        isRead: false, status: 'PENDING', subscriptionId: input.id, cost: result.cost, currency: input.currency
-      };
-      writes.push([db.doc(`pending_premium_subscriptions/${input.id}`), pendingData],
-        [profile.collection('messages').doc(`subscription_pending_${input.id}`), pendingMessage]);
+      // Keep the request exclusively in the administrator's support inbox. A
+      // user-facing mirror would expose the internal SUSCRIPCION label and
+      // the administrator-only balance/email snapshot.
+      writes.push([db.doc(`pending_premium_subscriptions/${input.id}`), pendingData]);
       writes.push([db.doc(`support_reports/${noticeId}`), {
-        id: noticeId, reportId: noticeId, subscriptionId: input.id, subscriberUid: uid, userId: '',
+        id: noticeId, reportId: noticeId, subscriptionId: input.id, subscriberUid: uid, userId: uid,
         userEmail: auth.token.email ?? '', userName: account.name ?? 'Usuario',
         title: 'Nueva suscripción Premium', description: text, content: text,
         tag: 'SUSCRIPCION', type: 'SUSCRIPCION', language, panel: 'FEEDBACK',

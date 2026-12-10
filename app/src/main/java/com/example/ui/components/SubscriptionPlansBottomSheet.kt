@@ -63,12 +63,12 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                     operationId = java.util.UUID.randomUUID().toString(); feedback = null; selected = plan to currency
                 }
                 if (submitted) Text(
-                    tr("Ya hay una solicitud pendiente. Las esencias ya están reservadas; espera la decisión del administrador."),
+                    tr("Ya hay una solicitud pendiente. No se descontarán esencias hasta que el administrador la apruebe; espera su decisión."),
                     color = HextechGold,
                     style = MaterialTheme.typography.bodyMedium
                 )
                 feedback?.let { Text(tr(it), color = HextechCyan) }
-                Text(tr("Elige tu plan y confirma para reservar las esencias. El Premium se activa cuando el administrador apruebe la solicitud."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(tr("Elige tu plan y confirma para enviar la solicitud. No se descontarán esencias hasta que el administrador la apruebe."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Cerrar")) }
             }
         }
@@ -79,7 +79,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
             title = { Text(tr("Confirmar suscripción")) },
             text = { Column {
                 Text(
-                    tr("Se reservarán y descontarán {0} {1}. El plan {2} se activará al aprobarse y añade {3} días a tu tiempo premium.")
+                    tr("Se comprobará que tengas {0} {1}. No se descontarán esencias hasta la aprobación; el plan {2} añadirá {3} días a tu tiempo premium.")
                         .replace("{0}", plan.cost(currency).toString())
                         .replace("{1}", currency.abbreviation)
                         .replace("{2}", planLabel)
@@ -95,7 +95,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                     if (result.isSuccess) {
                         selected = null
                         submitted = true
-                        feedback = "Solicitud enviada. Esencias reservadas; espera la aprobación del administrador."
+                        feedback = "Solicitud enviada. No se descontaron esencias; espera la aprobación del administrador."
                     }
                     else feedback = economyFailure(result.exceptionOrNull())
                 }
