@@ -403,7 +403,8 @@ internal fun OverlayVersusDraftBoard(
                         Row(
                             modifier = Modifier
                                 .weight(1.3f)
-                                .clickable { onPickChampionForRole(true, role) },
+                                .clickable { onPickChampionForRole(true, role) }
+                                .testTag("overlay_draft_lane_ally_${role.name.lowercase()}"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Start
                         ) {
@@ -512,7 +513,8 @@ internal fun OverlayVersusDraftBoard(
                         Row(
                             modifier = Modifier
                                 .weight(1.3f)
-                                .clickable { onPickChampionForRole(false, role) },
+                                .clickable { onPickChampionForRole(false, role) }
+                                .testTag("overlay_draft_lane_enemy_${role.name.lowercase()}"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.End
                         ) {
@@ -636,7 +638,8 @@ private fun DraftAvatarBox(
                 }
             )
             .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
-            .clickable { onClick() },
+            .clickable { onClick() }
+            .testTag("overlay_draft_slot_${if (isEnemy) "enemy" else "ally"}_${slot?.assignedRole?.name?.lowercase() ?: "unknown"}"),
         contentAlignment = Alignment.Center
     ) {
         if (champ != null) {

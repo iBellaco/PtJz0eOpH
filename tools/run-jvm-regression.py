@@ -48,12 +48,21 @@ def verify(suites):
     # Robolectric downloads android-all-instrumented at test runtime. Maven
     # Central can transiently reset or time out that request on hosted
     # runners, leaving the whole catalog shard red before any assertion runs.
-    # Retry the same directed suite once; a real test failure is still
-    # reported after the second attempt.
+    # Maven Central may answer with HTTP 429 while Robolectric is resolving its
+    # native runtime. Retry the same directed suite with bounded backoff. A
+    # real test failure remains a failure after the final attempt, while a
+    # temporary dependency throttle gets a chance to recover.
+    retry_delays = (5, 15, 30)
     result = subprocess.run(command, cwd=ROOT)
-    if result.returncode:
-        print('Gradle regression attempt failed; retrying once for transient dependency downloads', flush=True)
-        time.sleep(5)
+    for attempt, delay_seconds in enumerate(retry_delays, start=1):
+        if result.returncode == 0:
+            break
+        print(
+            f'Gradle regression attempt failed; retrying {attempt + 1}/'
+            f'{len(retry_delays) + 1} after {delay_seconds}s for transient dependency failures',
+            flush=True
+        )
+        time.sleep(delay_seconds)
         result = subprocess.run(command, cwd=ROOT)
     if result.returncode:
         report_failures(suites)
