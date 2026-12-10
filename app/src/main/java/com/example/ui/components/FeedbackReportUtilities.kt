@@ -23,6 +23,7 @@ fun getFeedbackCategory(report: FeedbackReport): String {
         rawType == "STREAMER" -> "STREAMER"
         rawType == "PREMIUM" -> "PREMIUM"
         rawType == "DIAGNOSTICO" -> "DIAGNOSTIC"
+        rawType == "CRASHEO" -> "CRASH"
         rawType in listOf("COORDENADAS", "CALIBRACION", "CALIBRAÇÃO") -> "CALIBRATION"
         rawType in listOf("BUG", "ERROR", "BUG_REPORT", "BUG / ERROR") -> "BUG"
         rawType in listOf("BUILD_SUGGESTION", "BUILD", "SUGERIR BUILD", "SUGERENCIA DE BUILD") ||

@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.data.InboxPhoneNotificationPolicy
+import com.example.data.InboxNotificationPolicy
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -35,5 +36,19 @@ class InboxPhoneNotificationPolicyTest {
         }
         val support = message() + mapOf("reportId" to "conversation-one", "type" to "SUPPORT")
         assertEquals(setOf("support:conversation-one"), InboxPhoneNotificationPolicy.candidates(listOf(support, support + ("id" to "mirror"))).keys)
+    }
+
+    @Test fun administratorOnlyCrashReportsNeverReachTheUserInboxOrPhoneAlerts() {
+        val crash = mapOf<String, Any>(
+            "id" to "crash-one",
+            "reportId" to "crash-one",
+            "type" to "CRASHEO",
+            "adminOnly" to true,
+            "isRead" to false,
+            "hasNewAdminReply" to true,
+            "conversation" to listOf(mapOf("senderRole" to "ADMIN"))
+        )
+        assertTrue(InboxNotificationPolicy.unreadKeys(listOf(crash)).isEmpty())
+        assertTrue(InboxPhoneNotificationPolicy.candidates(listOf(crash)).isEmpty())
     }
 }

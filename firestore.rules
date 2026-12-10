@@ -394,7 +394,7 @@ service cloud.firestore {
           && (request.resource.data.get('tag', '') != 'VERIFICAR' || validVerificationPhotos())
           && (request.resource.data.staffVisible == !sponsor(request.resource.data)
             || (request.resource.data.get('adminOnly', false) == true
-              && request.resource.data.get('tag', '').upper() in ['COORDENADAS', 'CALIBRACION', 'CALIBRAÇÃO', 'DIAGNOSTICO']
+              && request.resource.data.get('tag', '').upper() in ['COORDENADAS', 'CALIBRACION', 'CALIBRAÇÃO', 'DIAGNOSTICO', 'CRASHEO']
               && request.resource.data.staffVisible == false))
           && request.resource.data.status == 'PENDING' && request.resource.data.get('adminReply', '') == ''
           && request.resource.data.get('userCanReply', false) == false
