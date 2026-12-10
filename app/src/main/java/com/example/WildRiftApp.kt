@@ -4,7 +4,6 @@ import android.app.Application
 import android.widget.Toast
 import android.os.Handler
 import android.os.Looper
-import android.graphics.Bitmap
 import android.util.Log
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -141,7 +140,9 @@ open class WildRiftApp : Application(), ImageLoaderFactory {
             .diskCache {
                 DiskCache.Builder()
                     .directory(cacheDir.resolve("image_cache"))
-                    .maxSizeBytes(64L * 1024 * 1024)
+                    // El catálogo y los avisos comparten imágenes; 64 MB provocaba
+                    // expulsiones frecuentes y descargas repetidas en listas largas.
+                    .maxSizeBytes(128L * 1024 * 1024)
                     .build()
             }
             .allowHardware(true)
@@ -165,8 +166,9 @@ open class WildRiftApp : Application(), ImageLoaderFactory {
 
 
 
-            .crossfade(true)
-            .bitmapConfig(Bitmap.Config.ARGB_8888)
+            // Las pantallas de catálogo y draft deben mostrar el bitmap en cuanto
+            // Coil termina; la animación global hacía que pareciera que faltaban.
+            .crossfade(false)
             .build()
     }
 }

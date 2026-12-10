@@ -5,11 +5,9 @@ import com.example.ui.components.CoachFilterChip as FilterChip
 import com.example.util.tr
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
-import android.util.Base64
 import android.util.Log
 import android.widget.Toast
 import kotlinx.coroutines.tasks.await
@@ -126,7 +124,7 @@ fun SupportReportDialog(
     var titleError by remember { mutableStateOf(false) }
     var descriptionError by remember { mutableStateOf(false) }
 
-    // Almacena las fotos en formato Base64 para subida e imágenes decodificadas para vista previa
+    // Almacena las fotos en Base64; la vista previa se decodifica fuera del hilo de UI.
     val base64Photos = remember { mutableStateListOf<String>() }
     var isSubmitting by remember { mutableStateOf(false) }
     var previewZoomBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -534,14 +532,7 @@ fun SupportReportDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             itemsIndexed(base64Photos) { index, b64 ->
-                                val bitmap = remember(b64) {
-                                    try {
-                                        val decodedBytes = Base64.decode(b64, Base64.DEFAULT)
-                                        BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
-                                    } catch (e: Exception) {
-                                        null
-                                    }
-                                }
+                                val bitmap = rememberAttachment(b64, maxDimension = 640).value
 
                                 Box(
                                     modifier = Modifier
@@ -558,6 +549,14 @@ fun SupportReportDialog(
                                             modifier = Modifier
                                                 .fillMaxSize()
                                                 .coachClickable { previewZoomBitmap = bitmap }
+                                        )
+                                    } else {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier
+                                                .size(20.dp)
+                                                .align(Alignment.Center),
+                                            color = HextechCyan,
+                                            strokeWidth = 2.dp
                                         )
                                     }
 
@@ -614,7 +613,7 @@ fun SupportReportDialog(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             base64Photos.forEachIndexed { idx, b64 ->
-                                val analysis = remember(b64) { DevicePhotoModelDetector.analyzeBase64(b64) }
+                                val analysis = rememberPhotoAnalysis(b64).value
                                 if (analysis != null) {
                                     Text(
                                         text = com.example.util.tr("• Foto ${idx + 1}: ${analysis.primaryDeviceSummary}"),
