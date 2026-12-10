@@ -132,7 +132,7 @@ export function validateInput(input) {
     PURCHASE: ['plan', 'currency', 'language'], REDEEM: ['amount', 'network', 'wallet', 'binanceEmail', 'expectedFee'],
     RESOLVE: ['redemptionId', 'paid'], ADJUST: ['uid', 'amount', 'currency', 'addition', 'notify', 'title', 'customBody'],
     PREMIUM_GRANT: ['uid', 'days', 'extend'], PREMIUM_REMOVE: ['uid'], ROLE: ['uid', 'role'],
-    PREMIUM_RESOLVE: ['subscriptionId', 'approved'], SPONSOR: ['notice', 'expectedCost'], SPONSOR_RESOLVE: ['sponsorId', 'approved', 'queuedRequestId'], SUBSCRIBE: ['creatorUid'], UNSUBSCRIBE: ['creatorUid'], CLEANUP: [],
+    PREMIUM_RESOLVE: ['subscriptionId', 'approved', 'reason'], SPONSOR: ['notice', 'expectedCost'], SPONSOR_RESOLVE: ['sponsorId', 'approved', 'queuedRequestId'], SUBSCRIBE: ['creatorUid'], UNSUBSCRIBE: ['creatorUid'], CLEANUP: [],
     PURCHASE_ESSENCE: ['productId', 'purchaseToken', 'packageName', 'language']
   };
   ensure(fields[input.action] && Object.keys(input).every(k => ['action', 'id', ...fields[input.action]].includes(k)), 'invalid-argument', 'Operación no válida');
@@ -142,6 +142,7 @@ export function validateInput(input) {
   if (input.action === 'PREMIUM_RESOLVE') {
     ensure(typeof input.subscriptionId === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(input.subscriptionId), 'invalid-argument', 'Solicitud de suscripción no válida');
     ensure(typeof input.approved === 'boolean', 'invalid-argument', 'Decisión de suscripción no válida');
+    if (input.reason !== undefined) ensure(typeof input.reason === 'string' && input.reason.length <= 1000, 'invalid-argument', 'Motivo de resolución no válido');
   }
   if (input.action === 'PURCHASE_ESSENCE') {
     ensure(typeof input.productId === 'string' && /^[a-z0-9_]{1,64}$/.test(input.productId), 'invalid-argument', 'Producto de Esencia no válido');

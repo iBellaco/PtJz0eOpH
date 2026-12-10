@@ -59,7 +59,6 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
@@ -86,6 +85,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.example.MainActivity
 import com.example.R
 import com.example.data.WildRiftRepository
@@ -879,7 +879,10 @@ internal fun FloatingOverlayContent(
         }
     }
 
-    Box(modifier = Modifier.padding(2.dp)) {
+    // Keep the service-hosted overlay as a real full-size Compose surface. Modal
+    // confirmations rendered here must have a bounded window-sized layout; a
+    // wrap-content root can place the confirmation outside the visible overlay.
+    Box(modifier = Modifier.fillMaxSize().padding(2.dp)) {
         Column(horizontalAlignment = Alignment.Start) {
             if (!isExpanded) {
                 // Minimized Floating Bubble
@@ -1676,7 +1679,8 @@ internal fun FloatingOverlayContent(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(390.dp),
+                    .height(390.dp)
+                    .testTag("overlay_draft_picker"),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = HextechDarkBg),
                 border = androidx.compose.foundation.BorderStroke(1.5.dp, if (isAllySlot) AllyBlue else DangerRed)
@@ -1814,6 +1818,7 @@ internal fun FloatingOverlayContent(
                                         )
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     }
+                                    .testTag("overlay_draft_picker_champion")
                                     .padding(horizontal = 6.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1845,48 +1850,77 @@ internal fun FloatingOverlayContent(
         }
     }
 
-    if (pendingManualSelection != null) {
-        val pending = pendingManualSelection!!
+    pendingManualSelection?.let { pending ->
+        // A foreground-service overlay cannot safely open a platform dialog:
+        // it has no Activity window token. Render the confirmation as the last
+        // full-size sibling so it is visible above the picker on either side.
         val role = overlayDraftPickerDefaultRole(pending.slotIndex)
-        AlertDialog(
-            onDismissRequest = { pendingManualSelection = null },
-            title = {
-                Text(
-                    text = tr("Confirmar cambio manual"),
-                    color = HextechGold,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = "${tr("Cambiar")} " +
-                        "${tr(if (pending.isAlly) "aliado" else "rival")} " +
-                        "${role?.displayName?.let { com.example.util.tr(it) } ?: tr("slot")} " +
-                        "${tr("a")} ${com.example.util.tr(pending.champion.name)}? " +
-                        tr("El Auto-Scan seguirá detenido para respetar esta selección."),
-                    color = TextSecondary
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (state.applyManualChampionSelection(
-                            pending.isAlly,
-                            pending.slotIndex,
-                            pending.champion
-                        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(1f)
+                .background(Color.Black.copy(alpha = 0.72f))
+                .clickable { /* modal barrier */ }
+                .testTag("overlay_manual_confirmation_barrier"),
+            contentAlignment = Alignment.Center
+        ) {
+            Card(
+                modifier = Modifier
+                    .widthIn(min = 260.dp, max = 330.dp)
+                    .testTag("overlay_manual_confirmation"),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = HextechDarkBg),
+                border = BorderStroke(1.5.dp, HextechGold)
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = tr("Confirmar cambio manual"),
+                        color = HextechGold,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "${tr("Cambiar")} " +
+                            "${tr(if (pending.isAlly) "aliado" else "rival")} " +
+                            "${role?.displayName?.let { com.example.util.tr(it) } ?: tr("slot")} " +
+                            "${tr("a")} ${com.example.util.tr(pending.champion.name)}?\n" +
+                            tr("El Auto-Scan seguirá detenido para respetar esta selección."),
+                        color = TextSecondary,
+                        fontSize = 11.sp
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        pendingManualSelection = null
-                        showChampionPickerForSlot = null
+                        TextButton(
+                            onClick = { pendingManualSelection = null },
+                            modifier = Modifier.testTag("overlay_manual_cancel")
+                        ) {
+                            Text(tr("Cancelar"), color = TextMuted)
+                        }
+                        TextButton(
+                            onClick = {
+                                if (state.applyManualChampionSelection(
+                                        pending.isAlly,
+                                        pending.slotIndex,
+                                        pending.champion
+                                    )
+                                ) {
+                                    pendingManualSelection = null
+                                    showChampionPickerForSlot = null
+                                }
+                            },
+                            modifier = Modifier.testTag("overlay_manual_confirm")
+                        ) {
+                            Text(tr("Confirmar"), color = HextechCyan)
+                        }
                     }
-                }) {
-                    Text(tr("Confirmar"), color = HextechCyan)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingManualSelection = null }) {
-                    Text(tr("Cancelar"), color = TextMuted)
                 }
             }
-        )
+        }
     }
+
 }

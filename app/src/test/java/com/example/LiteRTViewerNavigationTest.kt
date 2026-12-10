@@ -66,6 +66,48 @@ class LiteRTViewerNavigationTest {
         }
     }
 
+    @Test fun `manual champion confirmation works for ally and rival without service dialog crash`() {
+        val state = overlayState(false)
+        state.showChampionPickerForSlot = Pair(true, 4)
+        renderOverlay(state)
+
+        // The real overlay is service-hosted. Both sides must use the in-place
+        // confirmation instead of trying to create an Activity dialog window.
+        compose.onNodeWithTag("overlay_draft_picker", useUnmergedTree = true)
+            .assertIsDisplayed()
+        compose.onAllNodesWithTag("overlay_draft_picker_champion", useUnmergedTree = true)
+            .onFirst()
+            .performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("overlay_manual_confirmation", useUnmergedTree = true)
+            .assertIsDisplayed()
+        compose.onNodeWithTag("overlay_manual_confirm", useUnmergedTree = true)
+            .performClick()
+        compose.runOnIdle {
+            assertNotNull(state.allies[4])
+            assertNotEquals("yuumi", state.allies[4]?.id)
+            assertFalse(state.autoScanEnabled)
+        }
+
+        state.showChampionPickerForSlot = Pair(false, 0)
+        compose.waitForIdle()
+        compose.onNodeWithTag("overlay_draft_picker", useUnmergedTree = true)
+            .assertIsDisplayed()
+        compose.onAllNodesWithTag("overlay_draft_picker_champion", useUnmergedTree = true)
+            .onFirst()
+            .performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("overlay_manual_confirmation", useUnmergedTree = true)
+            .assertIsDisplayed()
+        compose.onNodeWithTag("overlay_manual_confirm", useUnmergedTree = true)
+            .performClick()
+        compose.runOnIdle {
+            assertNotNull(state.enemies[0])
+            assertNotEquals("darius", state.enemies[0]?.id)
+            assertFalse(state.autoScanEnabled)
+        }
+    }
+
     @Test fun `resuming scan preserves detections role mapping and current report`() {
         val state = overlayState(false)
         val scanner = com.example.service.screen.DraftVisionScanner

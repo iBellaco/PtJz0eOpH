@@ -9,6 +9,7 @@ import com.example.model.Champion
 import com.example.model.LaneRole
 
 class OverlayState {
+    private val manualDraftMutationLock = Any()
     internal var trackedLastPick by mutableStateOf<Pair<Boolean, String>?>(null)
     internal var completedDraftLocked by androidx.compose.runtime.mutableStateOf(false)
     var isExpanded by androidx.compose.runtime.mutableStateOf(false)
@@ -65,34 +66,40 @@ class OverlayState {
 
     /** Apply only after the user confirms the pending manual choice. */
     internal fun applyManualChampionSelection(isAlly: Boolean, slotIndex: Int, champion: Champion): Boolean {
-        if (slotIndex !in 0 until 5) return false
+        if (slotIndex !in 0 until 5 || champion.id.isBlank()) return false
+        if (isAlly && slotIndex >= allies.size || !isAlly && slotIndex >= enemies.size) return false
         val roles = listOf(LaneRole.TOP, LaneRole.JUNGLE, LaneRole.MID, LaneRole.ADC, LaneRole.SUPPORT)
-        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
-            // A champion may not remain duplicated after a manual correction.
-            allies.indices.forEach { index ->
-                val isDifferentTarget = isAlly && index != slotIndex
-                if (allies[index]?.id == champion.id && (!isAlly || isDifferentTarget)) {
-                    allies[index] = null
-                    manualLockedAllySlots.remove(index)
+        val applied = runCatching {
+            synchronized(manualDraftMutationLock) {
+                androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+                    // A champion may not remain duplicated after a manual correction.
+                    allies.indices.forEach { index ->
+                        val isDifferentTarget = isAlly && index != slotIndex
+                        if (allies[index]?.id == champion.id && (!isAlly || isDifferentTarget)) {
+                            allies[index] = null
+                            manualLockedAllySlots.remove(index)
+                        }
+                    }
+                    enemies.indices.forEach { index ->
+                        val isDifferentTarget = !isAlly && index != slotIndex
+                        if (enemies[index]?.id == champion.id && (isAlly || isDifferentTarget)) {
+                            enemies[index] = null
+                            manualLockedEnemySlots.remove(index)
+                            roles.getOrNull(index)?.let(enemyConfidences::remove)
+                        }
+                    }
+                    if (isAlly) {
+                        allies[slotIndex] = champion
+                        manualLockedAllySlots[slotIndex] = true
+                    } else {
+                        enemies[slotIndex] = champion
+                        manualLockedEnemySlots[slotIndex] = true
+                        roles.getOrNull(slotIndex)?.let { enemyConfidences[it] = 100 }
+                    }
                 }
             }
-            enemies.indices.forEach { index ->
-                val isDifferentTarget = !isAlly && index != slotIndex
-                if (enemies[index]?.id == champion.id && (isAlly || isDifferentTarget)) {
-                    enemies[index] = null
-                    manualLockedEnemySlots.remove(index)
-                    enemyConfidences.remove(roles[index])
-                }
-            }
-            if (isAlly) {
-                allies[slotIndex] = champion
-                manualLockedAllySlots[slotIndex] = true
-            } else {
-                enemies[slotIndex] = champion
-                manualLockedEnemySlots[slotIndex] = true
-                enemyConfidences[roles[slotIndex]] = 100
-            }
-        }
+        }.isSuccess
+        if (!applied) return false
         completedDraftLocked = false
         trackedLastPick = null
         scanNoticeMessage = "Cambio manual confirmado: ${champion.name}"
