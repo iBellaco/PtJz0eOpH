@@ -404,6 +404,7 @@ object SubscriptionManager {
 
             supportReportsListener = db.collection("support_reports")
                 .whereEqualTo("userId", user.uid)
+                .whereEqualTo("adminOnly", false)
                 .addSnapshotListener { snapshot, error ->
                     if (error == null && snapshot != null) {
                         inboxSupportUidLoaded = true
@@ -417,6 +418,7 @@ object SubscriptionManager {
             if (!uEmail.isNullOrBlank()) {
                 supportReportsEmailListener = db.collection("support_reports")
                     .whereEqualTo("userEmail", uEmail.trim())
+                    .whereEqualTo("adminOnly", false)
                     .addSnapshotListener { snapshot, error ->
                         if (error == null && snapshot != null) {
                             inboxSupportEmailLoaded = true

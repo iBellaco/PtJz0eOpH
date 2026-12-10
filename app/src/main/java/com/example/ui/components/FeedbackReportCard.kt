@@ -173,6 +173,7 @@ internal fun ComprehensiveFeedbackCard(
         "STREAMER" -> Triple(HextechCyan, Icons.Default.SportsEsports, "STREAMER")
         "PREMIUM" -> Triple(HextechGold, Icons.Default.WorkspacePremium, "PREMIUM")
         "BUG" -> Triple(DangerRed, Icons.Default.BugReport, "BUG / ERROR")
+        "CRASH" -> Triple(DangerRed, Icons.Default.BugReport, "CRASHEO")
         "SUPPORT" -> Triple(HextechCyan, Icons.Default.SupportAgent, "SOPORTE")
         "DIAGNOSTIC" -> Triple(HextechCyan, Icons.Default.Speed, "Diagnóstico")
         "CALIBRATION" -> Triple(HextechCyan, Icons.Default.Tune, "COORDENADAS")

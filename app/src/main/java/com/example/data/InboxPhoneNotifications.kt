@@ -129,9 +129,9 @@ class InboxNotificationWorker(context: Context, parameters: WorkerParameters) : 
             val documents = page(profile.collection("messages").whereEqualTo("isRead", false), "messages")
                 .map { it.data.orEmpty() + ("id" to it.id) }
             val reports = com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("support_reports")
-            val support = page(reports.whereEqualTo("userId", uid), "support_uid").toMutableList()
+            val support = page(reports.whereEqualTo("userId", uid).whereEqualTo("adminOnly", false), "support_uid").toMutableList()
             user.email?.takeIf { it.isNotBlank() }?.let { email ->
-                support.addAll(page(reports.whereEqualTo("userEmail", email.trim()), "support_email"))
+                support.addAll(page(reports.whereEqualTo("userEmail", email.trim()).whereEqualTo("adminOnly", false), "support_email"))
             }
             InboxPhoneNotifications.update(applicationContext, uid, legacy + documents + support.map {
                 InboxPhoneNotificationPolicy.supportMessage(it.id, it.data.orEmpty())

@@ -3,6 +3,8 @@ package com.example.data
 /** Mirrors the inbox's canonical conversation IDs across its legacy and current sources. */
 object InboxNotificationPolicy {
     fun key(message: Map<String, Any>): String? {
+        val type = (message["type"] as? String).orEmpty().uppercase(java.util.Locale.ROOT)
+        if (message["adminOnly"] == true || type in setOf("DIAGNOSTICO", "CRASHEO")) return null
         val id = (message["id"] as? String).orEmpty()
         val reportId = (message["reportId"] as? String).orEmpty()
         val support = FeedbackRepository.isSupportMessage(message) || reportId.isNotBlank() || message["conversation"] != null ||

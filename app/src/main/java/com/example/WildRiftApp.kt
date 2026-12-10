@@ -53,32 +53,11 @@ open class WildRiftApp : Application(), ImageLoaderFactory {
             AppLogger.e("APP", "Error initializing Firebase App Check", e)
         }
 
-        // Global Exception Handler to guard against unexpected background thread crashes
-        val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, exception ->
-            AppLogger.e("CRASH", "Uncaught exception on thread ${thread.name}", exception)
-            val isGmsBrokerSecurityException = exception is SecurityException &&
-                    (exception.message?.contains("com.google.android.gms") == true ||
-                     exception.message?.contains("Unknown calling package") == true)
-            val isCaptureThreadException = (thread.name.contains("ScreenCapture", ignoreCase = true) ||
-                    thread.name.contains("ImageReader", ignoreCase = true) ||
-                    thread.name.contains("DefaultDispatcher", ignoreCase = true) ||
-                    exception.message?.contains("Buffer", ignoreCase = true) == true ||
-                    exception.message?.contains("VirtualDisplay", ignoreCase = true) == true ||
-                    exception.message?.contains("MediaProjection", ignoreCase = true) == true ||
-                    exception.message?.contains("media projection", ignoreCase = true) == true ||
-                    exception.message?.contains("bitmap", ignoreCase = true) == true ||
-                    exception.message?.contains("recycled", ignoreCase = true) == true ||
-                    exception.message?.contains("View not attached", ignoreCase = true) == true ||
-                    exception.message?.contains("BadTokenException", ignoreCase = true) == true ||
-                    exception.message?.contains("updateViewLayout", ignoreCase = true) == true ||
-                    exception.message?.contains("has already been added", ignoreCase = true) == true)
-            if (!isGmsBrokerSecurityException && !isCaptureThreadException) {
-                defaultExceptionHandler?.uncaughtException(thread, exception)
-            } else {
-                AppLogger.w("APP", "Suppressed non-fatal exception in background thread: ${exception.message}")
-            }
-        }
+        // CrashLogger retries only reports that could not be sent during the
+        // original crash. The direct attempt is bounded and private.
+        Handler(Looper.getMainLooper()).postDelayed({
+            com.example.util.CrashLogger.flushPending(this@WildRiftApp)
+        }, 2500L)
 
         try {
             com.example.data.local.WildRiftLocalCache.loadFromLocalCache(this)
