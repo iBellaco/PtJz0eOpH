@@ -119,7 +119,9 @@ object FeedbackRepository {
                     firestoreMap + mapOf("timestamp" to now))
             }
             batch.commit().await()
-            com.example.WildRiftApp.instance?.let { SupportReplyManager.saveConversation(it, reportId, history) }
+            if (!type.equals("CRASHEO", ignoreCase = true)) {
+                com.example.WildRiftApp.instance?.let { SupportReplyManager.saveConversation(it, reportId, history) }
+            }
             Log.d(TAG, "Feedback guardado exitosamente en la nube")
             Result.success(Unit)
         } catch (e: Exception) {
@@ -326,7 +328,7 @@ object FeedbackRepository {
         val hasReportId = m.containsKey("reportId") && (m["reportId"] as? String)?.isNotBlank() == true
         val hasAdminReply = m.containsKey("adminReply") && (m["adminReply"] as? String)?.isNotBlank() == true
         val hasConversation = m.containsKey("conversation") && (m["conversation"] as? List<*>)?.isNotEmpty() == true
-        val isSupportTag = tag in listOf("SUPPORT", "SOPORTE", "REPORTE", "TICKET", "PATROCINADOR", "SPONSOR", "PATROCINIO", "STREAMER", "PREMIUM")
+        val isSupportTag = tag in listOf("SUPPORT", "SOPORTE", "REPORTE", "TICKET", "PATROCINADOR", "SPONSOR", "PATROCINIO", "STREAMER", "PREMIUM", "DIAGNOSTICO", "CRASHEO")
         val isSupportTitle = title.startsWith("Soporte:", ignoreCase = true) ||
                 title.startsWith("Reporte:", ignoreCase = true) ||
                 title.startsWith("Patrocinio:", ignoreCase = true) ||
@@ -342,8 +344,8 @@ object FeedbackRepository {
     suspend fun getActiveSupportReportIds(): Set<String> = withContext(Dispatchers.IO) {
         val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser ?: return@withContext emptySet()
         val reports = FirebaseFirestore.getInstance().collection("support_reports")
-        val byId = reports.whereEqualTo("userId", user.uid).get().await().documents
-        val byEmail = if (user.email.isNullOrBlank()) emptyList() else reports.whereEqualTo("userEmail", user.email).get().await().documents
+        val byId = reports.whereEqualTo("userId", user.uid).whereEqualTo("adminOnly", false).get().await().documents
+        val byEmail = if (user.email.isNullOrBlank()) emptyList() else reports.whereEqualTo("userEmail", user.email).whereEqualTo("adminOnly", false).get().await().documents
         (byId + byEmail).filterNot { it.getBoolean("deleted") == true || it.getBoolean("isDeleted") == true }.map { it.id }.toSet()
     }
 

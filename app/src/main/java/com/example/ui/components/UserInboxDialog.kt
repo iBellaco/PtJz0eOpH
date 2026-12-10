@@ -141,17 +141,18 @@ fun UserInboxDialog(
         fun updateTickets() { supportReportMessages = (byEmail + byId).values.toList() }
         fun ticket(doc: com.google.firebase.firestore.DocumentSnapshot): Map<String, Any>? {
             val raw = doc.data.orEmpty()
-            if (raw["adminOnly"] == true || raw["type"]?.toString()?.equals("DIAGNOSTICO", ignoreCase = true) == true) return null
+            val privateType = raw["type"]?.toString()?.uppercase(Locale.ROOT)
+            if (raw["adminOnly"] == true || privateType in setOf("DIAGNOSTICO", "CRASHEO")) return null
             val report = com.example.data.SupportReportDecoder.decode(doc.id, doc.data.orEmpty()) ?: return null
             return doc.data.orEmpty() + mapOf(
                 "id" to doc.id, "reportId" to doc.id, "title" to report.title, "content" to report.description,
                 "description" to report.description,
                 "timestamp" to (com.example.data.SupportReportDecoder.timestampMillis(report.createdAt) ?: 0L))
         }
-        listeners += db.collection("support_reports").whereEqualTo("userId", userUid).addSnapshotListener { snapshot, error ->
+        listeners += db.collection("support_reports").whereEqualTo("userId", userUid).whereEqualTo("adminOnly", false).addSnapshotListener { snapshot, error ->
             if (error == null && snapshot != null) { byId.clear(); snapshot.documents.forEach { doc -> ticket(doc)?.let { byId[doc.id] = it } }; updateTickets() }
         }
-        if (userEmail.isNotBlank()) listeners += db.collection("support_reports").whereEqualTo("userEmail", userEmail).addSnapshotListener { snapshot, error ->
+        if (userEmail.isNotBlank()) listeners += db.collection("support_reports").whereEqualTo("userEmail", userEmail).whereEqualTo("adminOnly", false).addSnapshotListener { snapshot, error ->
             if (error == null && snapshot != null) { byEmail.clear(); snapshot.documents.forEach { doc -> ticket(doc)?.let { byEmail[doc.id] = it } }; updateTickets() }
         }
         onDispose { listeners.forEach { it.remove() } }
@@ -189,7 +190,8 @@ fun UserInboxDialog(
         fun processMessage(m: Map<String, Any>) {
             val id = m["id"] as? String ?: return
             val reportId = m["reportId"] as? String ?: id
-            if (m["adminOnly"] == true || m["type"]?.toString()?.equals("DIAGNOSTICO", ignoreCase = true) == true) return
+            val privateType = m["type"]?.toString()?.uppercase(Locale.ROOT)
+            if (m["adminOnly"] == true || privateType in setOf("DIAGNOSTICO", "CRASHEO")) return
             if (!FeedbackRepository.isSupportMessage(m) && deletedIds.contains(id)) return
 
             val isDeleted = (m["isDeleted"] as? Boolean) == true ||
