@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1430,8 +1431,10 @@ internal fun FloatingOverlayContent(
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(4.dp))
+                                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                     .clickable { onClose() }
-                                    .padding(4.dp)
+                                    .padding(horizontal = 4.dp, vertical = 4.dp)
+                                    .testTag("overlay_stop_assistant")
                             )
 
                             val autoScanColor by animateColorAsState(

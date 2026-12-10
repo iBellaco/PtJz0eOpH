@@ -135,7 +135,14 @@ object SystemPermissionHelper {
      * Detiene el servicio en primer plano de la superposición flotante.
      */
     fun stopFloatingService(context: Context) {
-        // stopService no intenta lanzar un servicio desde segundo plano en Android 12+.
+        // Deliver the same explicit shutdown action used by the notification and
+        // overlay footer before the defensive stopService call. Some OEM builds
+        // keep a foreground projection alive for a short time after stopService.
+        runCatching {
+            context.startService(Intent(context, FloatingAssistantService::class.java).apply {
+                action = FloatingAssistantService.ACTION_STOP
+            })
+        }
         context.stopService(Intent(context, FloatingAssistantService::class.java))
     }
 
