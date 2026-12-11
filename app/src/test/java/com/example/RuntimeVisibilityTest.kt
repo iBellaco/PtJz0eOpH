@@ -432,9 +432,11 @@ class RuntimeVisibilityTest(private val screen: String) {
             "essence-plans-insufficient" -> {
                 for (plan in listOf("MONTHLY", "SIX_MONTHS", "ANNUAL", "EIGHTEEN_MONTHS", "TWO_YEARS")) for (currency in listOf("BLUE", "ORANGE"))
                     compose.onNodeWithTag("premium_${plan}_$currency").performScrollTo().assertIsEnabled()
-                compose.onNodeWithTag("premium_MONTHLY_BLUE").performClick()
+                compose.onNodeWithTag("premium_MONTHLY_BLUE").performScrollTo().assertIsDisplayed().performClick()
+                compose.waitForIdle()
                 Assert.assertEquals("BUY:BLUE", copiedSummary)
-                compose.onNodeWithTag("premium_MONTHLY_ORANGE").performClick()
+                compose.onNodeWithTag("premium_MONTHLY_ORANGE").performScrollTo().assertIsDisplayed().performClick()
+                compose.waitForIdle()
                 Assert.assertEquals("BUY:ORANGE", copiedSummary)
             }
             "storage-summary", "storage-summary-partial" -> {
