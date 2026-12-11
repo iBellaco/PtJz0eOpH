@@ -19,9 +19,9 @@ import kotlin.coroutines.resumeWithException
 
 /** Only a private command is submitted here. The trusted worker owns every balance and receipt. */
 class EconomyPendingException : IllegalStateException(appTr(
-    "Tienes una solicitud pendiente. No se descontarán esencias hasta que el administrador la apruebe; espera su decisión y no la repitas."))
+    "La compra sigue siendo confirmada por el servicio. No la repitas; vuelve a consultar en unos segundos."))
 class EconomyReviewException : IllegalStateException(appTr(
-    "Tu solicitud requiere revisión. Contacta con Soporte; no la repitas."))
+    "La compra quedó en recuperación automática. No la repitas; vuelve a consultar en unos segundos."))
 class EconomyUnconfirmedException : IllegalStateException(com.google.firebase.FirebaseApp.getInstance()
     .applicationContext.getString(com.example.R.string.operation_unconfirmed))
 

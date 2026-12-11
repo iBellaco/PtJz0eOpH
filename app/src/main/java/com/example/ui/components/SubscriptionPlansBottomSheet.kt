@@ -49,7 +49,6 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
     var selected by remember { mutableStateOf<Pair<EssencePremiumPlan, EssenceCurrency>?>(null) }
     var operationId by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var submitted by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     if (selected == null) {
@@ -58,17 +57,11 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                 PremiumPlansOverview(blue, orange)
                 PanelReadControl(NotificationPanel.PLANS)
                 if (PremiumAccessPolicy.isLifetime(role, secondary, claim)) Text(tr("Tu acceso premium es vitalicio"), color = HextechGold)
-                else EssencePlanOptions(blue, orange, !busy && !submitted) { plan, currency ->
-                    if (submitted) return@EssencePlanOptions
+                else EssencePlanOptions(blue, orange, !busy) { plan, currency ->
                     operationId = java.util.UUID.randomUUID().toString(); feedback = null; selected = plan to currency
                 }
-                if (submitted) Text(
-                    tr("Ya hay una solicitud pendiente. No se descontarán esencias hasta que el administrador la apruebe; espera su decisión."),
-                    color = HextechGold,
-                    style = MaterialTheme.typography.bodyMedium
-                )
                 feedback?.let { Text(tr(it), color = HextechCyan) }
-                Text(tr("Elige tu plan y confirma para enviar la solicitud. No se descontarán esencias hasta que el administrador la apruebe."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(tr("Elige tu plan y confirma. El saldo y la activación Premium se procesan automáticamente."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Cerrar")) }
             }
         }
@@ -79,7 +72,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
             title = { Text(tr("Confirmar suscripción")) },
             text = { Column {
                 Text(
-                    tr("Se comprobará que tengas {0} {1}. No se descontarán esencias hasta la aprobación; el plan {2} añadirá {3} días a tu tiempo premium.")
+                    tr("Se comprobará que tengas {0} {1}. El cargo y la activación son automáticos; el plan {2} añadirá {3} días a tu tiempo premium.")
                         .replace("{0}", plan.cost(currency).toString())
                         .replace("{1}", currency.abbreviation)
                         .replace("{2}", planLabel)
@@ -94,8 +87,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                     busy = false
                     if (result.isSuccess) {
                         selected = null
-                        submitted = true
-                        feedback = "Solicitud enviada. No se descontaron esencias; espera la aprobación del administrador."
+                        feedback = "Suscripción activada"
                     }
                     else feedback = economyFailure(result.exceptionOrNull())
                 }
