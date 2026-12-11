@@ -15,57 +15,47 @@ async function test(name, fn) { await fn(); console.log(`PASS server economy: ${
 const call = (action, id, fields = {}, caller = action === 'REDEEM' ? auth(owner.uid, true) : owner) => executeEconomy(db, caller, {action, id, ...fields});
 try {
   for (const uid of [owner.uid, admin.uid, other.uid]) await db.doc(`users/${uid}`).set({...base, role: uid === admin.uid ? 'admin' : 'creador'});
-  await test('Premium request validates balance and waits for administrator approval before charging', async () => {
+  await test('Premium purchase validates, charges and activates atomically', async () => {
     const ref = db.doc(`users/${owner.uid}`), before = (await ref.get()).data();
     const purchaseId = 'premium_monthly_blue_pending';
     await call('PURCHASE', purchaseId, {plan: 'MONTHLY', currency: 'BLUE'});
     const after = (await ref.get()).data();
     const old = before.premiumUntil.toMillis?.() ?? before.premiumUntil;
-    assert.equal(after.premiumUntil.toMillis?.() ?? after.premiumUntil, old);
-    assert.equal(after.blueEssence, before.blueEssence);
+    assert.equal(after.premiumUntil, old + 30 * 86400000);
+    assert.equal(after.blueEssence, before.blueEssence - 100);
     const pending = await db.doc(`pending_premium_subscriptions/${purchaseId}`).get();
-    assert.equal(pending.get('status'), 'PENDING');
-    assert.equal(pending.get('chargeOnApproval'), true);
-    assert.equal(pending.get('essenceDebited'), false);
-    assert.equal(pending.get('blueEssenceAtRequest'), before.blueEssence);
+    assert.equal(pending.get('status'), 'APPROVED');
+    assert.equal(pending.get('chargeOnApproval'), false);
+    assert.equal(pending.get('essenceDebited'), true);
+    assert.equal(pending.get('automatic'), true);
     const support = await db.doc(`support_reports/subscription_${purchaseId}`).get();
-    assert.equal(support.get('status'), 'PENDING');
+    assert.equal(support.get('status'), 'AUTO_APPROVED');
     assert.equal(support.get('adminOnly'), true);
     assert.equal(support.get('tag'), 'SUSCRIPCION');
     assert.equal((await db.doc(`users/${owner.uid}/messages/subscription_pending_${purchaseId}`).get()).exists, false);
-    const duplicate = await call('PURCHASE', 'premium_second_pending', {plan: 'MONTHLY', currency: 'BLUE'});
-    assert.equal(duplicate.duplicatePending, true);
-    assert.equal(duplicate.operationId, purchaseId);
-    assert.equal((await ref.get()).get('blueEssence'), before.blueEssence);
-    assert.equal((await db.collection('pending_premium_subscriptions').where('userId', '==', owner.uid).get()).docs.filter(doc => doc.get('status') === 'PENDING').length, 1);
-    assert.equal((await db.doc(`premium_subscription_locks/${owner.uid}`).get()).get('subscriptionId'), purchaseId);
+    const duplicate = await call('PURCHASE', purchaseId, {plan: 'MONTHLY', currency: 'BLUE'});
+    assert.equal(duplicate.replay, true);
+    assert.equal((await ref.get()).get('blueEssence'), before.blueEssence - 100);
     await call('PREMIUM_RESOLVE', 'premium_monthly_blue_approval', {subscriptionId: purchaseId, approved: true}, admin);
     const approved = (await ref.get()).data();
     assert.equal(approved.premiumUntil, old + 30 * 86400000);
     assert.equal(approved.blueEssence, before.blueEssence - 100);
     assert.equal((await db.doc(`pending_premium_subscriptions/${purchaseId}`).get()).get('status'), 'APPROVED');
     assert.equal((await db.doc(`pending_premium_subscriptions/${purchaseId}`).get()).get('essenceDebited'), true);
-    assert.equal((await db.doc(`support_reports/subscription_${purchaseId}`).get()).get('status'), 'ACCEPTED');
+    assert.equal((await db.doc(`support_reports/subscription_${purchaseId}`).get()).get('status'), 'AUTO_APPROVED');
     const resultMessage = await db.doc(`users/${owner.uid}/messages/subscription_result_${purchaseId}`).get();
     assert.equal(resultMessage.get('status'), 'APPROVED');
     assert.equal(resultMessage.get('tag'), 'GENERAL');
     await call('PREMIUM_RESOLVE', 'premium_monthly_blue_approval_retry', {subscriptionId: purchaseId, approved: true}, admin);
     assert.equal((await ref.get()).get('blueEssence'), before.blueEssence - 100);
   });
-  await test('a rejected new Premium request does not charge or refund essence', async () => {
-    const id = 'premium_monthly_orange_rejected', ref = db.doc(`users/${owner.uid}`), before = (await ref.get()).get('orangeEssence');
-    await call('PURCHASE', id, {plan: 'MONTHLY', currency: 'ORANGE'});
-    assert.equal((await ref.get()).get('orangeEssence'), before);
-    await Promise.all([
-      call('PREMIUM_RESOLVE', 'premium_reject_one', {subscriptionId: id, approved: false, reason: 'Plan no disponible'}, admin),
-      call('PREMIUM_RESOLVE', 'premium_reject_two', {subscriptionId: id, approved: false, reason: 'Plan no disponible'}, admin)
-    ]);
-    assert.equal((await ref.get()).get('orangeEssence'), before);
-    assert.equal((await db.doc(`pending_premium_subscriptions/${id}`).get()).get('status'), 'REJECTED');
-    assert.equal((await db.doc(`users/${owner.uid}/economy_operations/premium_refund_${id}`).get()).exists, false);
-    assert.match((await db.doc(`users/${owner.uid}/messages/subscription_result_${id}`).get()).get('content'), /No se descontaron/);
-    await call('PREMIUM_RESOLVE', 'premium_reject_retry', {subscriptionId: id, approved: false}, admin);
-    assert.equal((await ref.get()).get('orangeEssence'), before);
+  await test('insufficient Premium balance is rejected without creating a charge', async () => {
+    const uid = 'economy-insufficient-premium', ref = db.doc(`users/${uid}`);
+    await ref.set({role: 'free', blueEssence: 0, orangeEssence: 0, premiumUntil: 0});
+    await assert.rejects(call('PURCHASE', 'premium_insufficient_balance', {plan: 'MONTHLY', currency: 'BLUE'}, auth(uid)), /Esencias insuficientes/);
+    assert.equal((await ref.get()).get('blueEssence'), 0);
+    assert.equal((await db.doc('users/economy-insufficient-premium/economy_operations/premium_insufficient_balance').get()).exists, false);
+    assert.equal((await db.doc('pending_premium_subscriptions/premium_insufficient_balance').get()).exists, false);
   });
   await test('legacy charged Premium requests still refund once on rejection', async () => {
     const uid = 'economy-legacy-premium', ref = db.doc(`users/${uid}`);
@@ -90,39 +80,50 @@ try {
     assert.equal((await ref.get()).get('orangeEssence'), 100);
     assert.equal((await db.doc(`users/${uid}/economy_operations/premium_refund_legacy_premium_request`).get()).get('cost'), 9);
   });
+  await test('a legacy uncharged request is activated automatically on retry', async () => {
+    const uid = 'economy-legacy-auto', ref = db.doc(`users/${uid}`);
+    await ref.set({role: 'free', blueEssence: 100, orangeEssence: 0, premiumUntil: 0,
+      pendingPremiumSubscriptionId: 'legacy_auto_request'});
+    await db.doc('pending_premium_subscriptions/legacy_auto_request').set({
+      id: 'legacy_auto_request', userId: uid, userName: 'Legacy Auto', userEmail: 'legacy-auto@test.invalid',
+      plan: 'MONTHLY', label: '1 mes', currency: 'BLUE', cost: 100, days: 30,
+      status: 'PENDING', isApproved: false, chargeOnApproval: true, essenceDebited: false,
+      supportReportId: 'subscription_legacy_auto_request', createdAtMillis: Date.now()
+    });
+    await db.doc('premium_subscription_locks/economy-legacy-auto').set({
+      userId: uid, subscriptionId: 'legacy_auto_request', status: 'PENDING',
+      plan: 'MONTHLY', currency: 'BLUE', cost: 100, days: 30, chargeOnApproval: true, essenceDebited: false
+    });
+    const result = await executeEconomy(db, auth(uid), {action: 'PURCHASE', id: 'legacy_auto_retry', plan: 'MONTHLY', currency: 'BLUE', language: 'es'});
+    assert.equal(result.automatic, true);
+    assert.equal((await ref.get()).get('blueEssence'), 0);
+    assert.equal((await ref.get()).get('premiumUntil') > Date.now(), true);
+    assert.equal((await db.doc('pending_premium_subscriptions/legacy_auto_request').get()).get('status'), 'APPROVED');
+  });
   await test('retry is idempotent and a changed payload cannot reuse its identifier', async () => {
     const id = 'premium_retry_pending', ref = db.doc(`users/${owner.uid}`), before = (await ref.get()).data();
     await call('PURCHASE', id, {plan: 'MONTHLY', currency: 'BLUE'});
     const pending = (await ref.get()).data();
-    assert.equal(pending.blueEssence, before.blueEssence);
+    assert.equal(pending.blueEssence, before.blueEssence - 100);
     await call('PURCHASE', id, {plan: 'MONTHLY', currency: 'BLUE'});
-    assert.equal((await ref.get()).get('blueEssence'), before.blueEssence);
+    assert.equal((await ref.get()).get('blueEssence'), before.blueEssence - 100);
     await assert.rejects(call('PURCHASE', id, {plan: 'ANNUAL', currency: 'BLUE'}), /identificador/);
-    await call('PREMIUM_RESOLVE', 'premium_retry_cleanup', {subscriptionId: id, approved: false}, admin);
   });
   await test('two concurrent purchases cannot overdraw', async () => {
     await db.doc('users/economy-poor').set({role: 'free', orangeEssence: 10});
     const outcomes = await Promise.allSettled(['one', 'two'].map(id => call('PURCHASE', `concurrent_${id}`, {plan: 'MONTHLY', currency: 'ORANGE'}, auth('economy-poor'))));
-    assert.equal(outcomes.filter(r => r.status === 'fulfilled').length, 2);
-    assert.equal(outcomes.filter(r => r.status === 'fulfilled' && r.value.duplicatePending === true).length, 1);
-    assert.equal((await db.doc('users/economy-poor').get()).get('orangeEssence'), 10);
-    const pending = (await db.collection('pending_premium_subscriptions').where('userId', '==', 'economy-poor').get()).docs.filter(doc => doc.get('status') === 'PENDING');
-    assert.equal(pending.length, 1);
-    assert.equal((await db.doc('premium_subscription_locks/economy-poor').get()).get('subscriptionId'), pending[0].id);
-    await call('PREMIUM_RESOLVE', 'premium_concurrent_approval', {subscriptionId: pending[0].id, approved: true}, admin);
+    assert.equal(outcomes.filter(r => r.status === 'fulfilled').length, 1);
+    assert.equal(outcomes.filter(r => r.status === 'rejected').length, 1);
     assert.equal((await db.doc('users/economy-poor').get()).get('orangeEssence'), 1);
   });
-  await test('approval automatically rejects when the balance changed while pending', async () => {
+  await test('the server transaction uses the current balance at purchase time', async () => {
     const uid = 'economy-balance-race', ref = db.doc(`users/${uid}`);
     await ref.set({role: 'free', blueEssence: 100, orangeEssence: 0, premiumUntil: 0});
-    await executeEconomy(db, auth(uid), {action: 'PURCHASE', id: 'balance_race_request', plan: 'MONTHLY', currency: 'BLUE', language: 'es'});
-    await ref.update({blueEssence: 0});
-    const result = await executeEconomy(db, admin, {action: 'PREMIUM_RESOLVE', id: 'balance_race_approval', subscriptionId: 'balance_race_request', approved: true});
-    assert.equal(result.status, 'REJECTED');
-    assert.equal(result.autoRejected, true);
-    assert.equal((await ref.get()).get('premiumUntil'), 0);
+    const result = await executeEconomy(db, auth(uid), {action: 'PURCHASE', id: 'balance_race_request', plan: 'MONTHLY', currency: 'BLUE', language: 'es'});
+    assert.equal(result.status, 'APPROVED');
+    assert.equal(result.automatic, true);
+    assert.equal((await ref.get()).get('premiumUntil') > Date.now(), true);
     assert.equal((await ref.get()).get('blueEssence'), 0);
-    assert.match((await db.doc(`users/${uid}/messages/subscription_result_balance_race_request`).get()).get('content'), /Saldo insuficiente/);
   });
   const destination = {amount: 10, network: 'ERC20', wallet: '0x1111111111111111111111111111111111111111', binanceEmail: '', expectedFee: 5};
   await test('retired redemption rejects old clients without debiting', async () => {
@@ -334,10 +335,10 @@ try {
     await processQueue(db,identities,{manualReview:true});
     assert.equal((await profile.get()).get('blueEssence'),before);
   });
-  await test('concurrent private workers execute one request and preserve a private result',async()=>{
+  await test('concurrent private workers execute one automatic purchase and preserve a private result',async()=>{
     await queueRef.set(queued('queue_concurrent_01'));
     await Promise.all([processQueue(db,identities),processQueue(db,identities)]);
-    assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),500);
+    assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),400);
     assert.equal((await queueRef.get()).get('status'),'COMPLETED');
     assert.equal((await db.doc(`economy_results/${queueUid}~queue_concurrent_01`).get()).get('result.ok'),true);
     await executeEconomy(db,admin,{action:'PREMIUM_RESOLVE',id:'queue_concurrent_approval',subscriptionId:'queue_concurrent_01',approved:true});
@@ -357,17 +358,17 @@ try {
     assert.ok((await db.doc('system_config/app_notices').get()).get('notices').some(n=>n.id===id));
     assert.equal((await db.doc(`app_notices/${id}`).get()).exists,true);
   });
-  await test('an interrupted worker recovers an expired lease without charging before approval',async()=>{
+  await test('an interrupted worker recovers an expired lease without a second automatic charge',async()=>{
     const request=queued('queue_lost_commit_01');
     await executeEconomy(db,auth(queueUid),request.payload);
     await queueRef.set({...request,status:'PROCESSING',lease:'lost-worker',leaseUntil:Date.now()-1});
     await processQueue(db,identities);
-    assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),400);
+    assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),300);
     assert.equal((await queueRef.get()).get('status'),'COMPLETED');
     await executeEconomy(db,admin,{action:'PREMIUM_RESOLVE',id:'queue_lost_commit_approval',subscriptionId:'queue_lost_commit_01',approved:true});
     assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),300);
   });
-  await test('transient failures recover the same request without charging before approval',async()=>{
+  await test('transient failures recover the same automatic purchase',async()=>{
     const before=(await db.doc(`users/${queueUid}`).get()).get('blueEssence');
     await queueRef.set(queued('queue_transient_01'));
     let now=Date.now();
@@ -376,11 +377,9 @@ try {
     now=(await queueRef.get()).get('leaseUntil')+1;
     await processQueue(db,identities,{clock:()=>now});
     assert.equal((await queueRef.get()).get('status'),'COMPLETED');
-    assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),before);
-    await executeEconomy(db,admin,{action:'PREMIUM_RESOLVE',id:'queue_transient_approval',subscriptionId:'queue_transient_01',approved:true});
     assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),before-100);
   });
-  await test('repeated unconfirmed failures require review without opening a charge',async()=>{
+  await test('repeated unconfirmed failures recover automatically without duplicating a charge',async()=>{
     const before=(await db.doc(`users/${queueUid}`).get()).get('blueEssence');
     await queueRef.set(queued('queue_review_01'));
     let now=Date.now();
@@ -397,19 +396,15 @@ try {
     assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),before);
     await processQueue(db,identities,{clock:()=>now+86400000,manualReview:true});
     assert.equal((await queueRef.get()).get('status'),'COMPLETED');
-    assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),before);
-    await executeEconomy(db,admin,{action:'PREMIUM_RESOLVE',id:'queue_review_approval',subscriptionId:'queue_review_01',approved:true});
     assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),before-100);
   });
-  await test('manual review recognizes an earlier request without charging before approval',async()=>{
+  await test('queue recovery recognizes an earlier automatic purchase without charging twice',async()=>{
     const request=queued('queue_review_committed_01');
     const before=(await db.doc(`users/${queueUid}`).get()).get('blueEssence');
     await executeEconomy(db,auth(queueUid),request.payload);
     await queueRef.set({...request,status:'REVIEW',attempts:8,reviewReason:'UNCONFIRMED'});
     await processQueue(db,identities,{manualReview:true});
     assert.equal((await queueRef.get()).get('status'),'COMPLETED');
-    assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),before);
-    await executeEconomy(db,admin,{action:'PREMIUM_RESOLVE',id:'queue_review_committed_approval',subscriptionId:'queue_review_committed_01',approved:true});
     assert.equal((await db.doc(`users/${queueUid}`).get()).get('blueEssence'),before-100);
   });
   await test('a queued document cannot grant admin authority; current Auth claims govern execution',async()=>{
