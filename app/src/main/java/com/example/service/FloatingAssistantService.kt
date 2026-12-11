@@ -370,7 +370,7 @@ class FloatingAssistantService : Service(), LifecycleOwner, ViewModelStoreOwner,
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            stopSelf()
+            stopOverlay()
             return START_NOT_STICKY
         }
         if (intent?.action == ACTION_CAPTURE_AUTH_CANCELLED) {
@@ -416,6 +416,25 @@ class FloatingAssistantService : Service(), LifecycleOwner, ViewModelStoreOwner,
             }
         }
         return START_NOT_STICKY
+    }
+
+    /**
+     * Stops every overlay resource immediately, including the projection and
+     * the foreground notification. This is shared by the footer button, the
+     * drag-to-close target and the notification action so all exit paths have
+     * identical behavior on Android 12+ and OEM builds.
+     */
+    private fun stopOverlay() {
+        if (isDestroyed) return
+        ScreenCaptureManager.clearPendingMediaProjection()
+        overlayState.autoScanEnabled = false
+        overlayState.isScanning = false
+        com.example.service.screen.DraftVisionScanner.showCalibrationBoxes.value = false
+        removeFloatingOverlay()
+        try {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } catch (_: Throwable) {}
+        stopSelf()
     }
 
     private fun initializePendingProjection(): Boolean {
@@ -486,6 +505,8 @@ class FloatingAssistantService : Service(), LifecycleOwner, ViewModelStoreOwner,
             screenCaptureManager?.release()
             screenCaptureManager = null
         } catch (_: Exception) {}
+
+        try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Throwable) {}
 
         // 3. Notificar fin de ciclo de vida y limpiar ViewModelStore de forma segura
         try {
@@ -672,7 +693,7 @@ class FloatingAssistantService : Service(), LifecycleOwner, ViewModelStoreOwner,
                             state = overlayState,
                             isLandscapeMode = isDeviceLandscape.value,
                             screenCaptureManager = screenCaptureManager,
-                            onClose = { stopSelf() },
+                            onClose = { stopOverlay() },
                             onDragDelta = { dx, dy, isDragging, isEnded ->
                                 val currentMetrics = resources.displayMetrics
                                 val currentScreenWidth = currentMetrics.widthPixels
@@ -689,44 +710,51 @@ class FloatingAssistantService : Service(), LifecycleOwner, ViewModelStoreOwner,
                                 params.y = (params.y + dy).coerceIn(0, maxY)
 
                                 if (!isOverlayExpanded) {
+                                    val bubbleWidth = this@apply.width.takeIf { it > 0 } ?: currentWidth
+                                    val bubbleHeight = this@apply.height.takeIf { it > 0 } ?: currentHeight
+
+                                    fun isOverCloseTarget(left: Int, top: Int): Boolean {
+                                        val targetLocation = IntArray(2)
+                                        val target = closeTargetComposeView
+                                        val targetIsMeasured = target != null && target.width > 0 && target.height > 0
+                                        if (targetIsMeasured) target.getLocationOnScreen(targetLocation)
+                                        return OverlayClosePolicy.isOverCloseTarget(
+                                            bubbleLeft = left,
+                                            bubbleTop = top,
+                                            bubbleWidth = bubbleWidth,
+                                            bubbleHeight = bubbleHeight,
+                                            screenWidth = currentScreenWidth,
+                                            screenHeight = currentScreenHeight,
+                                            density = density,
+                                            measuredTargetLeft = targetLocation[0].takeIf { targetIsMeasured },
+                                            measuredTargetTop = targetLocation[1].takeIf { targetIsMeasured },
+                                            measuredTargetWidth = target?.width?.takeIf { targetIsMeasured },
+                                            measuredTargetHeight = target?.height?.takeIf { targetIsMeasured }
+                                        )
+                                    }
+
                                     if (isDragging) {
                                         isCloseTargetVisible = true
-                                        // Centro de la burbuja flotante
-                                        val bubbleLocation = IntArray(2)
-                                        this@apply.getLocationOnScreen(bubbleLocation)
-                                        val bubbleCenterX = bubbleLocation[0] + dx + this@apply.width / 2
-                                        val bubbleCenterY = bubbleLocation[1] + dy + this@apply.height / 2
-
-                                        // Centro del target circular inferior
-                                        val targetLocation = IntArray(2)
-                                        closeTargetComposeView?.getLocationOnScreen(targetLocation)
-                                        val targetCenterX = targetLocation[0] + (closeTargetComposeView?.width ?: 0) / 2
-                                        val targetCenterY = targetLocation[1] + (closeTargetComposeView?.height ?: 0) / 2
-
-                                        val dist = kotlin.math.hypot(
-                                            (bubbleCenterX - targetCenterX).toDouble(),
-                                            (bubbleCenterY - targetCenterY).toDouble()
-                                        )
-
-                                        val isOver = (closeTargetComposeView?.height ?: 0) > 0 && dist < (72 * density)
-                                        isCloseTargetHovered = isOver
+                                        // params already contains this drag delta. Do not
+                                        // add dx/dy a second time to a measured location.
+                                        isCloseTargetHovered = isOverCloseTarget(params.x, params.y)
                                     } else {
-                                        // Re-evaluate at release using the positions actually displayed.
+                                        // Re-evaluate at release using both the requested
+                                        // WindowManager position and the last visible position.
                                         val releasedBubble = IntArray(2)
-                                        val releasedTarget = IntArray(2)
                                         this@apply.getLocationOnScreen(releasedBubble)
-                                        closeTargetComposeView?.getLocationOnScreen(releasedTarget)
-                                        val releaseDistance = kotlin.math.hypot(
-                                            (releasedBubble[0] + this@apply.width / 2 - releasedTarget[0] - (closeTargetComposeView?.width ?: 0) / 2).toDouble(),
-                                            (releasedBubble[1] + this@apply.height / 2 - releasedTarget[1] - (closeTargetComposeView?.height ?: 0) / 2).toDouble())
-                                        val shouldClose = isEnded && (closeTargetComposeView?.height ?: 0) > 0 && releaseDistance < 72 * density
+                                        val shouldClose = isEnded && (
+                                            isCloseTargetHovered ||
+                                                isOverCloseTarget(params.x, params.y) ||
+                                                isOverCloseTarget(releasedBubble[0], releasedBubble[1])
+                                            )
                                         isCloseTargetVisible = false
                                         isCloseTargetHovered = false
 
                                         if (shouldClose) {
                                             this@apply.visibility = android.view.View.GONE
                                             closeTargetComposeView?.visibility = android.view.View.GONE
-                                            stopSelf()
+                                            stopOverlay()
                                         } else {
                                             // Conservar exactamente el punto donde se soltó. La
                                             // burbuja minimizada debe poder quedarse en cualquier
