@@ -108,6 +108,15 @@ class LiteRTViewerNavigationTest {
         }
     }
 
+    @Test fun `stop assistant control has a reliable touch target`() {
+        var closed = false
+        renderOverlay(overlayState(false), onClose = { closed = true })
+        compose.onNodeWithTag("overlay_stop_assistant", useUnmergedTree = true)
+            .assertIsDisplayed()
+            .performClick()
+        assertTrue(closed)
+    }
+
     @Test fun `resuming scan preserves detections role mapping and current report`() {
         val state = overlayState(false)
         val scanner = com.example.service.screen.DraftVisionScanner
@@ -170,11 +179,14 @@ class LiteRTViewerNavigationTest {
         compose.onNodeWithTag("send_device_diagnostic").assertDoesNotExist()
     }
 
-    private fun renderOverlay(state: com.example.service.OverlayState) {
+    private fun renderOverlay(
+        state: com.example.service.OverlayState,
+        onClose: () -> Unit = {}
+    ) {
         compose.setContent {
             com.example.ui.theme.MyApplicationTheme {
                 com.example.service.FloatingOverlayContent(state, isLandscapeMode = false,
-                    screenCaptureManager = null, onClose = {}, onDragDelta = { _, _, _, _ -> },
+                    screenCaptureManager = null, onClose = onClose, onDragDelta = { _, _, _, _ -> },
                     onExpandedChange = {}, onCompactModeChange = {})
             }
         }

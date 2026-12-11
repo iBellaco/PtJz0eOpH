@@ -690,7 +690,7 @@ object AppNoticeManager {
             .map { it.horizontalMediaFor(com.example.util.AppLanguage.current.value).trim() }
             .filter { it.startsWith("https://", ignoreCase = true) }
             .filterNot { com.example.ui.components.NoticeMediaUtils.isVideo(appContext, it) }
-            .distinct().take(2).forEach { url ->
+            .distinct().take(4).forEach { url ->
                 if (!preloadedImages.add(url)) return@forEach
                 mediaScope.launch {
                     try {
@@ -700,6 +700,8 @@ object AppNoticeManager {
                                 .size(512, 512)
                                 .memoryCachePolicy(coil.request.CachePolicy.ENABLED)
                                 .diskCachePolicy(coil.request.CachePolicy.ENABLED)
+                                .networkCachePolicy(coil.request.CachePolicy.ENABLED)
+                                .crossfade(false)
                                 .build()
                         )
                     } catch (error: Exception) {

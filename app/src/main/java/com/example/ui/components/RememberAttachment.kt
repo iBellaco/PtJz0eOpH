@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import com.example.util.DevicePhotoModelDetector
 
 private val attachmentDecoders = Semaphore(2)
 
@@ -33,6 +34,17 @@ internal fun rememberAttachment(encoded: String, maxDimension: Int = 1600): Stat
                     options.inJustDecodeBounds = false
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
                 }.getOrNull()
+            }
+        }
+    }
+
+/** Reads attachment dimensions off the UI thread so support previews stay responsive. */
+@Composable
+internal fun rememberPhotoAnalysis(encoded: String): State<DevicePhotoModelDetector.DevicePhotoAnalysis?> =
+    produceState<DevicePhotoModelDetector.DevicePhotoAnalysis?>(null, encoded) {
+        value = withContext(Dispatchers.IO) {
+            attachmentDecoders.withPermit {
+                runCatching { DevicePhotoModelDetector.analyzeBase64(encoded) }.getOrNull()
             }
         }
     }

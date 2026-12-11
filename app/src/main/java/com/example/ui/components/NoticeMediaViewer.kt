@@ -55,9 +55,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import java.io.File
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import com.example.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 object NoticeMediaUtils {
@@ -224,7 +227,10 @@ object NoticeMediaUtils {
                     if (cached != null && cached.exists()) {
                         retriever.setDataSource(cached.absolutePath)
                     } else {
-                        retriever.setDataSource(trimmed, HashMap())
+                        // No bloquees la composición ni abras una segunda descarga
+                        // solo para conocer la orientación de un vídeo remoto.
+                        retriever.release()
+                        return false
                     }
                 }
                 val widthStr = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
@@ -411,6 +417,45 @@ object NoticeMediaUtils {
     }
 }
 
+/** Resolves large data-URI images on IO; remote URLs can start Coil immediately. */
+@Composable
+private fun rememberNoticeImageModel(context: Context, normalizedUrl: String): Any? {
+    val initialModel: Any? = remember(normalizedUrl) {
+        when {
+            normalizedUrl.startsWith("data:image/", ignoreCase = true) -> null
+            normalizedUrl.startsWith("file://", ignoreCase = true) -> {
+                File(Uri.parse(normalizedUrl).path ?: "")
+            }
+            else -> normalizedUrl
+        }
+    }
+
+    return produceState<Any?>(initialValue = initialModel, key1 = normalizedUrl) {
+        if (normalizedUrl.startsWith("data:image/", ignoreCase = true)) {
+            value = withContext(Dispatchers.IO) {
+                com.example.util.NoticeMediaStorageManager.decodeDataUriToBytes(normalizedUrl)
+                    ?: normalizedUrl
+            }
+        }
+    }.value
+}
+
+/** Reads local media bounds off the UI thread; remote images use a fast horizontal fallback. */
+@Composable
+private fun rememberNoticeMediaVertical(context: Context, normalizedUrl: String, forcedVertical: Boolean = false): Boolean {
+    return produceState<Boolean?>(
+        initialValue = if (forcedVertical) true else null,
+        key1 = normalizedUrl,
+        key2 = forcedVertical
+    ) {
+        if (!forcedVertical) {
+            value = withContext(Dispatchers.IO) {
+                NoticeMediaUtils.isMediaVertical(context, normalizedUrl)
+            }
+        }
+    }.value ?: forcedVertical
+}
+
 @Composable
 fun NoticeMediaViewer(
     mediaUrl: String,
@@ -429,7 +474,7 @@ fun NoticeMediaViewer(
     val ytVideoId = remember(normalizedUrl) { NoticeMediaUtils.extractYouTubeVideoId(normalizedUrl) }
     val isWebVideo = remember(normalizedUrl) { NoticeMediaUtils.isWebVideoUrl(normalizedUrl) }
     val isVideo = remember(normalizedUrl) { NoticeMediaUtils.isVideo(context, normalizedUrl) }
-    val isVertical = remember(normalizedUrl, context) { NoticeMediaUtils.isMediaVertical(context, normalizedUrl) }
+    val isVertical = rememberNoticeMediaVertical(context, normalizedUrl)
 
     val containerModifier = if (isFullscreen) {
         modifier.fillMaxSize()
@@ -627,14 +672,18 @@ fun NoticeMediaViewer(
             )
         } else {
             // Image rendering (from Gallery, Base64 Data URL, or Image URL)
-            val imageModel = remember(normalizedUrl) {
-                if (normalizedUrl.startsWith("data:image/")) {
-                    com.example.util.NoticeMediaStorageManager.decodeDataUriToBytes(normalizedUrl) ?: normalizedUrl
-                } else if (normalizedUrl.startsWith("file://")) {
-                    val path = Uri.parse(normalizedUrl).path ?: ""
-                    java.io.File(path)
-                } else {
-                    normalizedUrl
+            val imageModel = rememberNoticeImageModel(context, normalizedUrl)
+            val imageRequest = remember(imageModel) {
+                imageModel?.let {
+                    ImageRequest.Builder(context)
+                        .data(it)
+                        .memoryCachePolicy(CachePolicy.ENABLED)
+                        .diskCachePolicy(CachePolicy.ENABLED)
+                        .networkCachePolicy(CachePolicy.ENABLED)
+                        .crossfade(false)
+                        .placeholder(com.example.R.drawable.ic_placeholder_loading)
+                        .error(com.example.R.drawable.ic_placeholder_loading)
+                        .build()
                 }
             }
 
@@ -650,14 +699,22 @@ fun NoticeMediaViewer(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                AsyncImage(
-                    model = imageModel,
-                    contentDescription = com.example.util.tr("Multimedia de Anuncio"),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(if (isFullscreen) 0.dp else 10.dp)),
-                    contentScale = if (isFullscreen) ContentScale.Fit else ContentScale.Crop
-                )
+                if (imageRequest != null) {
+                    AsyncImage(
+                        model = imageRequest,
+                        contentDescription = com.example.util.tr("Multimedia de Anuncio"),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(if (isFullscreen) 0.dp else 10.dp)),
+                        contentScale = if (isFullscreen) ContentScale.Fit else ContentScale.Crop
+                    )
+                } else {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = HextechCyan,
+                        strokeWidth = 2.dp
+                    )
+                }
 
                 if (!isFullscreen && onExpand != null) {
                     Box(
@@ -1208,8 +1265,10 @@ fun NoticeMediaFullscreenDialog(
     val activity = context as? Activity
     val trimmedUrl = mediaUrl.trim()
     val isVideo = remember(trimmedUrl) { NoticeMediaUtils.isVideo(context, trimmedUrl) }
-    val isVerticalMedia = remember(trimmedUrl, isVertical) {
-        isVertical || NoticeMediaUtils.isMediaVertical(context, trimmedUrl)
+    val isVerticalMedia = if (!isVideo) {
+        isVertical
+    } else {
+        rememberNoticeMediaVertical(context, trimmedUrl, isVertical)
     }
 
     // Control de rotación de pantalla
