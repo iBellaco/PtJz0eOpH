@@ -9,11 +9,11 @@ object EconomyRequestPolicy {
      * the optional callable transport is unavailable.
      */
     private val queueableActions = setOf(
-        "PURCHASE", "SUBSCRIBE", "UNSUBSCRIBE", "SPONSOR",
+        "SUBSCRIBE", "UNSUBSCRIBE", "SPONSOR",
         "RESOLVE", "SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE"
     )
 
-    /** Privileged retries reuse the same server id and are therefore idempotent. */
+    /** Privileged retries and legacy Premium rows reuse the same server id and are therefore idempotent. */
     private val privilegedDirectRetryActions = setOf(
         "RESOLVE", "SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE"
     )

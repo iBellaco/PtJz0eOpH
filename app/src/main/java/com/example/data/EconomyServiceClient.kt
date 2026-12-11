@@ -153,6 +153,10 @@ object EconomyServiceClient {
             }
             throw IllegalStateException(appTr("No se pudo completar la operación. Vuelve a intentarlo."))
         }
+        // A Premium purchase must never become a reservation in the fallback
+        // queue. If the direct callable is unavailable, keep the same local
+        // operation id so the user can retry safely after connectivity returns.
+        if (isPremiumPurchase) throw EconomyUnconfirmedException()
         // Personal advertisements may use the trusted queue even for staff accounts.
         // The trusted worker verifies privileged commands again before applying them.
         check(EconomyRequestPolicy.canQueue(action, admin)) {

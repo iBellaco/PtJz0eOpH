@@ -57,6 +57,18 @@ try {
     assert.equal((await db.doc('users/economy-insufficient-premium/economy_operations/premium_insufficient_balance').get()).exists, false);
     assert.equal((await db.doc('pending_premium_subscriptions/premium_insufficient_balance').get()).exists, false);
   });
+  await test('a Premium purchase extends an active subscription cumulatively', async () => {
+    const uid = 'economy-cumulative-premium', ref = db.doc(`users/${uid}`), now = Date.now();
+    const activeUntil = now + 15 * 86400000;
+    await ref.set({role: 'free', blueEssence: 550, orangeEssence: 0, premiumUntil: Timestamp.fromMillis(activeUntil)});
+    const result = await executeEconomy(db, auth(uid), {
+      action: 'PURCHASE', id: 'premium_cumulative_six_months', plan: 'SIX_MONTHS', currency: 'BLUE', language: 'es'
+    }, () => now);
+    assert.equal(result.status, 'APPROVED');
+    assert.equal((await ref.get()).get('blueEssence'), 0);
+    assert.equal((await ref.get()).get('premiumUntil'), activeUntil + 180 * 86400000);
+    assert.equal((await db.doc('pending_premium_subscriptions/premium_cumulative_six_months').get()).get('status'), 'APPROVED');
+  });
   await test('legacy charged Premium requests still refund once on rejection', async () => {
     const uid = 'economy-legacy-premium', ref = db.doc(`users/${uid}`);
     await ref.set({role: 'free', blueEssence: 100, orangeEssence: 91, premiumUntil: 0,

@@ -36,7 +36,9 @@ import com.example.model.PremiumAccessPolicy
 import com.example.ui.theme.*
 import com.example.util.*
 import kotlinx.coroutines.launch
-import androidx.compose.ui.platform.LocalContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +52,8 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
     var operationId by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
+    var essenceStoreCurrency by remember { mutableStateOf<EssenceCurrency?>(null) }
+    val premiumUntil by SubscriptionManager.premiumUntil.collectAsState()
     val scope = rememberCoroutineScope()
     if (selected == null) {
         ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = HextechDarkBg) {
@@ -57,9 +61,17 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                 PremiumPlansOverview(blue, orange)
                 PanelReadControl(NotificationPanel.PLANS)
                 if (PremiumAccessPolicy.isLifetime(role, secondary, claim)) Text(tr("Tu acceso premium es vitalicio"), color = HextechGold)
-                else EssencePlanOptions(blue, orange, !busy) { plan, currency ->
-                    operationId = java.util.UUID.randomUUID().toString(); feedback = null; selected = plan to currency
-                }
+                else EssencePlanOptions(
+                    blue = blue,
+                    orange = orange,
+                    enabled = !busy,
+                    onChoose = { plan, currency ->
+                        operationId = java.util.UUID.randomUUID().toString()
+                        feedback = null
+                        selected = plan to currency
+                    },
+                    onBuyEssence = { currency -> essenceStoreCurrency = currency }
+                )
                 feedback?.let { Text(tr(it), color = HextechCyan) }
                 Text(tr("Elige tu plan y confirma. El saldo y la activación Premium se procesan automáticamente."), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Cerrar")) }
@@ -68,16 +80,33 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
     }
     selected?.let { (plan, currency) ->
         val planLabel = tr(plan.labelKey)
+        val now = System.currentTimeMillis()
+        val currentUntil = premiumUntil?.takeIf { it > now }
+        val estimatedUntil = PremiumAccessPolicy.extend(currentUntil, plan.days, now)
+        val estimatedDate = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }.format(Date(estimatedUntil))
+        val balanceAfter = (if (currency == EssenceCurrency.BLUE) blue else orange) - plan.cost(currency)
         AlertDialog(onDismissRequest = { if (!busy) selected = null },
             title = { Text(tr("Confirmar suscripción")) },
             text = { Column {
                 Text(
-                    tr("Se comprobará que tengas {0} {1}. El cargo y la activación son automáticos; el plan {2} añadirá {3} días a tu tiempo premium.")
+                    tr("Se comprobará que tengas {0} {1} disponibles. No se reservará el saldo: el cargo y la activación son automáticos.")
                         .replace("{0}", plan.cost(currency).toString())
                         .replace("{1}", currency.abbreviation)
-                        .replace("{2}", planLabel)
-                        .replace("{3}", plan.days.toString())
                 )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr(if (currentUntil != null)
+                        "Tu Premium actual se conservará y se añadirán {0} días. Fecha final estimada: {1}."
+                    else
+                        "El plan {0} añadirá {1} días a tu tiempo Premium. Fecha final estimada: {2}.")
+                        .replace("{0}", if (currentUntil != null) plan.days.toString() else planLabel)
+                        .replace("{1}", if (currentUntil != null) estimatedDate else plan.days.toString())
+                        .replace("{2}", estimatedDate)
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(tr("Saldo después del cargo: {0} {1}.")
+                    .replace("{0}", balanceAfter.toString())
+                    .replace("{1}", currency.abbreviation), color = TextSecondary)
                 feedback?.let { Text(tr(it), color = DangerRed) }
             } },
             confirmButton = { TextButton(enabled = !busy, modifier = Modifier.testTag("premium_purchase_confirm"), onClick = {
@@ -94,13 +123,23 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
             }) { Text(tr(if (busy) "Procesando…" else "Confirmar")) } },
             dismissButton = { TextButton(enabled = !busy, onClick = { selected = null; feedback = null }) { Text(tr("Cancelar")) } })
     }
+    essenceStoreCurrency?.let { currency ->
+        BuyEssenceDialog(
+            isAdmin = false,
+            initialCurrency = currency.name,
+            onDismiss = { essenceStoreCurrency = null }
+        )
+    }
 }
 
 @Composable
 fun EssencePlanOptions(blue: Long, orange: Long, enabled: Boolean = true,
-    onChoose: (EssencePremiumPlan, EssenceCurrency) -> Unit) {
+    onChoose: (EssencePremiumPlan, EssenceCurrency) -> Unit,
+    onBuyEssence: (EssenceCurrency) -> Unit = {}) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         EssencePremiumPlan.entries.forEach { plan ->
+            val blueAvailable = blue >= plan.blueCost
+            val orangeAvailable = orange >= plan.orangeCost
             Surface(color = HextechSurface, border = BorderStroke(1.dp, if (plan != EssencePremiumPlan.MONTHLY) HextechGold else HextechCyan.copy(alpha = 0.6f)), shape = RoundedCornerShape(20.dp)) {
                 Box(Modifier.fillMaxWidth()) {
                     if (plan == EssencePremiumPlan.TWO_YEARS) {
@@ -131,17 +170,19 @@ fun EssencePlanOptions(blue: Long, orange: Long, enabled: Boolean = true,
                         }
                         if (plan != EssencePremiumPlan.MONTHLY) Text(tr("Más tiempo, mejor valor"), color = HextechGold, style = MaterialTheme.typography.labelMedium)
                         Text(tr("{0} días de Premium").replace("{0}", plan.days.toString()), color = TextSecondary)
-                        Button(onClick = { onChoose(plan, EssenceCurrency.BLUE) }, enabled = enabled && blue >= plan.blueCost,
+                        Button(onClick = { if (blueAvailable) onChoose(plan, EssenceCurrency.BLUE) else onBuyEssence(EssenceCurrency.BLUE) }, enabled = enabled,
                             modifier = Modifier.fillMaxWidth().testTag("premium_${plan.name}_BLUE"),
-                            shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechCyanContent)) { Text("${plan.blueCost} ${tr("Esencias Azules")}") }
-                        SavingsBadge(plan, EssenceCurrency.BLUE)
-                        if (orange > 0) {
-                            OutlinedButton(onClick = { onChoose(plan, EssenceCurrency.ORANGE) }, enabled = enabled && orange >= plan.orangeCost,
-                                modifier = Modifier.fillMaxWidth().testTag("premium_${plan.name}_ORANGE"), shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, Color(0xFFFF9E1B)), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF9E1B))) { Text("${plan.orangeCost} ${tr("Esencias Naranjas")}") }
-                            SavingsBadge(plan, EssenceCurrency.ORANGE)
+                            shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = HextechCyan, contentColor = HextechCyanContent)) {
+                            Text(if (blueAvailable) "${plan.blueCost} ${tr("Esencias Azules")}" else tr("Comprar {0} EA").replace("{0}", plan.blueCost.toString()))
                         }
-                        if (blue < plan.blueCost && orange < plan.orangeCost) Text(tr("Esencias insuficientes"), color = TextMuted)
+                        SavingsBadge(plan, EssenceCurrency.BLUE)
+                        OutlinedButton(onClick = { if (orangeAvailable) onChoose(plan, EssenceCurrency.ORANGE) else onBuyEssence(EssenceCurrency.ORANGE) }, enabled = enabled,
+                            modifier = Modifier.fillMaxWidth().testTag("premium_${plan.name}_ORANGE"), shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, Color(0xFFFF9E1B)), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF9E1B))) {
+                            Text(if (orangeAvailable) "${plan.orangeCost} ${tr("Esencias Naranjas")}" else tr("Comprar {0} EN").replace("{0}", plan.orangeCost.toString()))
+                        }
+                        SavingsBadge(plan, EssenceCurrency.ORANGE)
+                        if (!blueAvailable && !orangeAvailable) Text(tr("Esencias insuficientes"), color = TextMuted)
                     }
                 }
             }
