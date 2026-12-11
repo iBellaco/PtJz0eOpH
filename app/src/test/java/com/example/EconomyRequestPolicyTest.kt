@@ -5,7 +5,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EconomyRequestPolicyTest {
-    @Test fun everyServerCommandCanUseTheTrustedFallbackWhenDirectTransportIsUnavailable() {
+    @Test fun premiumPurchasesNeverUseTheTrustedFallbackQueue() {
+        assertFalse(EconomyRequestPolicy.canQueue("PURCHASE", administrator = false))
+        assertFalse(EconomyRequestPolicy.canQueue("PURCHASE", administrator = true))
         assertTrue(EconomyRequestPolicy.canQueue("SPONSOR", administrator = true))
         assertTrue(EconomyRequestPolicy.canQueue("SPONSOR", administrator = false))
         for (action in listOf("ADJUST", "ROLE", "PREMIUM_GRANT", "PREMIUM_REMOVE", "RESOLVE", "REDEEM", "CLEANUP")) {
