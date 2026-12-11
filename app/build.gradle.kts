@@ -24,8 +24,8 @@ android {
     applicationId = "com.wrcoach"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1422
-    versionName = "0.0.24"
+    versionCode = 1423
+    versionName = "0.0.25"
     ndk {
       abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
     }
