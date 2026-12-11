@@ -103,6 +103,171 @@ async function executeEssencePurchase(db, auth, input, now, digest) {
   const {shouldConsume, ...result} = settlement;
   return result;
 }
+
+/**
+ * Premium purchases are settled atomically. The old flow created a pending
+ * administrator request and charged only after a second decision; that made
+ * repeated taps look harmless while the request was waiting in the queue.
+ * This transaction validates the current server price and balance, debits the
+ * selected essence and extends Premium together. The operation id, lock and
+ * receipt make retries safe without requiring the administration app.
+ */
+async function executePremiumPurchase(db, auth, input, now, digest) {
+  const uid = auth.uid;
+  const profile = db.doc(`users/${uid}`);
+  const operation = profile.collection('economy_operations').doc(input.id);
+  const history = profile.collection('subscription_history').doc(input.id);
+  const lockRef = db.doc(`premium_subscription_locks/${uid}`);
+  return db.runTransaction(async tx => {
+    const accountSnapshot = await tx.get(profile);
+    const deletionSnapshot = await tx.get(db.doc(`account_deletions/${uid}`));
+    const operationSnapshot = await tx.get(operation);
+    const historySnapshot = await tx.get(history);
+    const lockSnapshot = await tx.get(lockRef);
+    const account = accountSnapshot.data();
+    allowedAccount(account, deletionSnapshot.data());
+    if (operationSnapshot.exists) {
+      ensure(operationSnapshot.get('fingerprint') === digest && operationSnapshot.get('actorUid') === auth.uid,
+        'already-exists', 'El identificador ya pertenece a otra operación');
+      return {ok: true, account: visible(account, uid), replay: true, status: 'APPROVED'};
+    }
+
+    const lock = lockSnapshot.data() ?? {};
+    const lockedId = typeof lock.subscriptionId === 'string' ? lock.subscriptionId : '';
+    const lockedStatus = String(lock.status ?? '').toUpperCase();
+    const accountPendingId = typeof account.pendingPremiumSubscriptionId === 'string'
+      ? account.pendingPremiumSubscriptionId : '';
+    const candidateIds = [...new Set([accountPendingId,
+      isPremiumPendingStatus(lockedStatus) ? lockedId : ''].filter(Boolean))];
+    const pendingEntries = [];
+    for (const candidateId of candidateIds) {
+      const pendingRef = db.doc(`pending_premium_subscriptions/${candidateId}`);
+      const pendingSnapshot = await tx.get(pendingRef);
+      if (pendingSnapshot.exists && isPremiumPendingStatus(pendingSnapshot.get('status'))) {
+        pendingEntries.push({id: candidateId, ref: pendingRef, snapshot: pendingSnapshot});
+      }
+    }
+    ensure(pendingEntries.length < 2 || pendingEntries[0].id === pendingEntries[1].id,
+      'failed-precondition', 'La cuenta tiene más de una solicitud de suscripción pendiente');
+    const pendingEntry = pendingEntries[0];
+    const pending = pendingEntry?.snapshot.data() ?? null;
+    const subscriptionId = pendingEntry?.id ?? input.id;
+    const pendingRef = pendingEntry?.ref ?? db.doc(`pending_premium_subscriptions/${subscriptionId}`);
+    const supportReportId = pending?.supportReportId ?? `subscription_${subscriptionId}`;
+    const supportRef = db.doc(`support_reports/${supportReportId}`);
+
+    let plan = input.plan;
+    let currency = input.currency;
+    let label;
+    let cost;
+    let days;
+    let premiumUntil;
+    let charged = true;
+    if (pending) {
+      const pendingPlan = String(pending.plan ?? '').toUpperCase();
+      const pendingCurrency = String(pending.currency ?? '').toUpperCase();
+      ensure(pendingPlan === input.plan && pendingCurrency === input.currency,
+        'already-exists', 'Ya tienes otra compra de Premium en recuperación');
+      plan = pendingPlan;
+      currency = pendingCurrency;
+      label = String(pending.label ?? 'Premium');
+      cost = integer(pending.cost, 1);
+      days = integer(pending.days, 1, 3650);
+      // Requests from the short-lived legacy contract could already have been
+      // charged. They are activated here without a second debit.
+      charged = !(pending.essenceDebited === true && pending.chargeOnApproval === false);
+      if (charged) {
+        const result = premiumPurchase(account, plan, currency, now, false);
+        label = result.label; cost = result.cost; days = result.days; premiumUntil = result.until;
+      } else {
+        const validationAccount = {...account,
+          [currency === 'BLUE' ? 'blueEssence' : 'orangeEssence']: balance(account, currency) + cost};
+        premiumUntil = premiumPurchase(validationAccount, plan, currency, now, false).until;
+      }
+    } else {
+      const result = premiumPurchase(account, plan, currency, now, false);
+      label = result.label; cost = result.cost; days = result.days; premiumUntil = result.until;
+    }
+
+    const abbreviation = currency === 'BLUE' ? 'EA' : 'EN';
+    const language = input.language === 'pt' ? 'pt' : (pending?.language === 'pt' ? 'pt' : 'es');
+    const field = currency === 'BLUE' ? 'blueEssence' : 'orangeEssence';
+    const remaining = charged ? integer(balance(account, currency) - cost) : balance(account, currency);
+    const text = language === 'pt'
+      ? `Sua assinatura Premium (${label}) foi ativada automaticamente. ${charged ? `Foram descontadas ${cost} ${abbreviation}.` : 'O pagamento já havia sido registrado.'} O Premium está ativo até ${new Date(premiumUntil).toISOString()}.`
+      : `Tu suscripción Premium (${label}) se activó automáticamente. ${charged ? `Se descontaron ${cost} ${abbreviation}.` : 'El pago ya estaba registrado.'} Premium está activo hasta ${new Date(premiumUntil).toISOString()}.`;
+    const record = receipt(subscriptionId, now, 'ESSENCE_PURCHASE', `Suscripción Premium ${label}`,
+      charged ? `-${cost} ${abbreviation}` : 'Cargo ya registrado', 'Completado', days);
+    const updates = {
+      [field]: remaining,
+      premiumUntil,
+      subscriptionPlan: `Suscripción Premium ${label}`,
+      pendingPremiumSubscriptionId: FieldValue.delete(),
+      lastEconomyOperation: input.id
+    };
+    const settledPending = {
+      ...(pending ?? {}), id: subscriptionId, operationId: subscriptionId, userId: uid,
+      userName: pending?.userName ?? account.name ?? 'Usuario', userEmail: pending?.userEmail ?? (auth.token.email ?? ''),
+      plan, label, currency, cost, days, status: 'APPROVED', isApproved: true,
+      chargeOnApproval: false, billingMode: 'IMMEDIATE', essenceDebited: true,
+      resolvedAtMillis: now, resolvedAt: serverTime(), premiumUntil,
+      automatic: true, automaticAtMillis: now, requestVersion: 4
+    };
+    const resultMessage = {
+      id: `subscription_result_${subscriptionId}`,
+      title: language === 'pt' ? 'Assinatura Premium ativada' : 'Suscripción Premium activada',
+      content: text, tag: 'GENERAL', panel: 'INBOX', timestamp: now, timestampMillis: now,
+      createdAt: serverTime(), isRead: false, status: 'APPROVED', subscriptionId,
+      historyRecord: record
+    };
+    const supportRecord = {
+      id: supportReportId, reportId: supportReportId, subscriptionId, subscriberUid: uid, userId: uid,
+      userName: pending?.userName ?? account.name ?? 'Usuario', userEmail: pending?.userEmail ?? (auth.token.email ?? ''),
+      title: 'Suscripción Premium activada automáticamente', description: text, content: text,
+      tag: 'SUSCRIPCION', type: 'SUSCRIPCION', language, panel: 'FEEDBACK',
+      staffVisible: false, adminOnly: true, userCanReply: false, staffRead: true,
+      status: 'AUTO_APPROVED', isCompleted: true, premiumDecision: 'AUTO_APPROVED',
+      premiumDecisionAtMillis: now, premiumUntil, timestamp: now, createdAt: serverTime(),
+      updatedAt: serverTime(), lastMessageAt: serverTime(), adminReply: text,
+      lastAdminReply: text, repliedBy: 'Sistema Coach', repliedAt: serverTime(), conversation: []
+    };
+    const operationData = {
+      id: subscriptionId, userId: uid, actorUid: auth.uid, action: 'PURCHASE',
+      fingerprint: digest, timestamp: now, createdAt: serverTime(), receipt: record,
+      kind: 'PREMIUM_PURCHASE', billingMode: 'IMMEDIATE', plan, currency, cost, days,
+      status: 'APPROVED', essenceDebited: true, charged: charged ? cost : 0,
+      automatic: true, premiumUntil
+    };
+    const existingOperationRef = profile.collection('economy_operations').doc(subscriptionId);
+    const existingHistoryRef = profile.collection('subscription_history').doc(subscriptionId);
+    const existingOperationSnapshot = subscriptionId === input.id ? operationSnapshot : await tx.get(existingOperationRef);
+    const existingHistorySnapshot = subscriptionId === input.id ? historySnapshot : await tx.get(existingHistoryRef);
+
+    tx.update(profile, updates);
+    tx.set(lockRef, {
+      userId: uid, subscriptionId, status: 'APPROVED', plan, currency, cost, days,
+      chargeOnApproval: false, essenceDebited: true, automatic: true,
+      resolvedAtMillis: now, updatedAtMillis: now, updatedAt: serverTime()
+    }, {merge: true});
+    tx.set(pendingRef, settledPending, {merge: true});
+    tx.set(profile.collection('messages').doc(`subscription_result_${subscriptionId}`), resultMessage, {merge: true});
+    tx.set(supportRef, supportRecord, {merge: true});
+    if (existingOperationSnapshot.exists) tx.set(existingOperationRef, {...existingOperationSnapshot.data(), ...operationData}, {merge: true});
+    else tx.create(existingOperationRef, operationData);
+    if (existingHistorySnapshot.exists) tx.set(existingHistoryRef, {...existingHistorySnapshot.data(), ...record}, {merge: true});
+    else tx.set(existingHistoryRef, record, {merge: true});
+    if (subscriptionId !== input.id) {
+      tx.create(operation, {...operationData, id: input.id, sourceOperationId: subscriptionId, fingerprint: digest});
+      tx.set(history, {...record, id: input.id, sourceOperationId: subscriptionId}, {merge: true});
+    }
+    return {
+      ok: true, account: visible({...account, ...updates}, uid), status: 'APPROVED',
+      subscriptionId, premiumActivated: true, automatic: true, charged: charged ? cost : 0,
+      replay: subscriptionId !== input.id
+    };
+  });
+}
+
 function publicSponsorNotice(id, data) {
   const allowed = ['title', 'content', 'videoUrl', 'videoUrlEs', 'videoUrlPt', 'expandedImageUrl', 'expandedImageUrlEs', 'expandedImageUrlPt', 'externalUrl', 'titleColor', 'contentColor',
     'budget', 'budgetUnit', 'durationValue', 'durationUnit', 'isApproved', 'isEnabled', 'approvedAtMillis', 'expiresAtMillis', 'languageScope', 'chargedEssence'];
@@ -120,7 +285,7 @@ export async function resolvePremiumSubscription(
   approved,
   now = Date.now(),
   resolutionOperationId = `premium_resolution_${subscriptionId}`,
-  {allowMissing = false, reason = ''} = {}
+  {allowMissing = false, reason = '', automatic = false} = {}
 ) {
   ensure(typeof subscriptionId === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(subscriptionId), 'invalid-argument', 'Solicitud de suscripción no válida');
   ensure(typeof approved === 'boolean', 'invalid-argument', 'Decisión de suscripción no válida');
@@ -203,8 +368,8 @@ export async function resolvePremiumSubscription(
     const premiumUntil = decisionApproved ? integer(Math.max(deadline(account.premiumUntil), now) + days * DAY) : deadline(account.premiumUntil);
     const text = decisionApproved
       ? (language === 'pt'
-        ? `Sua solicitação de Premium (${label}) foi aprovada. Foram descontadas ${cost} ${abbreviation}. O Premium está ativo até ${new Date(premiumUntil).toISOString()}.`
-        : `Tu solicitud de Premium (${label}) fue aprobada. Se descontaron ${cost} ${abbreviation}. Premium está activo hasta ${new Date(premiumUntil).toISOString()}.`)
+        ? `Sua assinatura Premium (${label}) foi ativada${automatic ? ' automaticamente' : ''}. Foram descontadas ${cost} ${abbreviation}. O Premium está ativo até ${new Date(premiumUntil).toISOString()}.`
+        : `Tu suscripción Premium (${label}) se activó${automatic ? ' automáticamente' : ''}. Se descontaron ${cost} ${abbreviation}. Premium está activo hasta ${new Date(premiumUntil).toISOString()}.`)
       : (language === 'pt'
         ? `Sua solicitação de Premium (${label}) foi rejeitada. ${shouldRefund ? `${cost} ${abbreviation} foram devolvidas ao seu saldo` : 'Nenhuma essência foi descontada'}${resolutionReason ? `: ${resolutionReason}` : '.'}`
         : `Tu solicitud de Premium (${label}) fue rechazada. ${shouldRefund ? `Se devolvieron ${cost} ${abbreviation} a tu saldo` : 'No se descontaron esencias'}${resolutionReason ? `: ${resolutionReason}` : '.'}`);
@@ -243,7 +408,7 @@ export async function resolvePremiumSubscription(
       resolvedAt: serverTime(), resolutionOperationId, premiumUntil: decisionApproved ? premiumUntil : 0,
       essenceDebited: essenceWasDebited || shouldCharge,
       chargedAtMillis: shouldCharge ? now : (pending.chargedAtMillis ?? 0),
-      refundedAtMillis: shouldRefund ? now : (pending.refundedAtMillis ?? 0),
+      refundedAtMillis: shouldRefund ? now : (pending.refundedAtMillis ?? 0), automatic,
       resolutionReason
     }, {merge: true});
     tx.set(premiumLockRef, {
@@ -267,10 +432,10 @@ export async function resolvePremiumSubscription(
     if (pendingMessageSnapshot.exists) tx.set(pendingMessageRef, {...pendingMessage, status: finalStatus, resolvedAtMillis: now, content: text}, {merge: true});
     tx.set(resultMessageRef, resultMessage, {merge: true});
     if (support) tx.set(supportRef, {
-      status: finalStatus === 'APPROVED' ? 'ACCEPTED' : 'REJECTED', isCompleted: true, staffRead: true, userCanReply: false,
+      status: finalStatus === 'APPROVED' ? (automatic ? 'AUTO_APPROVED' : 'ACCEPTED') : 'REJECTED', isCompleted: true, staffRead: true, userCanReply: false,
       updatedAt: serverTime(), lastMessageAt: serverTime(), premiumDecision: finalStatus,
       premiumDecisionAtMillis: now, premiumUntil: decisionApproved ? premiumUntil : 0,
-      adminReply: text, lastAdminReply: text, repliedBy: 'Administrador', repliedAt: serverTime()
+      adminReply: text, lastAdminReply: text, repliedBy: automatic ? 'Sistema Coach' : 'Administrador', repliedAt: serverTime()
     }, {merge: true});
     return {ok: true, account: visible({...account, ...updates}, uid), subscriptionId, status: finalStatus,
       refunded: shouldRefund ? cost : 0, charged: shouldCharge ? cost : 0,
@@ -326,6 +491,9 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
   if (input.action === 'PREMIUM_RESOLVE') {
     return resolvePremiumSubscription(db, input.subscriptionId, input.approved, now, input.id, {reason: input.reason ?? ''});
   }
+  if (input.action === 'PURCHASE') {
+    return executePremiumPurchase(db, auth, input, now, digest);
+  }
   const operator = db.doc(`users/${auth.uid}`);
   if (input.action === 'CLEANUP') {
     const active = await operator.get(), deletion = await db.doc(`account_deletions/${auth.uid}`).get();
@@ -360,17 +528,6 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
     if (input.action !== 'RESOLVE' && input.action !== 'ROLE') allowedAccount(account, deletion.data());
     else ensure(!['PROCESSING', 'DATA_PURGED', 'COMPLETED'].includes(deletion.data()?.status), 'failed-precondition', 'La cuenta no está disponible');
     const operation = profile.collection('economy_operations').doc(input.id), previous = await tx.get(operation);
-    let premiumLockRef = null, premiumLockSnapshot = null, pendingSnapshots = new Map();
-    if (input.action === 'PURCHASE') {
-      premiumLockRef = db.doc(`premium_subscription_locks/${uid}`);
-      premiumLockSnapshot = await tx.get(premiumLockRef);
-      const accountPendingId = typeof account.pendingPremiumSubscriptionId === 'string' ? account.pendingPremiumSubscriptionId : '';
-      const lockedId = premiumLockSnapshot.exists && typeof premiumLockSnapshot.get('subscriptionId') === 'string'
-        ? premiumLockSnapshot.get('subscriptionId') : '';
-      for (const pendingId of new Set([accountPendingId, lockedId].filter(Boolean))) {
-        pendingSnapshots.set(pendingId, await tx.get(db.doc(`pending_premium_subscriptions/${pendingId}`)));
-      }
-    }
     if (previous.exists) {
       ensure(previous.get('fingerprint') === digest && previous.get('actorUid') === auth.uid, 'already-exists', 'El identificador ya pertenece a otra operación');
       return {ok: true, account: visible(account, uid)};
@@ -453,76 +610,6 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
         record = receipt(input.id, now, 'SPONSOR_REJECTION', 'Anuncio patrocinado rechazado y reembolsado', `+${refund} EA`);
         metadata = {kind: 'SPONSOR_RESOLUTION', sponsorId: input.sponsorId, approved: false, refunded: refund};
       }
-    } else if (input.action === 'PURCHASE') {
-      let result;
-      const accountPendingId = typeof account.pendingPremiumSubscriptionId === 'string' ? account.pendingPremiumSubscriptionId : '';
-      const premiumLock = premiumLockSnapshot?.data() ?? {};
-      const lockedId = typeof premiumLock.subscriptionId === 'string' ? premiumLock.subscriptionId : '';
-      const lockedStatus = String(premiumLock.status ?? '').toUpperCase();
-      const lockedPending = lockedId && isPremiumPendingStatus(lockedStatus) ? pendingSnapshots.get(lockedId) : null;
-      const accountPending = accountPendingId && isPremiumPendingStatus(pendingSnapshots.get(accountPendingId)?.get('status'))
-        ? pendingSnapshots.get(accountPendingId) : null;
-      ensure(!isPremiumPendingStatus(lockedStatus) || !lockedId || lockedPending?.exists,
-        'failed-precondition', 'Tu solicitud anterior requiere revisión. No se descontaron más esencias.');
-      ensure(!(accountPending?.exists && lockedPending?.exists && accountPendingId !== lockedId),
-        'failed-precondition', 'La cuenta tiene más de una solicitud pendiente. Contacta con Soporte; no se descontaron más esencias.');
-      const existingPendingId = lockedPending?.exists ? lockedId : accountPending?.exists ? accountPendingId : '';
-      if (existingPendingId) {
-        const existingPending = pendingSnapshots.get(existingPendingId);
-        const existingPlan = String(existingPending.get('plan') ?? '').toUpperCase();
-        const existingCurrency = String(existingPending.get('currency') ?? '').toUpperCase();
-        ensure(existingPlan === input.plan && existingCurrency === input.currency,
-          'already-exists', 'Ya tienes una solicitud de suscripción pendiente. Espera la decisión del administrador.');
-        // A retry with a new client UUID adopts the original request. It never
-        // debits the balance or creates another support ticket.
-        tx.set(premiumLockRef, {
-          userId: uid, subscriptionId: existingPendingId, status: 'PENDING',
-          plan: existingPlan, currency: existingCurrency, cost: existingPending.get('cost'),
-          days: existingPending.get('days'), updatedAtMillis: now, updatedAt: serverTime()
-        }, {merge: true});
-        if (accountPendingId !== existingPendingId) tx.update(profile, {pendingPremiumSubscriptionId: existingPendingId});
-        return {ok: true, account: visible(account, uid), status: 'PENDING', pending: true,
-          operationId: existingPendingId, replay: true, duplicatePending: true};
-      }
-      // Only validate/price a genuinely new request. The balance is checked
-      // here but the debit happens only inside administrative approval.
-      result = premiumPurchase(account, input.plan, input.currency, now, admin);
-      updates.pendingPremiumSubscriptionId = input.id;
-      const abbreviation = input.currency === 'BLUE' ? 'EA' : 'EN';
-      const blueAtRequest = balance(account, 'BLUE');
-      const orangeAtRequest = balance(account, 'ORANGE');
-      record = receipt(input.id, now, 'PREMIUM_REQUEST', `Solicitud de Suscripción Premium ${result.label}`, 'Sin cargo', 'Pendiente', result.days);
-      metadata = {kind: 'PREMIUM_REQUEST', billingMode: 'APPROVE_DEBIT', plan: input.plan, currency: input.currency, cost: result.cost, days: result.days, status: 'PENDING'};
-      const noticeId = `subscription_${input.id}`;
-      const language = input.language === 'pt' ? 'pt' : 'es';
-      const text = language === 'pt'
-        ? `${account.name ?? 'Usuário'} solicitou Premium (${result.label}). Custo: ${result.cost} ${abbreviation}. Duração: ${result.days} dias. Saldo no pedido: ${blueAtRequest} EA e ${orangeAtRequest} EN. A cobrança ocorrerá somente se o administrador aprovar.`
-        : `${account.name ?? 'Usuario'} solicitó Premium (${result.label}). Costo: ${result.cost} ${abbreviation}. Duración: ${result.days} días. Saldo al solicitar: ${blueAtRequest} EA y ${orangeAtRequest} EN. El cobro ocurrirá únicamente si el administrador aprueba.`;
-      const pendingData = {
-        id: input.id, operationId: input.id, userId: uid, userName: account.name ?? 'Usuario', userEmail: auth.token.email ?? '',
-        plan: input.plan, label: result.label, currency: input.currency, cost: result.cost, days: result.days, language,
-        status: 'PENDING', isApproved: false, chargeOnApproval: true, billingMode: 'APPROVE_DEBIT',
-        essenceDebited: false, blueEssenceAtRequest: blueAtRequest, orangeEssenceAtRequest: orangeAtRequest,
-        requestVersion: 3, adminOnly: true, createdAt: serverTime(), createdAtMillis: now, supportReportId: noticeId
-      };
-      tx.set(premiumLockRef, {
-        userId: uid, subscriptionId: input.id, status: 'PENDING', plan: input.plan,
-        currency: input.currency, cost: result.cost, days: result.days,
-        chargeOnApproval: true, essenceDebited: false,
-        createdAtMillis: now, updatedAtMillis: now, createdAt: serverTime(), updatedAt: serverTime()
-      }, {merge: true});
-      // Keep the request exclusively in the administrator's support inbox. A
-      // user-facing mirror would expose the internal SUSCRIPCION label and
-      // the administrator-only balance/email snapshot.
-      writes.push([db.doc(`pending_premium_subscriptions/${input.id}`), pendingData]);
-      writes.push([db.doc(`support_reports/${noticeId}`), {
-        id: noticeId, reportId: noticeId, subscriptionId: input.id, subscriberUid: uid, userId: uid,
-        userEmail: auth.token.email ?? '', userName: account.name ?? 'Usuario',
-        title: 'Nueva suscripción Premium', description: text, content: text,
-        tag: 'SUSCRIPCION', type: 'SUSCRIPCION', language, panel: 'FEEDBACK',
-        staffVisible: false, adminOnly: true, userCanReply: false, staffRead: false,
-        status: 'PENDING', timestamp: now, createdAt: serverTime(), conversation: []
-      }]);
     } else if (input.action === 'REDEEM') {
       const request = db.doc(`cash_redemptions/${input.id}`), existing = await tx.get(request);
       ensure(!existing.exists, 'already-exists', 'El identificador ya pertenece a otra solicitud');

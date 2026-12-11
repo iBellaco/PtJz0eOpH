@@ -179,11 +179,13 @@ class RuntimeVisibilityTest(private val screen: String) {
             }
             screen == "history-circle-notification" -> CircularPanelNotificationButton(3,com.example.data.NotificationPanel.HISTORY,tr("Historial"),
                 androidx.compose.material.icons.Icons.Filled.History) {}
-            screen == "premium-plans-overview" -> Column(Modifier.verticalScroll(rememberScrollState())) { PremiumPlansOverview(1200, 100); EssencePlanOptions(1200, 100) { _, _ -> } }
+            screen == "premium-plans-overview" -> Column(Modifier.verticalScroll(rememberScrollState())) { PremiumPlansOverview(1200, 100); EssencePlanOptions(1200, 100, onChoose = { _, _ -> }) }
             screen == "premium-purchase-confirm" -> SubscriptionPlansBottomSheet {}
             screen.startsWith("essence-plans") -> Column(Modifier.verticalScroll(rememberScrollState())) {
                 EssencePlanOptions(if (screen == "essence-plans-insufficient") 99 else 1200,
-                    if (screen == "essence-plans-blue") 0 else if (screen == "essence-plans-insufficient") 8 else 100) { plan, currency -> copiedSummary = "${plan.name}:${currency.name}" }
+                    if (screen == "essence-plans-blue") 0 else if (screen == "essence-plans-insufficient") 8 else 100,
+                    onChoose = { plan, currency -> copiedSummary = "${plan.name}:${currency.name}" },
+                    onBuyEssence = { currency -> copiedSummary = "BUY:${currency.name}" })
             }
             screen == "inbox-circle-badge" -> Box(Modifier.padding(16.dp)) { CircularPanelNotificationButton(12, com.example.data.NotificationPanel.INBOX,
                 tr("Bandeja de Entrada"), androidx.compose.material.icons.Icons.Default.Message) { copiedSummary = "opened" } }
@@ -418,8 +420,8 @@ class RuntimeVisibilityTest(private val screen: String) {
             "essence-plans-blue" -> {
                 compose.onNodeWithTag("premium_MONTHLY_BLUE").assertIsEnabled()
                 compose.onNodeWithTag("premium_ANNUAL_BLUE").performScrollTo().assertIsEnabled()
-                compose.onNodeWithTag("premium_MONTHLY_ORANGE").assertDoesNotExist()
-                compose.onNodeWithTag("premium_ANNUAL_ORANGE").assertDoesNotExist()
+                compose.onNodeWithTag("premium_MONTHLY_ORANGE").assertIsEnabled()
+                compose.onNodeWithTag("premium_ANNUAL_ORANGE").performScrollTo().assertIsEnabled()
             }
             "essence-plans-orange" -> {
                 compose.onNodeWithTag("premium_MONTHLY_ORANGE").performScrollTo().assertIsEnabled().performClick()
@@ -429,7 +431,13 @@ class RuntimeVisibilityTest(private val screen: String) {
             }
             "essence-plans-insufficient" -> {
                 for (plan in listOf("MONTHLY", "SIX_MONTHS", "ANNUAL", "EIGHTEEN_MONTHS", "TWO_YEARS")) for (currency in listOf("BLUE", "ORANGE"))
-                    compose.onNodeWithTag("premium_${plan}_$currency").performScrollTo().assertIsNotEnabled()
+                    compose.onNodeWithTag("premium_${plan}_$currency").performScrollTo().assertIsEnabled()
+                compose.onNodeWithTag("premium_MONTHLY_BLUE").performScrollTo().assertIsDisplayed().performClick()
+                compose.waitForIdle()
+                Assert.assertEquals("BUY:BLUE", copiedSummary)
+                compose.onNodeWithTag("premium_MONTHLY_ORANGE").performScrollTo().assertIsDisplayed().performClick()
+                compose.waitForIdle()
+                Assert.assertEquals("BUY:ORANGE", copiedSummary)
             }
             "storage-summary", "storage-summary-partial" -> {
                 compose.onNodeWithText(appTr("Tu almacenamiento")).assertIsDisplayed()

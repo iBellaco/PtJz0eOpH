@@ -5,6 +5,7 @@ import {onCall, HttpsError} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {onDocumentCreated, onDocumentUpdated} from 'firebase-functions/v2/firestore';
 import {executeEconomy, resolvePremiumSubscription} from './service.mjs';
+import {autoActivateLegacyPremiumSubscriptions} from './maintenance.mjs';
 import {processQueue, processQueueRow} from './queue.mjs';
 import {EconomyError} from './policy.mjs';
 initializeApp();
@@ -47,10 +48,9 @@ export const processReplacedEconomyRequest = onDocumentUpdated({
   await processQueueRow(getFirestore(), getAuth(), after, {expectedOperationId: after.get('operationId')});
 });
 
-// The separate administration app may update a subscription report directly.
-// Reconcile that path through the same atomic settlement so approval is the
-// only moment that charges and activates Premium. New requests are not charged
-// at submission; legacy charged requests remain backward-compatible.
+// Keep the old administration-report trigger only for legacy records. New
+// purchases are already settled atomically by the callable and never wait for
+// an administrative decision.
 export const resolvePremiumSupportReport = onDocumentUpdated({
   document: 'support_reports/{reportId}',
   region: 'us-central1',
@@ -80,4 +80,5 @@ export const recoverEconomyRequests = onSchedule({
   memory: '256MiB'
 }, async () => {
   await processQueue(getFirestore(), getAuth());
+  await autoActivateLegacyPremiumSubscriptions(getFirestore());
 });
