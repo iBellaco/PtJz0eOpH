@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.BuildConfig
 import com.example.data.FeedbackRepository
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
@@ -92,8 +91,6 @@ import com.example.ui.theme.TextSecondary
 import com.example.util.DevicePhotoModelDetector
 import com.example.util.AuthManager
 import com.example.util.ImageUtils
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -651,9 +648,7 @@ fun SupportReportDialog(
                             isSubmitting = true
                             coroutineScope.launch {
                                 try {
-                                    val db = FirebaseFirestore.getInstance()
                                     val userEmail = currentUser?.email ?: "sin_email"
-                                    val userId = currentUser?.uid ?: "anonimo"
                                     val subUser = com.example.util.SubscriptionManager.userName.value.trim()
                                     val activeProfile = com.example.data.AccountProfileManager.getActiveProfile(context)
                                     val rawDisplayName = currentUser?.displayName?.trim() ?: ""
@@ -677,44 +672,6 @@ fun SupportReportDialog(
                                     }
                                     val administratorOnly = com.example.data.SupportConversationPolicy.isAdministratorOnly(finalTag)
                                     FeedbackRepository.submitFeedback(
-                                            type = finalTag, title = cleanTitle, description = cleanDesc,
-                                            email = userEmail, imagesBase64 = base64Photos.toList(), userName = userName
-                                        ).getOrThrow()
-                                        withContext(Dispatchers.Main) {
-                                            isSubmitting = false
-                                            Toast.makeText(context, com.example.util.appTr("Solicitud de verificación enviada para revisión."), Toast.LENGTH_LONG).show()
-                                            onDismiss()
-                                        }
-                                        return@launch
-                                    }
-                                    val reportMap = hashMapOf<String, Any>(
-                                        "id" to reportId,
-                                        "title" to cleanTitle,
-                                        "description" to cleanDesc,
-                                        "tag" to finalTag,
-                                        "type" to finalTag,
-                                        "language" to detectedLanguage,
-                                        "userId" to userId,
-                                        "userEmail" to userEmail,
-                                        "userName" to userName,
-                                        "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
-                                        "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
-                                        "staffVisible" to !administratorOnly,
-                                        "adminOnly" to administratorOnly,
-                                        "photos" to base64Photos.toList(),
-                                        "createdAt" to Timestamp.now(),
-                                        "status" to "PENDIENTE",
-                                        "isRead" to true,
-                                        "userRead" to true,
-                                        "hasNewAdminReply" to false,
-                                        "hasNewReply" to false,
-                                        "hasNewUserReply" to true,
-                                        "conversation" to initialConversation,
-                                        "appVersion" to "Beta ${BuildConfig.VERSION_NAME}",
-                                        "device" to "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
-                                    )
-
-                                    FeedbackRepository.submitFeedback(
                                         type = finalTag, title = cleanTitle, description = cleanDesc,
                                         email = userEmail, imagesBase64 = base64Photos.toList(),
                                         userName = userName, id = reportId, adminOnly = administratorOnly
@@ -724,7 +681,7 @@ fun SupportReportDialog(
                                         isSubmitting = false
                                         Toast.makeText(
                                             context,
-                                            com.example.util.appTr("✅ Reporte de soporte enviado exitosamente. ¡Gracias!"),
+                                            com.example.util.appTr(if (finalTag == "VERIFICAR") "Solicitud de verificación enviada para revisión." else "✅ Reporte de soporte enviado exitosamente. ¡Gracias!"),
                                             Toast.LENGTH_LONG
                                         ).show()
                                         onDismiss()
