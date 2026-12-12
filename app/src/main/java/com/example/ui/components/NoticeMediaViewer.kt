@@ -222,7 +222,7 @@ object NoticeMediaUtils {
                 } else if (trimmed.startsWith("data:video/")) {
                     val cached = com.example.util.NoticeMediaStorageManager.saveBase64VideoToCache(context, trimmed)
                     if (cached != null) retriever.setDataSource(cached.absolutePath)
-                } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                } else if (trimmed.startsWith("gs://") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
                     val cached = com.example.util.NoticeMediaStorageManager.getCachedVideoFile(context, trimmed)
                     if (cached != null && cached.exists()) {
                         retriever.setDataSource(cached.absolutePath)
@@ -267,7 +267,7 @@ object NoticeMediaUtils {
                     if (bytes != null) {
                         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
                     }
-                } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                } else if (trimmed.startsWith("gs://") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
                     val cached = com.example.util.NoticeMediaStorageManager.getCachedVideoFile(context, trimmed)
                     if (cached != null && cached.exists()) {
                         android.graphics.BitmapFactory.decodeFile(cached.absolutePath, options)
@@ -876,12 +876,12 @@ fun LocalGalleryVideoPlayer(
         if (trimmed.startsWith("data:video/")) {
             val f = com.example.util.NoticeMediaStorageManager.saveBase64VideoToCache(context, trimmed)
             value = f?.absolutePath ?: trimmed
-        } else if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
+        } else if (trimmed.startsWith("gs://") || trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
             val cached = com.example.util.NoticeMediaStorageManager.getCachedVideoFile(context, trimmed)
             if (cached != null && cached.exists() && cached.length() > 5000) {
                 value = cached.absolutePath
             } else {
-                value = trimmed
+                value = if (trimmed.startsWith("gs://")) null else trimmed
                 // Descargar y cachear en segundo plano para reproducción instantánea y offline
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                     val downloaded = com.example.util.NoticeMediaStorageManager.cacheVideoFromUrl(context, trimmed)
@@ -1049,7 +1049,7 @@ fun LocalGalleryVideoPlayer(
                         }
 
                         // Forzar descarga OkHttp en segundo plano de inmediato si aún no terminó
-                        if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
+                        if (trimmed.startsWith("gs://") || trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
                             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                                 val downloaded = com.example.util.NoticeMediaStorageManager.cacheVideoFromUrl(ctx, trimmed)
                                 if (downloaded != null && downloaded.exists() && downloaded.length() > 5000) {
@@ -1171,7 +1171,7 @@ fun LocalGalleryVideoPlayer(
                         retryKey++
                         // Forzar descarga OkHttp en segundo plano de inmediato al reintentar
                         val trimmed = com.example.util.NoticeMediaStorageManager.normalizeVideoUrl(videoUriString.trim())
-                        if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
+                        if (trimmed.startsWith("gs://") || trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
                             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                                 com.example.util.NoticeMediaStorageManager.cacheVideoFromUrl(context, trimmed)
                             }

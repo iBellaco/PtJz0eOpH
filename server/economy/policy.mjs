@@ -107,8 +107,8 @@ export function sponsorPrice(notice, activeCount) {
     const value = notice[key] ?? '';
     ensure(typeof value === 'string' && value.length <= limit, 'invalid-argument', 'Anuncio no válido');
     if (key === 'externalUrl' && value) ensure(/^https:\/\//i.test(value), 'invalid-argument', 'Enlace no válido');
-    if (key !== 'externalUrl' && key.endsWith('Url') && value) {
-      ensure(/^https:\/\//i.test(value) || /^data:(?:image|video)\/[a-z0-9.+-]+;base64,/i.test(value), 'invalid-argument', 'Multimedia no válida');
+    if (key !== 'externalUrl' && /Url(?:Es|Pt)?$/.test(key) && value) {
+      ensure(/^gs:\/\/wild-rift-drafting\.firebasestorage\.app\/notice_videos\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.mp4$/.test(value) || /^https:\/\//i.test(value) || /^data:(?:image|video)\/[a-z0-9.+-]+;base64,/i.test(value), 'invalid-argument', 'Multimedia no válida');
     }
   }
   const videoUrl = String(notice.videoUrl ?? ''), videoUrlEs = String(notice.videoUrlEs ?? ''), videoUrlPt = String(notice.videoUrlPt ?? '');

@@ -544,6 +544,10 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
           const published = publicSponsorNotice(input.sponsorId, current);
           tx.set(db.doc('system_config/app_notices'), {notices: [...notices, published]}, {merge: true});
           tx.set(db.doc(`app_notices/${input.sponsorId}`), published);
+        for (const key of ['videoUrl','videoUrlEs','videoUrlPt','expandedImageUrl','expandedImageUrlEs','expandedImageUrlPt']) {
+          const match = /^gs:\/\/wild-rift-drafting\.firebasestorage\.app\/notice_videos\/([^/]+)\/([a-zA-Z0-9_-]+\.mp4)$/.exec(current[key] ?? '');
+          if (match && match[1] === uid) tx.set(db.doc(`published_media/${match[2]}`), {ownerUid: uid, noticeId: input.sponsorId});
+        }
         } else {
           tx.set(db.doc('system_config/app_notices'), {notices}, {merge: true});
           tx.delete(db.doc(`app_notices/${input.sponsorId}`));
@@ -593,6 +597,10 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
         tx.update(requestRef, changes);
         tx.set(db.doc('system_config/app_notices'), {notices: [...notices, published]}, {merge: true});
         tx.set(db.doc(`app_notices/${input.sponsorId}`), published);
+        for (const key of ['videoUrl','videoUrlEs','videoUrlPt','expandedImageUrl','expandedImageUrlEs','expandedImageUrlPt']) {
+          const match = /^gs:\/\/wild-rift-drafting\.firebasestorage\.app\/notice_videos\/([^/]+)\/([a-zA-Z0-9_-]+\.mp4)$/.exec(current[key] ?? '');
+          if (match && match[1] === uid) tx.set(db.doc(`published_media/${match[2]}`), {ownerUid: uid, noticeId: input.sponsorId});
+        }
         record = receipt(input.id, now, 'SPONSOR_APPROVAL', 'Anuncio patrocinado aprobado', '0 EA');
         metadata = {kind: 'SPONSOR_RESOLUTION', sponsorId: input.sponsorId, approved: true, refunded: 0};
       } else {
@@ -709,6 +717,11 @@ export async function executeEconomy(db, auth, raw, clock = Date.now, {requested
         record = receipt(input.id, now, 'CREATOR_UNSUBSCRIBE', 'Suscripción a Creador retirada', '0 EN');
       }
     } else if (input.action === 'SPONSOR') {
+      for (const key of ['videoUrl','videoUrlEs','videoUrlPt','expandedImageUrl','expandedImageUrlEs','expandedImageUrlPt']) {
+        const value = input.notice[key] ?? '';
+        if (value.startsWith('gs://')) ensure(value.startsWith(`gs://wild-rift-drafting.firebasestorage.app/notice_videos/${uid}/`),
+          'permission-denied', 'El video debe pertenecer a tu cuenta');
+      }
       // Rejection and an in-flight worker serialize on the same request document.
       for (const id of new Set([sourceRequestId, `${uid}~${input.id}`, uid].filter(Boolean))) {
         const queue = await tx.get(db.doc(`economy_requests/${id}`));

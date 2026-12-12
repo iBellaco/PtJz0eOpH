@@ -123,6 +123,9 @@ export async function purgeAccountData(uid, email) {
       throw new Error('Legacy media ownership requires verification before deletion');
     if (owner === uid) await file.delete({ignoreNotFound:true});
   }
+  await db.doc(`support_quotas/${uid}`).delete();
+  await db.doc(`moderation_profiles/${uid}`).delete();
+  await deleteQuery(db.collection('published_media').where('ownerUid','==',uid), uid, email);
   for (const name of ['support_reports', 'cash_redemptions', 'streamer_click_metrics', 'pending_sponsor_ads', 'economy_requests', 'economy_results']) {
     await deleteQuery(db.collection(name).where('userId','==',uid), uid, email);
     if (email) for (const field of ['userEmail','email','sponsorEmail'])

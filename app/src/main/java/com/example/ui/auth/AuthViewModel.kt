@@ -163,7 +163,7 @@ class AuthViewModel : ViewModel() {
             val updates = mutableMapOf<String, Any>(
                 "uid" to firebaseUser.uid,
                 "email" to (firebaseUser.email ?: fallbackEmail),
-                "name" to (firebaseUser.displayName ?: firebaseUser.email?.substringBefore("@") ?: "Usuario"),
+                "name" to com.example.data.PublicNamePolicy.safe(snapshot.getString("name") ?: firebaseUser.displayName),
                 "last_active" to now
             )
             if (!snapshot.exists() || snapshot.getString("role").isNullOrBlank()) updates["role"] = "free"
@@ -178,6 +178,10 @@ class AuthViewModel : ViewModel() {
         if (_uiState.value.isLoading) return
         if (_email.value.isBlank() || _password.value.isBlank() || _username.value.isBlank()) {
             _uiState.update { it.copy(error = "Por favor, completa todos los campos.") }
+            return
+        }
+        if (!com.example.data.PublicNamePolicy.accepts(com.example.data.PublicNamePolicy.normalize(_username.value))) {
+            _uiState.update { it.copy(error = authText(com.example.R.string.public_name_invalid)) }
             return
         }
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(_email.value.trim()).matches()) {
@@ -210,7 +214,7 @@ class AuthViewModel : ViewModel() {
                 val firebaseUser = checkNotNull(result.user)
                 accountCreated = true
                 val profileUpdates = com.google.firebase.auth.UserProfileChangeRequest.Builder()
-                    .setDisplayName(_username.value.trim())
+                    .setDisplayName(com.example.data.PublicNamePolicy.normalize(_username.value))
                     .build()
                 firebaseUser.updateProfile(profileUpdates).await()
                 firebaseUser.sendEmailVerification().await()

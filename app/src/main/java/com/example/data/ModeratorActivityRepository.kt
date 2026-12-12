@@ -34,7 +34,7 @@ object ModeratorActivityRepository {
         val status = if (approved) "ACCEPTED" else "REJECTED"
         db.runTransaction { transaction ->
             val report = transaction.get(reportRef)
-            val account = transaction.get(accountRef)
+            val account = transaction.get(db.collection("moderation_profiles").document(uid))
             check(report.exists() && report.getString("userId") == uid && report.getString("tag") == "VERIFICAR") { "Solicitud no disponible" }
             check(report.getString("status") == "PENDING") { "Esta solicitud ya fue revisada" }
             check((report.get("photos") as? List<*>)?.size == 3) { "Faltan imágenes para la verificación" }
@@ -68,7 +68,7 @@ object ModeratorActivityRepository {
         val target = db.collection("users").document(uid)
         val event = db.collection("moderator_activity").document(actor.uid).collection("events").document()
         db.runTransaction { transaction ->
-            val account = transaction.get(target)
+            val account = transaction.get(db.collection("moderation_profiles").document(uid))
             check(account.exists() && account.getString("role") !in setOf("admin", "moderador", "banned")) {
                 "Esta cuenta no está disponible para moderación."
             }

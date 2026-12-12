@@ -76,6 +76,7 @@ object NoticeMediaStorageManager {
     fun getCachedVideoFile(context: Context, url: String): File? {
         try {
             val normalized = normalizeVideoUrl(url)
+            if (normalized.startsWith("gs://")) return null // Authorization is checked in cacheVideoFromUrl.
             val dir = File(context.cacheDir, VIDEO_CACHE_DIR)
             if (!dir.exists()) return null
             val key = "vid_" + normalized.hashCode().toString().replace("-", "n") + ".mp4"
@@ -93,6 +94,17 @@ object NoticeMediaStorageManager {
      */
     suspend fun cacheVideoFromUrl(context: Context, url: String): File? = withContext(Dispatchers.IO) {
         val normalized = normalizeVideoUrl(url)
+        if (normalized.startsWith("gs://")) {
+            return@withContext try {
+                val dir = File(context.cacheDir, VIDEO_CACHE_DIR).apply { mkdirs() }
+                val file = File(dir, "vid_" + normalized.hashCode().toString().replace("-", "n") + ".mp4")
+                // Always authorize private media before using a previous cached copy.
+                val ref = FirebaseStorage.getInstance().getReferenceFromUrl(normalized)
+                ref.metadata.await()
+                if (!file.exists()) ref.getFile(file).await()
+                file
+            } catch (_: Exception) { null }
+        }
         if (!normalized.startsWith("http://", ignoreCase = true) && !normalized.startsWith("https://", ignoreCase = true)) {
             return@withContext null
         }
@@ -349,7 +361,7 @@ object NoticeMediaStorageManager {
                     try {
                         val videoRef = storage.reference.child(filename)
                         videoRef.putFile(Uri.fromFile(tempUploadFile), metadata).await()
-                        val downloadUrl = videoRef.downloadUrl.await().toString()
+                        val downloadUrl = "gs://${videoRef.bucket}/${videoRef.path}"
                         if (downloadUrl.isNotBlank()) {
                             finalUrl = downloadUrl
                             Log.d(TAG, "Video almacenado con propietario verificado")
