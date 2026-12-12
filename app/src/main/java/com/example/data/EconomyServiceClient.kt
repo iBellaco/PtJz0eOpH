@@ -18,6 +18,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** Only a private command is submitted here. The trusted worker owns every balance and receipt. */
+class PremiumAccessException : IllegalStateException()
+class PremiumUnavailableException : IllegalStateException()
+class PremiumConflictException : IllegalStateException()
 class EconomyPendingException : IllegalStateException(appTr(
     "La compra sigue siendo confirmada por el servicio. No la repitas; vuelve a consultar en unos segundos."))
 class EconomyReviewException : IllegalStateException(appTr(
@@ -26,9 +29,44 @@ class EconomyUnconfirmedException : IllegalStateException(com.google.firebase.Fi
     .applicationContext.getString(com.example.R.string.operation_unconfirmed))
 
 object EconomyServiceClient {
+    // Firebase attaches the signed ID token to the custom callable URL.
+    // Never send an ambiguous charge to a second service.
+    private suspend fun purchase(uid: String, fields: Map<String, Any>, proposed: String): Map<String, Any> {
+        val key = EconomyRequestPolicy.purchaseKey(uid, fields)
+        val operationId = withOperationStorage {
+            operations.reservePurchase(key, listOf("es", "pt").map { language ->
+                EconomyRequestPolicy.operationKey(uid, "PURCHASE", fields + ("language" to language))
+            }, proposed)
+        }
+        val data = fields + mapOf("action" to "PURCHASE", "id" to operationId, "expectedUid" to uid)
+        check(AuthManager.getAuth()?.currentUser?.uid == uid) { appTr("Inicia sesión") }
+        val result = try {
+            withTimeoutOrNull(20_000L) {
+                FirebaseFunctions.getInstance().getHttpsCallableFromUrl(java.net.URL(EconomyRequestPolicy.PREMIUM_ENDPOINT))
+                    .call(data).await().data as? Map<*, *>
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: FirebaseFunctionsException) {
+            if (error.code == FirebaseFunctionsException.Code.FAILED_PRECONDITION &&
+                error.message == "Esencias insuficientes") throw IllegalStateException("Esencias insuficientes", error)
+            if (error.code == FirebaseFunctionsException.Code.UNAUTHENTICATED) throw PremiumAccessException()
+            if (error.code == FirebaseFunctionsException.Code.UNAVAILABLE) throw PremiumUnavailableException()
+            if (error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS) throw PremiumConflictException()
+            throw EconomyUnconfirmedException().apply { initCause(error) }
+        } catch (error: Exception) {
+            throw EconomyUnconfirmedException().apply { initCause(error) }
+        }
+        if (result == null || result["ok"] != true || result["status"] != "APPROVED" ||
+            result["operationId"] != operationId || result["uid"] != uid) throw EconomyUnconfirmedException()
+        operations.completeIfCurrent(key, operationId)
+        check(AuthManager.getAuth()?.currentUser?.uid == uid) { appTr("Inicia sesión") }
+        return mapOf("ok" to true, "status" to "APPROVED", "operationId" to operationId)
+    }
+
     /** Keep administrative resolutions independent from the legacy user queue slot. */
     private fun usesIndependentRequestDocument(action: String): Boolean = action in setOf(
-        "PURCHASE", "SPONSOR", "SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE",
+        "SPONSOR", "SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "RESOLVE", "ADJUST", "PREMIUM_GRANT", "PREMIUM_REMOVE", "ROLE",
         "PURCHASE_ESSENCE"
     )
 
@@ -54,13 +92,14 @@ object EconomyServiceClient {
         // already open. Refresh once for privileged operations so moderation
         // and administrator sponsorship do not fall through to a slow queue
         // merely because the cached ID token is stale.
-        if (action in setOf("SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST", "RESOLVE", "ROLE", "PREMIUM_GRANT", "PREMIUM_REMOVE", "SPONSOR") &&
-            token.claims["admin"] != true) {
+        if ((action == "PURCHASE" && token.claims["email_verified"] != true) ||
+            (action in setOf("SPONSOR_RESOLVE", "PREMIUM_RESOLVE", "ADJUST", "RESOLVE", "ROLE", "PREMIUM_GRANT", "PREMIUM_REMOVE", "SPONSOR") &&
+            token.claims["admin"] != true)) {
             token = withTimeoutOrNull(10_000L) { user.getIdToken(true).await() } ?: token
         }
         check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
         val admin = token.claims["admin"] == true
-        val isPremiumPurchase = action == "PURCHASE"
+        if (action == "PURCHASE") return purchase(user.uid, fields, id)
         val isSponsorResolution = action == "SPONSOR_RESOLVE"
         // Staff actions must reach the callable directly. Reading an old queue
         // row first added several seconds to every approval/rejection and could
@@ -153,10 +192,6 @@ object EconomyServiceClient {
             }
             throw IllegalStateException(appTr("No se pudo completar la operación. Vuelve a intentarlo."))
         }
-        // A Premium purchase must never become a reservation in the fallback
-        // queue. If the direct callable is unavailable, keep the same local
-        // operation id so the user can retry safely after connectivity returns.
-        if (isPremiumPurchase) throw EconomyUnconfirmedException()
         // Personal advertisements may use the trusted queue even for staff accounts.
         // The trusted worker verifies privileged commands again before applying them.
         check(EconomyRequestPolicy.canQueue(action, admin)) {
@@ -197,27 +232,12 @@ object EconomyServiceClient {
         val operationId = submission.first
         check(operationId.isNotBlank()) { appTr("No se pudo completar la operación. Vuelve a intentarlo.") }
         withOperationStorage { operations.adopt(commandKey, operationId) }
-        // Premium purchases can reach the durable queue when the first callable
-        // times out even though the trusted service is already recovering. Retry
-        // the exact same operation id after the queue write so it is settled
-        // immediately when the callable is reachable; server idempotency keeps
-        // this safe if the event-driven worker claimed the row at the same time.
-        if (isPremiumPurchase && !alreadyQueued) {
-            directCall(12_000L)?.let { result ->
-                check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
-                if (result["ok"] == true) {
-                    operations.complete(commandKey)
-                    return result
-                }
-                throw IllegalStateException(appTr("No se pudo completar la operación. Vuelve a intentarlo."))
-            }
-        }
         // Administrative screens must remain usable while the scheduled worker processes
         // a durable request. Callers that opt out still receive the queued/pending state.
         if (!EconomyRequestPolicy.shouldAwaitQueuedResult(action, awaitQueuedResult)) {
             throw EconomyPendingException()
         }
-        val result = withTimeoutOrNull(if (isPremiumPurchase) 18_000L else if (action == "SPONSOR_RESOLVE" || isImmediateAdminAction) 12_000L else 8_000L) {
+        val result = withTimeoutOrNull(if (action == "SPONSOR_RESOLVE" || isImmediateAdminAction) 12_000L else 8_000L) {
             suspendCancellableCoroutine<Map<String, Any>> { continuation ->
                 var listener: ListenerRegistration? = null
                 listener = FirebaseFirestore.getInstance().collection("economy_results")
@@ -250,7 +270,6 @@ object EconomyServiceClient {
         }
         check(AuthManager.getAuth()?.currentUser?.uid == user.uid) { appTr("Inicia sesión") }
         if (result == null) {
-            if (isPremiumPurchase) throw EconomyUnconfirmedException()
             throw EconomyPendingException()
         }
         operations.complete(commandKey)

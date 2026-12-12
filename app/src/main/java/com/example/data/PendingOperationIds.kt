@@ -15,6 +15,14 @@ internal class PendingOperationIds(
     // Failure to clear keeps the old key (safe to recover); it cannot undo a confirmed result.
     @Synchronized fun complete(key: String): Boolean = remove(key)
 
+    @Synchronized fun reservePurchase(key: String, legacy: List<String>, proposed: String): String {
+        val id = reserve(key, legacy.firstNotNullOfOrNull(read) ?: proposed)
+        legacy.forEach { if (read(it) != null) check(remove(it)) { "operation_storage_unavailable" } }
+        return id
+    }
+
+    @Synchronized fun completeIfCurrent(key: String, id: String) = read(key) == id && remove(key)
+
     @Synchronized fun adopt(key: String, id: String) {
         check(write(key, id)) { "operation_storage_unavailable" }
     }

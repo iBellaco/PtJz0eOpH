@@ -5,6 +5,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EconomyRequestPolicyTest {
+    @Test fun premiumRetriesAcrossLanguagesAndRestartsUseOneIdentity() {
+        val fields = mapOf("plan" to "MONTHLY", "currency" to "BLUE", "language" to "es")
+        val key = EconomyRequestPolicy.purchaseKey("u", fields)
+        assertEquals(key, EconomyRequestPolicy.purchaseKey("u", fields + ("language" to "pt")))
+        assertNotEquals(key, EconomyRequestPolicy.purchaseKey("u", fields + ("currency" to "ORANGE")))
+        val legacy = EconomyRequestPolicy.operationKey("u", "PURCHASE", fields)
+        val disk = mutableMapOf(legacy to "original")
+        fun restart() = com.example.data.PendingOperationIds({ disk[it] }, { k,v -> disk[k] = v; true }, { disk.remove(it); true })
+        assertEquals("original", restart().reservePurchase(key, listOf(legacy), "retry"))
+        assertEquals("original", restart().reservePurchase(key, listOf(legacy), "again"))
+        assertTrue(restart().completeIfCurrent(key, "original"))
+        assertEquals("new", restart().reservePurchase(key, listOf(legacy), "new"))
+        assertFalse(restart().completeIfCurrent(key, "original"))
+        assertEquals("new", disk[key])
+    }
+
     @Test fun premiumPurchasesNeverUseTheTrustedFallbackQueue() {
         assertFalse(EconomyRequestPolicy.canQueue("PURCHASE", administrator = false))
         assertFalse(EconomyRequestPolicy.canQueue("PURCHASE", administrator = true))

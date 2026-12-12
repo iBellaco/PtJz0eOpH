@@ -111,6 +111,7 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                 feedback?.let { Text(tr(it), color = DangerRed) }
             } },
             confirmButton = { TextButton(enabled = !busy, modifier = Modifier.testTag("premium_purchase_confirm"), onClick = {
+                if (busy) return@TextButton
                 busy = true; feedback = null
                 scope.launch {
                     val result = EssenceEconomyRepository.purchase(operationId, plan, currency)
@@ -119,7 +120,11 @@ fun SubscriptionPlansBottomSheet(onDismiss: () -> Unit) {
                         selected = null
                         feedback = "Suscripción activada"
                     }
-                    else feedback = economyFailure(result.exceptionOrNull())
+                    else if (result.exceptionOrNull()?.message == "Esencias insuficientes") {
+                        selected = null
+                        essenceStoreCurrency = currency
+                        feedback = "Esencias insuficientes"
+                    } else feedback = economyFailure(result.exceptionOrNull())
                 }
             }) { Text(tr(if (busy) "Procesando…" else "Confirmar")) } },
             dismissButton = { TextButton(enabled = !busy, onClick = { selected = null; feedback = null }) { Text(tr("Cancelar")) } })
@@ -248,6 +253,9 @@ private fun SavingsBadge(plan: EssencePremiumPlan, currency: EssenceCurrency) {
 }
 
 internal fun economyFailure(error: Throwable?): String = when {
+    error is com.example.data.PremiumAccessException -> "Verifica tu correo y vuelve a iniciar sesión para suscribirte."
+    error is com.example.data.PremiumUnavailableException -> "El servicio de suscripciones no está disponible. Reintenta el mismo plan más tarde para verificar la compra."
+    error is com.example.data.PremiumConflictException -> "Hay otra operación asociada a esta compra. Revisa tu historial o contacta con soporte antes de continuar."
     error is com.example.data.EconomyPendingException -> error.message ?: "La solicitud sigue pendiente."
     error is com.example.data.EconomyReviewException -> error.message ?: "La solicitud requiere revisión."
     error is com.example.data.EconomyUnconfirmedException -> error.message ?: "Consulta el estado antes de reintentar."

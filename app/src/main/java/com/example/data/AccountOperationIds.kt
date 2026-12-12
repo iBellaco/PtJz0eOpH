@@ -11,6 +11,8 @@ internal object AccountOperationIds {
     }
 
     fun reserve(key: String, proposed: String): String = storage.reserve(key, proposed)
+    fun reservePurchase(key: String, legacy: List<String>, proposed: String) = storage.reservePurchase(key, legacy, proposed)
+    fun completeIfCurrent(key: String, id: String) = storage.completeIfCurrent(key, id)
     fun adopt(key: String, id: String) = storage.adopt(key, id)
     fun complete(key: String): Boolean = storage.complete(key)
 }

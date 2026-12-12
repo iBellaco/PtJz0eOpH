@@ -2,6 +2,11 @@ package com.example.data
 
 /** Reuse the outstanding command only when its meaning is identical, not just its action. */
 object EconomyRequestPolicy {
+    const val PREMIUM_ENDPOINT = "https://coach-economy.barbachavezdiego.workers.dev/v1/premium"
+
+    fun purchaseKey(uid: String, fields: Map<String, Any>) =
+        operationKey(uid, "PURCHASE", fields - "language")
+
     /**
      * The private worker is also the durable fallback for staff operations.
      * The server still checks the signed administrator claim before executing
