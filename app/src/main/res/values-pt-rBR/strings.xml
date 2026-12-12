@@ -1,4 +1,5 @@
 <resources>
+    <string name="public_name_invalid">Use de 3 a 24 letras latinas, números, espaços ou hífens. Não use nomes da equipe de suporte.</string>
     <string name="device_diagnostic">Diagnóstico</string>
     <string name="diagnostic_button_description">Enviar diagnóstico (%1$d de %2$d usos restantes hoje)</string>
     <string name="diagnostic_sent">Diagnóstico enviado</string>

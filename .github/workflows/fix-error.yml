@@ -197,6 +197,8 @@ jobs:
               'com.example.DraftRingAlignmentTest',
               'com.example.DraftNativeSceneTest',
               'com.example.SecurityPrioritiesTest',
+              'com.example.PublicNamePolicyTest',
+              'com.example.SupportIdentityTest',
               'com.example.PersonalBackupRoundTripTest',
               'com.example.RequiredVersionRegressionTest',
               'com.example.DraftAutoStopTest',
@@ -300,7 +302,7 @@ jobs:
       - run: node --test server/economy/test/*.test.mjs
       - name: Comprobar envíos, moderación e idempotencia en emulador aislado
         working-directory: tests/firestore
-        run: npx firebase emulators:exec --only firestore,auth --project demo-coach-tests --config ../../firebase.json 'node rules.test.mjs && node economy-submission.test.mjs && node sponsor-review.test.mjs && node ../../server/economy/test/emulator.integration.mjs'
+        run: npx firebase emulators:exec --only firestore,auth,storage --project demo-coach-tests --config ../../firebase.json 'node storage.test.mjs && node rules.test.mjs && node economy-submission.test.mjs && node sponsor-review.test.mjs && node ../../server/economy/test/emulator.integration.mjs'
 
   shared-release-apks:
     if: needs.validation-scope.outputs.run_release == 'true'

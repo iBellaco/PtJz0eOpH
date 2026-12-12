@@ -14,6 +14,10 @@ await db.doc(`users/${uid}/messages/private`).set({userId:uid,photos:['private-t
 await db.doc(`users/${uid}/subscription_history/receipt`).set({amount:'test',userId:uid});
 await db.doc(`users/${other}`).set({role:'free',subscribedCreators:[uid,'keep-creator'],creatorSubscriberCount:1});
 await db.doc(`users/${other}/creator_subscribers/${uid}`).set({userId:uid,active:true});
+await db.doc(`support_quotas/${uid}`).set({count:1});
+await db.doc(`moderation_profiles/${uid}`).set({name:'Ana'});
+await db.doc('published_media/deletion-owned.mp4').set({ownerUid:uid});
+await db.doc('published_media/deletion-foreign.mp4').set({ownerUid:other});
 await db.doc('support_reports/deletion-owned').set({userId:uid,userEmail:email});
 await db.doc('support_reports/deletion-foreign').set({userId:other,userEmail:email});
 await db.doc('support_reports/deletion-legacy').set({userEmail:email});
@@ -37,12 +41,13 @@ await db.doc('system_config/streamer_live').set({entries:[{userId:uid},{userId:o
 await db.doc('system_config/app_notices').set({notices:[{sponsorEmail:email},{sponsorEmail:'other@test.invalid'}]});
 await db.doc(`account_deletions/${uid}`).set({userId:uid,requestId:'12345678-1234-1234-1234-123456789012',status:'PENDING',graceDays:60,requestedAt:Timestamp.fromMillis(now-GRACE_MS-1000)});
 assert.equal(await processRequest(uid,adapter,now),'deleted');
-for(const path of [`users/${uid}`,`users/${uid}/messages/private`,`users/${uid}/subscription_history/receipt`,
+for(const path of [`support_quotas/${uid}`,`moderation_profiles/${uid}`,'published_media/deletion-owned.mp4',`users/${uid}`,`users/${uid}/messages/private`,`users/${uid}/subscription_history/receipt`,
   'support_reports/deletion-owned','support_reports/deletion-legacy','cash_redemptions/deletion-owned',`economy_requests/${uid}`,`economy_results/${uid}~operation_owned`,
   `streamer_requests/${uid}`,`streamer_requests/${uid}/history/private`,'streamer_click_metrics/deletion-owned','pending_sponsor_ads/deletion-owned',
   'moderator_requests/deletion-target','support_reports/deletion-moderation-target'])
   assert.equal((await db.doc(path).get()).exists,false,path);
 assert.equal((await db.doc('support_reports/deletion-foreign').get()).exists,true);
+assert.equal((await db.doc('published_media/deletion-foreign.mp4').get()).exists,true);
 for(const path of ['support_reports/deletion-shared',`users/${other}/messages/deletion-shared`]) {
   const record=(await db.doc(path).get()).data();
   assert.deepEqual(record.conversation,[sharedConversation[0]]);assert.equal(record.adminReply,'');assert.equal(record.repliedBy,'');

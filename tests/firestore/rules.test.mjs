@@ -2,13 +2,31 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, getDocs, getCountFromServer, collection, collectionGroup, query, where, runTransaction, writeBatch, serverTimestamp, Timestamp, increment, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc as rawSetDoc, getDoc, updateDoc, deleteDoc, getDocs, getCountFromServer, collection, collectionGroup, query, where, runTransaction, writeBatch as rawWriteBatch, serverTimestamp, Timestamp, increment, onSnapshot } from 'firebase/firestore';
 const env = await initializeTestEnvironment({ projectId: 'demo-coach-tests', firestore: { host: '127.0.0.1', port: 8088, rules: readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8') } });
 const db = (uid, extra = {}) => env.authenticatedContext(uid, { email: `${uid}@test.invalid`, email_verified: true, ...extra }).firestore();
 const user = db('user'), moderator = db('mod'), admin = db('admin', {admin:true}), other = db('other'), streamer = db('s1'), unverified = db('unverified', {email_verified:false});
 const greeting = 'Hola. El sistema ha recibido tu mensaje. El equipo de Coach te responderá aquí. Ningún miembro del staff te pedirá información privada sobre tu cuenta de juego ni sobre tu vida personal.';
 const initial = id => [{ id: `${id}_initial`, senderRole: 'USER', senderUid: 'user', text: 'Ayuda', timestampMillis: 100 }, { id: `${id}_system`, senderRole: 'SYSTEM', senderUid: '', text: greeting, timestampMillis: 101 }];
 const ticket = (id, tag = 'SOPORTE') => ({ userId: 'user', userEmail: 'user@test.invalid', tag, type: tag, staffVisible: tag !== 'PATROCINADOR', userCanReply:false, status: 'PENDING', conversation: initial(id), userRead: true, isRead: true, hasNewAdminReply: false });
+// Existing support scenarios submit with the same atomic quota protocol as Android.
+async function setDoc(ref, data, ...rest) {
+  if (!ref.path.startsWith('support_reports/') || !data.userId) return rawSetDoc(ref, data, ...rest);
+  await env.withSecurityRulesDisabled(c => deleteDoc(doc(c.firestore(), 'support_quotas', data.userId)));
+  const batch = writeBatch(ref.firestore);
+  batch.set(ref, data);
+  return batch.commit();
+}
+function writeBatch(store) {
+  const batch = rawWriteBatch(store), original = batch.set.bind(batch);
+  batch.set = (ref, data, ...rest) => {
+    if (ref.path.startsWith('support_reports/') && data.userId) original(doc(store, 'support_quotas', data.userId), {
+      lastReportId: ref.id, lastAt: serverTimestamp(), windowStart: serverTimestamp(), count: 1
+    });
+    return original(ref, data, ...rest);
+  };
+  return batch;
+}
 let auditSequence = 0;
 function auditTicket(transaction, store, reportId, action, value, data) {
   const auditId = `audit-${++auditSequence}`;
@@ -16,13 +34,60 @@ function auditTicket(transaction, store, reportId, action, value, data) {
   transaction.set(doc(store, `moderator_activity/mod/events/${auditId}`), { actorUid:'mod', targetUid:'user', reportId, action, value, createdAt:serverTimestamp() });
 }
 let count = 0;
-async function test(name, action) { await action(); count++; console.log(`PASS ${name}`); }
+async function test(name, action) { await env.withSecurityRulesDisabled(async c => { const store=c.firestore(); for (const uid of ['user','other','mod']) await deleteDoc(doc(store, 'support_quotas', uid)); }); await action(); count++; console.log(`PASS ${name}`); }
 try {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async context => {
     const store = context.firestore();
     for (const [uid, role] of [['user','free'],['other','free'],['mod','moderador'],['admin','admin'],['s1','streamer'],['s2','streamer']]) await setDoc(doc(store, 'users', uid), { role, email: `${uid}@test.invalid`, registeredDevices: [] });
     await setDoc(doc(store, 'system_config', 'streamer_live'), { entries: [] });
+  });
+  await test('security: private profiles are denied to moderators and other users', async () => {
+    await assertFails(getDoc(doc(moderator, 'users/user')));
+    await assertFails(getDocs(collection(moderator, 'users')));
+    await assertFails(getDoc(doc(other, 'users/user')));
+    await assertSucceeds(getDoc(doc(user, 'users/user')));
+    await assertSucceeds(getDoc(doc(admin, 'users/user')));
+  });
+  await test('security: moderation view exposes only a server-authored projection', async () => {
+    await env.withSecurityRulesDisabled(c => rawSetDoc(doc(c.firestore(),'moderation_profiles/user'),{name:'Ana',role:'free',verified:false}));
+    const view=await assertSucceeds(getDoc(doc(moderator,'moderation_profiles/user')));
+    assert.deepEqual(Object.keys(view.data()).sort(),['name','role','verified']);
+    await assertFails(updateDoc(doc(moderator,'moderation_profiles/user'),{role:'admin'}));
+    await assertFails(getDoc(doc(other,'moderation_profiles/user')));
+  });
+  await test('security: direct profile edits reject reserved, invisible and oversized names', async () => {
+    for (const name of ['Soporte Coach', 'Ádmin', 'S_o_p_o_r_t_e', '   ', 'ADMIN', 'suporte', 'oficial', 'A'.repeat(25), 'ab', 'Ana\u200b', 'Ana\u202e', 'Аdmin']) {
+      for (const field of ['name','username','displayName','userName','summonerName'])
+        await assertFails(updateDoc(doc(user, 'users/user'), {[field]:name})).catch(error => { throw new Error(`${field}: ${JSON.stringify(name)}: ${error.message}`); });
+    }
+    await assertSucceeds(updateDoc(doc(user, 'users/user'), {name:'João Díaz'}));
+  });
+  await test('security: quota cannot be omitted, reset, replayed or used for multiple reports', async () => {
+    const create = (id, count=1) => {
+      const batch = rawWriteBatch(user);
+      batch.set(doc(user,'support_reports',id),ticket(id));
+      batch.set(doc(user,'support_quotas/user'),{lastReportId:id,lastAt:serverTimestamp(),windowStart:serverTimestamp(),count});
+      return batch.commit();
+    };
+    await assertFails(rawSetDoc(doc(user,'support_reports/no-quota'),ticket('no-quota')));
+    await assertSucceeds(create('limited-first'));
+    await assertFails(create('limited-second'));
+    await assertFails(deleteDoc(doc(user,'support_quotas/user')));
+    await assertFails(create('limited-first'));
+    await env.withSecurityRulesDisabled(c => rawSetDoc(doc(c.firestore(),'support_quotas/user'),{
+      lastReportId:'limited-first',lastAt:Timestamp.fromMillis(Date.now()-60000),windowStart:Timestamp.fromMillis(Date.now()-3600000),count:20
+    }));
+    await assertFails(create('quota-reset'));
+    const batch=rawWriteBatch(user);
+    batch.set(doc(user,'support_reports/quota-extra'),ticket('quota-extra'));
+    batch.set(doc(user,'support_quotas/user'),{lastReportId:'quota-extra',lastAt:serverTimestamp(),windowStart:Timestamp.fromMillis(Date.now()-3600000),count:21});
+    await assertFails(batch.commit());
+    await assertFails(rawSetDoc(doc(user,'feedbacks/bypass'),{userId:'user'}));
+  });
+  await test('security: reports reject oversized text and too many photos', async () => {
+    for (const extra of [{userName:'Ádmin'}, {conversation:[{...initial('oversized')[0],senderName:'Soporte Coach'},initial('oversized')[1]]}, {title:'x'.repeat(201)},{description:'x'.repeat(30001)},{photos:['a','b','c','d']},{photos:['x'.repeat(400001)]}])
+      await assertFails(setDoc(doc(user,'support_reports/oversized'),{...ticket('oversized'),...extra}));
   });
   await test('unverified accounts cannot create a user profile', async()=>{
     await assertFails(setDoc(doc(unverified,'users/unverified'),{

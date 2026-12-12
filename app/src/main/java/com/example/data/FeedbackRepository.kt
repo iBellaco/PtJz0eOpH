@@ -65,11 +65,6 @@ object FeedbackRepository {
             // canonical `photos` field. Duplicating a diagnostic screenshot in
             // deviceInfo can exceed Firestore's document limit and make the
             // report appear to send while silently failing.
-            if (imagesBase64.isNotEmpty() && !administratorOnly && type != "VERIFICAR" && !isPermanentEvidenceReportType(type)) {
-                for (img in imagesBase64) {
-                    deviceInfo += "\n\n[IMAGE_BASE64]\n$img"
-                }
-            }
             val appVersion = "Beta ${BuildConfig.VERSION_NAME} [${WildRiftRepository.CURRENT_PATCH_VERSION}]"
 
             val finalDescription = description.trim()
@@ -86,7 +81,8 @@ object FeedbackRepository {
             }
             val now = System.currentTimeMillis()
             val language = SupportLanguageDetector.detect(title, description, com.example.util.AppLanguage.current.value)
-            val history = SupportConversationPolicy.initial(reportId, userName ?: "Invocador", description.trim(), now, language = language)
+            val canonicalName = PublicNamePolicy.safe(db.collection("users").document(account.uid).get().await().getString("name"))
+            val history = SupportConversationPolicy.initial(reportId, canonicalName, description.trim(), now, language = language)
             val firestoreMap = hashMapOf<String, Any>(
                 "id" to reportId,
                 "reportId" to reportId,
@@ -96,7 +92,7 @@ object FeedbackRepository {
                 "title" to title.trim(),
                 "description" to finalDescription,
                 "content" to finalDescription,
-                "userName" to (userName ?: "Usuario"),
+                "userName" to canonicalName,
                 "userEmail" to account.email.orEmpty(),
                 "contactEmail" to email.orEmpty(), "userId" to account.uid,
                 "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
@@ -112,13 +108,27 @@ object FeedbackRepository {
                 "timestamp" to System.currentTimeMillis(),
                 "createdAt" to com.google.firebase.Timestamp.now()
             )
-            val batch = db.batch()
-            batch.set(db.collection("support_reports").document(reportId), firestoreMap)
-            if (writeUserInboxCopy) {
-                batch.set(db.collection("users").document(account.uid).collection("messages").document(reportId),
-                    firestoreMap + mapOf("timestamp" to now))
-            }
-            batch.commit().await()
+            require(title.trim().length <= 200 && finalDescription.length <= 30000)
+            require(imagesBase64.size <= 3 && imagesBase64.all { it.length <= 400000 })
+            val quotaRef = db.collection("support_quotas").document(account.uid)
+            val reportRef = db.collection("support_reports").document(reportId)
+            db.runTransaction { tx ->
+                val quota = tx.get(quotaRef)
+                // The last accepted identifier is a private receipt, including admin-only reports.
+                if (quota.getString("lastReportId") == reportId) return@runTransaction
+                val serverNow = com.google.firebase.firestore.FieldValue.serverTimestamp()
+                val start = quota.getTimestamp("windowStart")
+                val reset = start == null || now - start.toDate().time >= 24 * 60 * 60 * 1000L
+                val count = if (reset) 1L else (quota.getLong("count") ?: 0L) + 1L
+                require(count <= 20) { "Límite de envíos alcanzado. Intenta más tarde." }
+                tx.set(quotaRef, mapOf("lastReportId" to reportId, "lastAt" to serverNow,
+                    "windowStart" to (if (reset) serverNow else start!!), "count" to count))
+                tx.set(reportRef, firestoreMap)
+                if (writeUserInboxCopy && !administratorOnly) {
+                    tx.set(db.collection("users").document(account.uid).collection("messages").document(reportId),
+                        firestoreMap + mapOf("timestamp" to now))
+                }
+            }.await()
             if (!type.equals("CRASHEO", ignoreCase = true)) {
                 com.example.WildRiftApp.instance?.let { SupportReplyManager.saveConversation(it, reportId, history) }
             }

@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.BuildConfig
 import com.example.data.FeedbackRepository
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.HextechCardBorder
@@ -92,8 +91,6 @@ import com.example.ui.theme.TextSecondary
 import com.example.util.DevicePhotoModelDetector
 import com.example.util.AuthManager
 import com.example.util.ImageUtils
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -651,9 +648,7 @@ fun SupportReportDialog(
                             isSubmitting = true
                             coroutineScope.launch {
                                 try {
-                                    val db = FirebaseFirestore.getInstance()
                                     val userEmail = currentUser?.email ?: "sin_email"
-                                    val userId = currentUser?.uid ?: "anonimo"
                                     val subUser = com.example.util.SubscriptionManager.userName.value.trim()
                                     val activeProfile = com.example.data.AccountProfileManager.getActiveProfile(context)
                                     val rawDisplayName = currentUser?.displayName?.trim() ?: ""
@@ -676,115 +671,17 @@ fun SupportReportDialog(
                                         else -> "SOPORTE"
                                     }
                                     val administratorOnly = com.example.data.SupportConversationPolicy.isAdministratorOnly(finalTag)
-                                    val detectedLanguage = com.example.data.SupportLanguageDetector.detect(cleanTitle, cleanDesc, com.example.util.AppLanguage.current.value)
-                                    val initialConversation = com.example.data.SupportConversationPolicy.initial(
-                                        reportId, userName.ifBlank { "Invocador" }, cleanDesc, System.currentTimeMillis(), language = detectedLanguage
-                                    ).map { com.example.data.SupportConversationPolicy.encode(it, if (it.senderRole == "USER") userId else "") }
-                                    if (finalTag == "VERIFICAR") {
-                                        FeedbackRepository.submitFeedback(
-                                            type = finalTag, title = cleanTitle, description = cleanDesc,
-                                            email = userEmail, imagesBase64 = base64Photos.toList(), userName = userName
-                                        ).getOrThrow()
-                                        withContext(Dispatchers.Main) {
-                                            isSubmitting = false
-                                            Toast.makeText(context, com.example.util.appTr("Solicitud de verificación enviada para revisión."), Toast.LENGTH_LONG).show()
-                                            onDismiss()
-                                        }
-                                        return@launch
-                                    }
-                                    val reportMap = hashMapOf<String, Any>(
-                                        "id" to reportId,
-                                        "title" to cleanTitle,
-                                        "description" to cleanDesc,
-                                        "tag" to finalTag,
-                                        "type" to finalTag,
-                                        "language" to detectedLanguage,
-                                        "userId" to userId,
-                                        "userEmail" to userEmail,
-                                        "userName" to userName,
-                                        "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
-                                        "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
-                                        "staffVisible" to !administratorOnly,
-                                        "adminOnly" to administratorOnly,
-                                        "photos" to base64Photos.toList(),
-                                        "createdAt" to Timestamp.now(),
-                                        "status" to "PENDIENTE",
-                                        "isRead" to true,
-                                        "userRead" to true,
-                                        "hasNewAdminReply" to false,
-                                        "hasNewReply" to false,
-                                        "hasNewUserReply" to true,
-                                        "conversation" to initialConversation,
-                                        "appVersion" to "Beta ${BuildConfig.VERSION_NAME}",
-                                        "device" to "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
-                                    )
-
-                                    try {
-                                        db.collection("support_reports").document(reportId).set(reportMap).await()
-                                    } catch (e: Exception) {
-                                        Log.w("SupportReportDialog", "Error guardando en support_reports: ${e.message}")
-                                    }
-
-                                    val initialEntry = com.example.data.SupportMessageEntry(
-                                        id = "${reportId}_initial",
-                                        senderName = com.example.data.SupportIdentity.displayName(userName, "USER"),
-                                        senderRole = "USER",
-                                        text = cleanDesc,
-                                        timestampMillis = System.currentTimeMillis(),
-                                        isGreeting = false
-                                    )
-                                    com.example.data.SupportReplyManager.saveConversation(context, reportId, listOf(initialEntry))
-
-                                    val targetUserId = if (userId.isNotBlank() && userId != "anonimo") userId else (currentUser?.uid ?: "local_user")
-                                    try {
-                                        val inboxMsg = hashMapOf<String, Any>(
-                                            "id" to reportId,
-                                            "title" to "Reporte: $cleanTitle",
-                                            "content" to cleanDesc,
-                                            "description" to cleanDesc,
-                                            "userId" to targetUserId,
-                                            "userName" to userName,
-                                            "userEmail" to userEmail,
-                                            "primaryRole" to com.example.util.SubscriptionManager.userRole.value,
-                                            "secondaryRole" to com.example.util.SubscriptionManager.secondaryRole.value,
-                                            "type" to finalTag,
-                                            "staffVisible" to !administratorOnly,
-                                            "adminOnly" to administratorOnly,
-                                            "photos" to base64Photos.toList(),
-                                            "timestamp" to System.currentTimeMillis(),
-                                            "createdAt" to Timestamp.now(),
-                                            "isRead" to true,
-                                            "tag" to finalTag,
-                                            "language" to detectedLanguage,
-                                            "sender" to userName,
-                                            "reportId" to reportId,
-                                            "status" to "PENDIENTE",
-                                            "conversation" to initialConversation
-                                        )
-                                        db.collection("users").document(targetUserId).collection("messages").document(reportId).set(inboxMsg).await()
-                                    } catch (e: Exception) {
-                                        Log.w("SupportReportDialog", "Error guardando en bandeja de usuario: ${e.message}")
-                                    }
-
-                                    // 2. Respaldo adicional en FeedbackRepository si está configurado
-                                    try {
-                                        FeedbackRepository.submitFeedback(
-                                            type = finalTag,
-                                            title = cleanTitle,
-                                            description = cleanDesc,
-                                            email = userEmail,
-                                            imagesBase64 = base64Photos.toList(),
-                                            userName = userName,
-                                            id = reportId,
-                                            adminOnly = administratorOnly
-                                        )
-                                    } catch (_: Exception) {}
+                                    FeedbackRepository.submitFeedback(
+                                        type = finalTag, title = cleanTitle, description = cleanDesc,
+                                        email = userEmail, imagesBase64 = base64Photos.toList(),
+                                        userName = userName, id = reportId, adminOnly = administratorOnly
+                                    ).getOrThrow()
 
                                     withContext(Dispatchers.Main) {
                                         isSubmitting = false
                                         Toast.makeText(
                                             context,
-                                            com.example.util.appTr("✅ Reporte de soporte enviado exitosamente. ¡Gracias!"),
+                                            com.example.util.appTr(if (finalTag == "VERIFICAR") "Solicitud de verificación enviada para revisión." else "✅ Reporte de soporte enviado exitosamente. ¡Gracias!"),
                                             Toast.LENGTH_LONG
                                         ).show()
                                         onDismiss()

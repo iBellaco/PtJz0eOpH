@@ -3,7 +3,7 @@ import {getFirestore} from 'firebase-admin/firestore';
 import {getAuth} from 'firebase-admin/auth';
 import {onCall, HttpsError} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
-import {onDocumentCreated, onDocumentUpdated} from 'firebase-functions/v2/firestore';
+import {onDocumentCreated, onDocumentUpdated, onDocumentWritten} from 'firebase-functions/v2/firestore';
 import {executeEconomy, resolvePremiumSubscription} from './service.mjs';
 import {autoActivateLegacyPremiumSubscriptions} from './maintenance.mjs';
 import {processQueue, processQueueRow} from './queue.mjs';
@@ -81,4 +81,9 @@ export const recoverEconomyRequests = onSchedule({
 }, async () => {
   await processQueue(getFirestore(), getAuth());
   await autoActivateLegacyPremiumSubscriptions(getFirestore());
+});
+
+export const syncModerationDirectory = onDocumentWritten({document: 'users/{uid}', region: 'us-central1', retry: true}, async event => {
+  const {syncModerationProfile} = await import('./profile-projection.mjs');
+  await syncModerationProfile(getFirestore(), event.params.uid);
 });

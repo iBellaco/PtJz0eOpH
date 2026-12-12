@@ -66,7 +66,9 @@ object SupportIdentity {
     }
 
     fun displayName(raw: String?, senderRole: String = "", fallback: String? = null): String {
-        return firstValid(raw, fallback) ?: fallbackFor(senderRole)
+        val value = firstValid(raw, fallback)
+        if (senderRole.uppercase() in setOf("USER", "PLAYER")) return PublicNamePolicy.safe(value)
+        return value?.takeIf { it.length <= 24 && it.none { c -> Character.isISOControl(c) || Character.getType(c) == Character.FORMAT.toInt() } } ?: fallbackFor(senderRole)
     }
 
     fun fallbackFor(senderRole: String): String = when (senderRole.trim().uppercase()) {

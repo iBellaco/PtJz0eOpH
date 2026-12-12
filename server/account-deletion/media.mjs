@@ -10,6 +10,9 @@ export function mediaObject(url) {
   if (typeof url !== 'string') return null;
   try {
     const parsed = new URL(url);
+    if (parsed.protocol === 'gs:' && buckets.has(parsed.hostname)
+      && /^\/notice_videos\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.mp4$/.test(parsed.pathname))
+      return {bucket:parsed.hostname,path:parsed.pathname.slice(1)};
     if (parsed.protocol !== 'https:' || parsed.hostname !== 'firebasestorage.googleapis.com') return null;
     const match = parsed.pathname.match(/^\/v0\/b\/([^/]+)\/o\/(.+)$/);
     if (!match || !buckets.has(match[1])) return null;

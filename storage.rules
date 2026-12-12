@@ -2,7 +2,17 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /notice_videos/{userId}/{fileName} {
-      allow read: if request.auth != null;
+      function administrator() {
+        return request.auth != null && request.auth.token.get('admin', false) == true
+          && request.auth.token.get('email_verified', false) == true;
+      }
+      function published() {
+        let grant = firestore.get(/databases/(default)/documents/published_media/$(fileName)).data;
+        let notice = firestore.get(/databases/(default)/documents/app_notices/$(grant.noticeId)).data;
+        return grant.ownerUid == userId && notice.isApproved == true && notice.isEnabled == true
+          && notice.expiresAtMillis > request.time.toMillis();
+      }
+      allow read: if request.auth != null && (request.auth.uid == userId || administrator() || published());
       // Immutable owner and path protect the deletion worker from forged ownership.
       allow create: if request.auth != null && request.auth.uid == userId
         && request.auth.token.email != 'coach.guest.reader@gmail.com'
@@ -14,10 +24,6 @@ service firebase.storage {
         && request.resource.metadata.uploaderUid == userId
         && request.resource.contentType == 'video/mp4';
       allow update, delete: if false;
-    }
-    match /notice_videos/{allPaths=**} {
-      allow read: if request.auth != null;
-      allow write: if false;
     }
   }
 }

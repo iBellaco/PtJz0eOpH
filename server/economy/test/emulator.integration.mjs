@@ -251,6 +251,19 @@ try {
     await call('SPONSOR', 'sponsor_valid_price', {notice, expectedCost: 25});
     assert.equal((await db.doc('pending_sponsor_ads/sponsor_valid_price').get()).get('chargedEssence'), 25);
   });
+  await test('private sponsor media is published only after an authorized approval', async () => {
+    const id='private_video_approval';
+    const videoUrl=`gs://wild-rift-drafting.firebasestorage.app/notice_videos/${owner.uid}/security-video.mp4`;
+    const notice={title:'Video',content:'Contenido',videoUrl,expandedImageUrl:'',externalUrl:'',durationValue:1,durationUnit:'day'};
+    // Price changes with the number of active ads; the existing policy remains authoritative.
+    const {sponsorPrice}=await import('../policy.mjs');
+    const registry=(await db.doc('system_config/app_notices').get()).data() ?? {};
+    const active=(registry.notices ?? []).filter(n=>n.isApproved && n.isEnabled && n.expiresAtMillis>Date.now()).length;
+    await call('SPONSOR',id,{notice,expectedCost:sponsorPrice(notice,active).cost});
+    assert.equal((await db.doc('published_media/security-video.mp4').get()).exists,false);
+    await call('SPONSOR_RESOLVE','approve_private_video',{sponsorId:id,approved:true},admin);
+    assert.deepEqual((await db.doc('published_media/security-video.mp4').get()).data(),{ownerUid:owner.uid,noticeId:id});
+  });
   await test('signed administrator can create and publish a sponsor without a secondary role', async () => {
     const id = 'admin_sponsor_submission';
     const notice = {title: 'Anuncio administrativo', content: 'Contenido administrativo', videoUrl: '', expandedImageUrl: '', externalUrl: '', durationValue: 1, durationUnit: 'day'};

@@ -23,7 +23,16 @@ try {
   await assertFails(uploadBytes(ref(owner,'notice_videos/video-owner/suspended.mp4'),data,metadata));
   await env.withSecurityRulesDisabled(async context=>updateDoc(doc(context.firestore(),'users/video-owner'),{banned:false}));
   await assertSucceeds(getMetadata(file));
-  console.log('PASS media upload binds account, path and owner');
+  await assertFails(getMetadata(ref(other,'notice_videos/video-owner/test.mp4')));
+  await env.withSecurityRulesDisabled(async context=>{
+    const store=context.firestore();
+    await setDoc(doc(store,'published_media/test.mp4'),{ownerUid:'video-owner',noticeId:'approved-video'});
+    await setDoc(doc(store,'app_notices/approved-video'),{isApproved:true,isEnabled:true,expiresAtMillis:Date.now()+60000});
+  });
+  await assertSucceeds(getMetadata(ref(other,'notice_videos/video-owner/test.mp4')));
+  await env.withSecurityRulesDisabled(context=>updateDoc(doc(context.firestore(),'app_notices/approved-video'),{isEnabled:false}));
+  await assertFails(getMetadata(ref(other,'notice_videos/video-owner/test.mp4')));
+  console.log('PASS private video isolation and approved publication revocation');
   await assertFails(uploadBytes(ref(other,'notice_videos/video-owner/forged.mp4'),data,metadata));
   await assertFails(uploadBytes(ref(owner,'notice_videos/video-owner/mismatched.mp4'),data,{contentType:'video/mp4',customMetadata:{uploaderUid:'video-other'}}));
   console.log('PASS another account cannot forge media ownership');
